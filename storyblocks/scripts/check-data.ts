@@ -9,7 +9,7 @@ const bag = (a: string[]) => a.map((t) => t.toLowerCase()).sort().join('|')
 
 for (const ex of SENTENCES) {
   const first = tokenize(ex.answers[0])
-  if (ex.type === 'build' || ex.type === 'write') {
+  if (ex.type === 'build' || ex.type === 'write' || ex.type === 'combine') {
     // Level 1–2 build from answers[0] + extra; write-only alternatives may differ.
     const pool = [...first, ...(ex.extra ?? [])].map((t) => t.toLowerCase())
     for (const a of ex.type === 'write' ? [ex.answers[0]] : ex.answers) {
@@ -49,6 +49,7 @@ for (const ex of SENTENCES) {
     }
   }
   if (ex.type === 'choose' && !ex.columns?.length) fail(ex.id, 'no columns')
+  if (ex.type === 'combine' && (ex.sources?.length ?? 0) < 2) fail(ex.id, 'combine needs two sources')
 }
 for (const w of WORDS) {
   if (w.type === 'missingLetter' && !w.options!.includes(w.word![w.gap!])) fail(w.id, 'letter option missing')

@@ -80,7 +80,7 @@ function initBoard(ex: SentenceExercise, level: SupportLevel): Board {
   const add = (b: Blk) => ((blocks[b.id] = b), b.id)
   let tray: string[] = []
   let slots: (string | null)[] = []
-  const type = ex.type === 'write' ? 'build' : ex.type
+  const type = ex.type === 'write' || ex.type === 'combine' ? 'build' : ex.type
 
   if (type === 'build') {
     const toks = tokenize(ex.answers[0])
@@ -230,7 +230,7 @@ function DragBlock({
   )
 }
 
-function Slot({ index, children, empty, label, wide }: { index: number; children?: ReactNode; empty: boolean; label?: string; wide?: boolean }) {
+function Slot({ index, children, empty, label, wide, glow }: { index: number; children?: ReactNode; empty: boolean; label?: string; wide?: boolean; glow?: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: `slot-${index}` })
   return (
     <div className="flex flex-col items-center gap-1">
@@ -238,7 +238,7 @@ function Slot({ index, children, empty, label, wide }: { index: number; children
         ref={setNodeRef}
         animate={{ scale: isOver ? 1.08 : 1 }}
         className={`relative grid min-h-[70px] place-items-center rounded-[20px] ${empty ? `dashed-slot ${wide ? 'min-w-[150px]' : 'min-w-[86px]'}` : ''} ${
-          isOver ? 'bg-[#fff6cf] shadow-[0_0_0_4px_#ffcf3f]' : empty ? 'bg-white/60' : ''
+          isOver || glow ? 'bg-[#fff6cf] shadow-[0_0_0_4px_#ffcf3f,0_0_22px_4px_rgba(255,207,63,0.6)]' : empty ? 'bg-white/60' : ''
         }`}
         style={{ padding: empty ? 0 : 4 }}
       >
@@ -405,6 +405,10 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const [msg, setMsg] = useState<string>(ex.type === 'choose' ? `${ex.prompt} Ett ord från varje färg.` : ex.prompt)
   const [mood, setMood] = useState<'idle' | 'happy' | 'think'>('idle')
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [review, setReview] = useState(false)
+  const [quiet, setQuiet] = useState(false)
+  const [hintSlot, setHintSlot] = useState<number | null>(null)
+  const hintStep = useRef<{ i: number; step: number }>({ i: -1, step: 0 })
   const [dropped, setDropped] = useState<string | null>(null)
   const karaoke = useKaraoke()
   const scene = useSceneFor(ex, board)
@@ -423,6 +427,9 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
     setBoard(next)
     setMarks({})
     setHintId(null)
+    setHintSlot(null)
+    setReview(false)
+    setQuiet(false)
   }
 
   /* ---------- moves ---------- */
@@ -587,6 +594,24 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
     setTimeout(() => karaoke.play(boardTokens(board, cfg)), 500)
   }, [board, cfg, karaoke])
 
+  /** Explain *why* a sentence isn't right yet, in child-friendly words. */
+  const diagnose = (best: string[]): string | null => {
+    const cur = board.slots.map((id, i) => (id ? displayText(board.blocks[id], i, board, cfg) : ''))
+    const curN = cur.map(normalise)
+    const bag = (a: string[]) => a.map(normalise).sort().join('|')
+    const p = cur.findIndex((t) => /^[.!?]$/.test(t))
+    if (p >= 0 && p !== cur.length - 1) return 'Punkten ska stå sist. Den visar att meningen är slut.'
+    if (!answerTokens.some((a) => bag(a) === bag(cur))) return ex.hint ?? 'Titta på bilden. Passar alla orden?'
+    if (!answerTokens.some((a) => normalise(a[0]) === curN[0])) return 'Vilket ord kan börja meningen? Tänk: vem eller vad handlar den om?'
+    for (let i = 1; i < cur.length; i++)
+      if ((curN[i] === 'en' || curN[i] === 'ett') && wordClass(cur[i - 1]) === 'noun') return `Små ord som "${curN[i]}" står före ordet de hör till.`
+    const same = answerTokens.find((a) => normalise(a[0]) === curN[0]) ?? best
+    const vA = same.findIndex((t) => wordClass(t) === 'verb')
+    const vC = cur.findIndex((t) => wordClass(t) === 'verb')
+    if (vA >= 0 && vC !== vA) return vA === 1 ? 'Ordet som säger vad som händer ska komma som ord nummer två.' : 'Var ska ordet som säger vad som händer stå? Prova att flytta det.'
+    return null
+  }
+
   const check = useCallback(
     (manual = false) => {
       if (done) return
@@ -608,6 +633,8 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
       }
       sfx.hmm()
       setMood('think')
+      setReview(false)
+      setQuiet(false)
       if (cfg.mode === 'fixed') {
         const best = bestAnswer()
         const m: Record<string, 'ok' | 'off'> = {}
@@ -620,11 +647,12 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         if (cfg.caseToggle) {
           const capsOff = board.slots.some((id, i) => id && best[i] && normalise(board.blocks[id].text) === normalise(best[i]) && displayText(board.blocks[id], i, board, cfg) !== best[i])
           setMsg(capsOff ? 'Nästan! Tryck på ett ord för att ge det stor bokstav.' : ex.hint ?? 'Nästan! Prova ett annat tecken.')
-        } else setMsg(ex.hint ? `Nästan! ${ex.hint}` : 'Nästan! De gula blocken vill byta plats.')
+        } else setMsg(`Nästan! ${diagnose(best) ?? ex.hint ?? 'De gula blocken vill byta plats.'}`)
       } else {
         setMsg(ex.hint ? `Hmm… ${ex.hint}` : 'Hmm, prova en annan ordning.')
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [bestAnswer, board, cfg, done, ex, filled, sentence, succeed, tokens.length],
   )
 
@@ -632,7 +660,16 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   useEffect(() => {
     if (done) return
     let t: number | undefined
-    if ((cfg.mode === 'fixed' || cfg.mode === 'choose') && filled && history.length > 0) t = window.setTimeout(() => check(), 450)
+    if (cfg.mode === 'choose' && filled && history.length > 0) t = window.setTimeout(() => check(), 450)
+    if (cfg.mode === 'fixed' && filled && history.length > 0)
+      t = window.setTimeout(() => {
+        // Listen first: hearing your own sentence is the best way to spot what's off.
+        setReview(true)
+        setQuiet(true)
+        setMood('idle')
+        setMsg('Lyssna! Låter meningen rätt?')
+        karaoke.play(boardTokens(board, cfg))
+      }, 350)
     if (cfg.mode === 'open' && ex.type === 'describe') {
       const last = tokens[tokens.length - 1]
       if (last && wordClass(last) === 'punct' && history.length > 0) t = window.setTimeout(() => check(), 450)
@@ -664,6 +701,21 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         const cand =
           board.tray.find((t) => normalise(board.blocks[t].text) === normalise(want)) ??
           board.slots.find((s, k) => s && k !== i && normalise(board.blocks[s].text) === normalise(want) && !sameAnswer(displayText(board.blocks[s], k, board, cfg), best[k] ?? '', cfg.caseSensitive))
+        // Hint ladder: 1) a guiding question  2) light up word + place  3) place it
+        const h = hintStep.current
+        const step = h.i === i ? h.step : 0
+        hintStep.current = { i, step: step + 1 }
+        if (step === 0) {
+          setHintSlot(i)
+          setMsg(guidingQuestion(want, i))
+          return
+        }
+        if (step === 1 && cand) {
+          setHintSlot(i)
+          setHintId(cand)
+          setMsg('Det lysande ordet passar på den lysande platsen.')
+          return
+        }
         if (cand) {
           const next = moveTo(board, cand, i)
           if (next) {
@@ -672,6 +724,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
             commit(next)
             setHintId(cand)
             setMsg('Där! Jag hjälpte dig med ett ord.')
+            hintStep.current = { i: -1, step: 0 }
           }
           return
         }
@@ -724,16 +777,32 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         {/* scene + mascot */}
         <div className="relative grid grid-cols-1 items-end gap-4 lg:grid-cols-[260px_1fr_260px]">
           <div className="hidden lg:block">
-            <Mascot text={msg} mood={mood} size={120} side="top" />
+            <Mascot text={msg} mood={mood} size={120} side="top" speakText={!quiet} />
           </div>
           <SceneCard scene={scene} alive={done} burst={done} />
           <div className="hidden flex-col items-end gap-3 lg:flex">
             <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} done={done} />
           </div>
           <div className="flex items-end justify-between gap-2 lg:hidden">
-            <Mascot text={msg} mood={mood} size={84} />
+            <Mascot text={msg} mood={mood} size={84} speakText={!quiet} />
           </div>
         </div>
+
+        {ex.sources && !done && (
+          <div className="flex flex-wrap items-center justify-center gap-3" aria-label="Meningar att slå ihop">
+            {ex.sources.map((src, k) => (
+              <div key={k} className="flex items-center gap-3">
+                {k > 0 && <span className="font-display text-3xl font-bold text-ink-soft">+</span>}
+                <button
+                  onClick={() => speak(src, { force: true })}
+                  className="flex items-center gap-2 rounded-2xl border-2 border-dashed border-[#c7cde0] bg-white/70 px-4 py-2 font-display text-2xl text-ink"
+                >
+                  {src} <Icon name="speaker" size={18} className="text-sky-deep" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* sentence line */}
         <motion.div
@@ -759,7 +828,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
             const blk = id ? board.blocks[id] : null
             const isReading = blk && karaoke.idx === readPos[i]
             return (
-              <Slot key={i} index={i} empty={!blk} label={slotLabel(i)} wide={cfg.mode === 'choose'}>
+              <Slot key={i} index={i} empty={!blk} label={slotLabel(i)} wide={cfg.mode === 'choose'} glow={hintSlot === i}>
                 {blk && (
                   <DragBlock
                     blk={blk}
@@ -785,7 +854,28 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
 
         {/* tray or next */}
         <AnimatePresence mode="wait">
-          {done ? (
+          {review && !done ? (
+            <motion.div key="review" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-wrap items-center justify-center gap-3 py-3">
+              <Btn tone="white" onClick={() => karaoke.play(tokens)}>
+                <Icon name="speaker" /> Lyssna igen
+              </Btn>
+              <Btn
+                tone="orange"
+                onClick={() => {
+                  setReview(false)
+                  setQuiet(false)
+                  setMsg('Okej! Flytta orden som du vill.')
+                }}
+              >
+                ✏️ Jag vill ändra
+              </Btn>
+              <NextPulse>
+                <Btn tone="green" size="lg" onClick={() => check(true)} autoFocus>
+                  <Icon name="check" /> Ja, kolla!
+                </Btn>
+              </NextPulse>
+            </motion.div>
+          ) : done ? (
             <motion.div key="next" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 py-2">
               <div className="flex flex-wrap justify-center gap-3">
                 <Btn tone="white" onClick={readAll}>
@@ -1104,4 +1194,14 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
       </div>
     </div>
   )
+}
+
+function guidingQuestion(want: string, i: number): string {
+  const c = wordClass(want)
+  if (c === 'punct') return 'Hur slutar en mening? Vilket tecken behövs på den lysande platsen?'
+  if (i === 0) return c === 'noun' ? 'Vem eller vad handlar meningen om? Titta på bilden.' : 'Vilket ord kan börja meningen? Platsen lyser.'
+  if (c === 'verb') return 'Vad händer i bilden? Leta efter ett orange ord.'
+  if (c === 'noun') return 'Vem eller vad? Leta efter ett blått ord.'
+  if (c === 'adj') return 'Hur ser det ut? Leta efter ett lila ord.'
+  return 'Ett litet grönt ord fattas på den lysande platsen.'
 }

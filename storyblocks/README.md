@@ -16,7 +16,7 @@ npm run check    # kontrollerar att alla facit går att lösa med sina block
 
 | Del | Innehåll |
 |---|---|
-| **Bygg meningar** | 30 övningar i 8 typer: bygg en mening, ordet som saknas, gör meningen längre, tokiga meningar, stor bokstav & tecken, min egen mening (välj ord – bilden byggs live), beskriv bilden, skriv själv |
+| **Bygg meningar** | 38 övningar i 9 typer: bygg en mening (inkl. omvänd ordföljd – *Plötsligt hoppar grodan.*), slå ihop meningar, ordet som saknas, gör meningen längre, tokiga meningar, stor bokstav & tecken, min egen mening (välj ord – bilden byggs live), beskriv bilden, skriv själv |
 | **Fyra stödnivåer** | 🧩 Pussel · ✏️ Fyll i · 💡 Stödord + meningsstart · 🚀 Själv. Kan bytas mitt i en övning – det barnet redan lagt/skrivit följer med |
 | **Lek med ord** | 20 övningar: pussla ordet, bokstaven som saknas, ord och bild, sammansatta ord, lyssna och bygg, stavning, rim. Vokaler och konsonanter har egna färger |
 | **Skapa en saga** | 6 teman (3 markerade som äventyr), 3 eller 6 scener, en scen i taget. Bakgrunder, stickers som kan dras, flyttas, roteras, förstoras, vändas. Placerade stickers blir ordblock ("Från bilden"). Början/mitten/slut-guide |
@@ -31,7 +31,10 @@ npm run check    # kontrollerar att alla facit går att lösa med sina block
 - Tangentbord: Tab + Enter placerar/tar bort, Mellanslag + piltangenter drar.
 - Automatisk stor bokstav i början (utom i övningen där det är själva uppgiften).
 - Ordklassfärger: blå = vem/vad, orange = gör, lila = hur, grön = småord.
-- Ledtråd (lägger in nästa rätta ord), Ångra, Börja om, Läs upp med karaoke-markering.
+- **Lyssna först:** när raden är full läser Saga upp meningen och frågar *Låter den rätt?* – barnet väljer *Ja, kolla!* eller *Jag vill ändra*. (Att läsa upp sin egen text är en beprövad strategi för att bearbeta den.)
+- **Ledtrådstrappa:** 1) en vägledande fråga och platsen lyser, 2) rätt block lyser, 3) blocket läggs in. Ledtråden är inte en svarsknapp.
+- **Specifik återkoppling** i stället för bara "Nästan": punkten står inte sist, fel ord börjar meningen, *en/ett* efter ordet, verbet ska komma som ord nummer två (V2-regeln – särskilt viktig för SvA-elever).
+- Ångra, Börja om, Läs upp med karaoke-markering.
 - Flera korrekta svar accepteras. Fel ger aldrig rött – bara gula block och en vänlig ledtråd.
 
 ## NPF-principer i koden

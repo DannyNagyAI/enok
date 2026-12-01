@@ -143,7 +143,7 @@ export function SentenceHub() {
             const info = TYPE_INFO[t]
             return <TypeCard key={t} i={i} title={info.title} short={info.short} icon={info.icon} color={info.color} onClick={() => start([t], info.title)} />
           })}
-          <TypeCard i={8} big title="Blanda allt" short="Lite av varje – i en lugn ordning" icon="gift" color="#ff6f91" onClick={() => start(SENTENCE_TYPES, 'Blandat')} />
+          <TypeCard i={9} title="Blanda allt" short="Lite av varje – i en lugn ordning" icon="gift" color="#ff6f91" onClick={() => start(SENTENCE_TYPES, 'Blandat')} />
         </div>
       </main>
     </div>

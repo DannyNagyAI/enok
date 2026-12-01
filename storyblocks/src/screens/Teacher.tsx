@@ -17,6 +17,7 @@ import { hasSwedishVoice, speechSupported } from '../lib/speech'
 const LGR22 = [
   { area: 'Läsa och skriva', item: 'Sambandet mellan ljud och bokstav', where: 'Lek med ord: Pussla ordet, Lyssna och bygg, Bokstaven som saknas' },
   { area: 'Läsa och skriva', item: 'Stor och liten bokstav, punkt, frågetecken och utropstecken', where: 'Bygg meningar: Stor bokstav & tecken, Bygg en mening' },
+  { area: 'Läsa och skriva', item: 'Meningsbyggnad: ordföljd (verbet på andra plats) och att binda ihop meningar med sambandsord', where: 'Bygg meningar: Slå ihop meningar, Bygg en mening (Plötsligt…, På natten…)' },
   { area: 'Läsa och skriva', item: 'Stavning av vanliga ord', where: 'Lek med ord: Stavning, Pussla ordet · Skriv själv' },
   { area: 'Läsa och skriva', item: 'Strategier för att skriva olika typer av texter, t.ex. berättande och beskrivande', where: 'Skapa en saga (början–mitten–slut) · Beskriv bilden' },
   { area: 'Läsa och skriva', item: 'Skapande av texter där ord och bild samspelar', where: 'Skapa en saga · Min egen bok' },

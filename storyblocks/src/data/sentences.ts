@@ -9,7 +9,7 @@ import type { BgId } from '../art/backgrounds'
  * Multi-word blocks are written with braces: "{på ängen}".
  */
 
-export type SentenceType = 'build' | 'missing' | 'longer' | 'silly' | 'punct' | 'choose' | 'describe' | 'write'
+export type SentenceType = 'build' | 'combine' | 'missing' | 'longer' | 'silly' | 'punct' | 'choose' | 'describe' | 'write'
 
 export interface ChoiceOption {
   text: string
@@ -37,6 +37,8 @@ export interface SentenceExercise {
   /** For "write": support words & sentence starter */
   support?: string[]
   starter?: string
+  /** For "combine": the short sentences to merge */
+  sources?: string[]
   /** A small hint for when the child gets stuck */
   hint?: string
 }
@@ -48,6 +50,13 @@ export const TYPE_INFO: Record<SentenceType, { title: string; short: string; ico
     icon: 'dino',
     color: '#4f8df5',
     lgr: ['Meningsbyggnad', 'Stor bokstav och punkt'],
+  },
+  combine: {
+    title: 'Slå ihop meningar',
+    short: 'Två blir en',
+    icon: 'rabbit',
+    color: '#ff8a3d',
+    lgr: ['Meningsbyggnad', 'Sambandsord (och)', 'Bearbetning av text'],
   },
   missing: {
     title: 'Ordet som saknas',
@@ -202,6 +211,106 @@ export const SENTENCES: SentenceExercise[] = [
       ],
     },
     answers: ['Draken flyger över slottet.', 'Över slottet flyger draken.'],
+  },
+
+  {
+    id: 'b9',
+    type: 'build',
+    prompt: 'Bygg meningen! Den börjar med Plötsligt.',
+    scene: {
+      bg: 'forest',
+      actors: [{ s: 'frog', x: 380, y: 380, size: 170, anim: 'hop' }],
+    },
+    answers: ['Plötsligt hoppar grodan.', 'Grodan hoppar plötsligt.'],
+    hint: 'Efter "Plötsligt" kommer ordet som säger vad som händer.',
+  },
+  {
+    id: 'b10',
+    type: 'build',
+    prompt: 'Bygg meningen!',
+    scene: {
+      bg: 'forest',
+      actors: [{ s: 'fox', x: 400, y: 370, size: 190, anim: 'wiggle' }],
+    },
+    answers: ['I skogen bor en räv.', 'En räv bor i skogen.'],
+    hint: 'Börja med "I skogen". Vad kommer sedan?',
+  },
+  {
+    id: 'b11',
+    type: 'build',
+    prompt: 'Bygg meningen! Den börjar med På natten.',
+    scene: {
+      bg: 'night',
+      actors: [
+        { s: 'moon', x: 600, y: 140, size: 160, anim: 'grow' },
+        { s: 'cat', x: 300, y: 380, size: 160, anim: 'float' },
+      ],
+    },
+    answers: ['{På natten} sover katten.', 'Katten sover {på natten}.'],
+    hint: 'Efter "På natten" kommer ordet som säger vad katten gör.',
+  },
+
+  /* ----------------------------- COMBINE ----------------------------- */
+  {
+    id: 'k1',
+    type: 'combine',
+    prompt: 'Slå ihop de två meningarna till en!',
+    sources: ['Hunden springer.', 'Hunden är glad.'],
+    scene: { bg: 'meadow', actors: [{ s: 'dog', x: 300, y: 370, size: 170, anim: 'swim', to: [260, 0] }] },
+    answers: ['Den glada hunden springer.'],
+    extra: ['är'],
+    hint: 'Säg "Den glada hunden" och sedan vad den gör.',
+  },
+  {
+    id: 'k2',
+    type: 'combine',
+    prompt: 'Slå ihop de två meningarna till en!',
+    sources: ['Fisken simmar.', 'Fisken är liten.'],
+    scene: { bg: 'sea', actors: [{ s: 'fish', x: 260, y: 260, size: 110, anim: 'swim', to: [300, 0] }] },
+    answers: ['Den lilla fisken simmar.'],
+    extra: ['liten'],
+    hint: 'Det heter "den lilla fisken", inte "den liten fisken".',
+  },
+  {
+    id: 'k3',
+    type: 'combine',
+    prompt: 'Slå ihop med ordet och!',
+    sources: ['Flickan sparkar bollen.', 'Pojken sparkar bollen.'],
+    scene: {
+      bg: 'stadium',
+      actors: [
+        { s: 'girl', x: 220, y: 360, size: 170, anim: 'hop' },
+        { s: 'boy', x: 380, y: 360, size: 170, anim: 'hop', delay: 0.2 },
+        { s: 'ball', x: 520, y: 420, size: 70, anim: 'roll', to: [200, 0], delay: 0.4 },
+      ],
+    },
+    answers: ['Flickan och pojken sparkar bollen.', 'Pojken och flickan sparkar bollen.'],
+    hint: 'Vilka sparkar bollen? Båda två – med "och" emellan.',
+  },
+  {
+    id: 'k4',
+    type: 'combine',
+    prompt: 'Slå ihop med ordet och!',
+    sources: ['Draken är stor.', 'Draken är snäll.'],
+    scene: { bg: 'magic', actors: [{ s: 'dragon', x: 400, y: 320, size: 240, anim: 'dance' }] },
+    answers: ['Draken är stor och snäll.', 'Draken är snäll och stor.'],
+    hint: '"Draken är" behövs bara en gång.',
+  },
+  {
+    id: 'k5',
+    type: 'combine',
+    prompt: 'Slå ihop med ordet och!',
+    sources: ['Solen skiner.', 'Barnen badar.'],
+    scene: {
+      bg: 'beach',
+      actors: [
+        { s: 'sun', x: 130, y: 100, size: 130, anim: 'spin' },
+        { s: 'girl', x: 400, y: 380, size: 150, anim: 'hop' },
+        { s: 'boy', x: 560, y: 380, size: 150, anim: 'hop', delay: 0.2 },
+      ],
+    },
+    answers: ['Solen skiner och barnen badar.', 'Barnen badar och solen skiner.'],
+    hint: 'Sätt "och" mellan de två meningarna.',
   },
 
   /* ----------------------------- MISSING ----------------------------- */
@@ -618,4 +727,4 @@ export const SENTENCES: SentenceExercise[] = [
 ]
 
 export const SENTENCE_MAP = Object.fromEntries(SENTENCES.map((s) => [s.id, s]))
-export const SENTENCE_TYPES: SentenceType[] = ['build', 'missing', 'longer', 'silly', 'punct', 'choose', 'describe', 'write']
+export const SENTENCE_TYPES: SentenceType[] = ['build', 'combine', 'missing', 'longer', 'silly', 'punct', 'choose', 'describe', 'write']
