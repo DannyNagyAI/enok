@@ -304,8 +304,9 @@ export function BookReader({ id }: { id?: string }) {
     setBusy(`${kind}-${action}`)
     try {
       const pdf = kind === 'mini' ? await miniBookPdf(book) : await pasteSheetPdf(book)
-      if (action === 'download') downloadPdf(pdf, book.title + (kind === 'sheet' ? ' – klistra in' : ''))
-      else printPdf(pdf)
+      const name = book.title + (kind === 'sheet' ? ' – klistra in' : '')
+      if (action === 'download') await downloadPdf(pdf, name)
+      else await printPdf(pdf, name)
     } finally {
       setBusy(null)
     }

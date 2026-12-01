@@ -235,13 +235,41 @@ export async function pasteSheetPdf(book: Book) {
   return pdf
 }
 
-export function downloadPdf(pdf: jsPDF, name: string) {
-  pdf.save(`${(name || 'min-saga').replace(/[^\wåäöÅÄÖ -]/g, '').trim() || 'min-saga'}.pdf`)
+type DownloadsApi = { save: (r: { filename: string; data: Blob }) => Promise<unknown> }
+type ClaudeHost = { use?: (name: string) => Promise<unknown> }
+
+/** Inside the claude.ai artifact viewer, files must go through the `downloads` capability. */
+async function hostDownloads(): Promise<DownloadsApi | null> {
+  const c = (window as unknown as { claude?: ClaudeHost }).claude
+  if (!c?.use) return null
+  try {
+    return (await c.use('downloads')) as DownloadsApi | null
+  } catch {
+    return null
+  }
 }
 
-export function printPdf(pdf: jsPDF) {
+export const inArtifactViewer = () => !!(window as unknown as { claude?: ClaudeHost }).claude?.use
+
+export async function downloadPdf(pdf: jsPDF, name: string) {
+  const filename = `${(name || 'min-saga').replace(/[^\wåäöÅÄÖ -]/g, '').trim() || 'min-saga'}.pdf`
+  const dl = await hostDownloads()
+  if (dl) {
+    try {
+      await dl.save({ filename, data: pdf.output('blob') })
+    } catch {
+      /* viewer declined or saving unavailable – nothing to do */
+    }
+    return
+  }
+  pdf.save(filename)
+}
+
+export async function printPdf(pdf: jsPDF, name = 'storyblocks-utskrift') {
+  // The artifact viewer blocks printing and pop-ups: offer the PDF to save and print instead.
+  if (inArtifactViewer()) return downloadPdf(pdf, name)
   pdf.autoPrint()
   const url = pdf.output('bloburl')
   const w = window.open(url, '_blank')
-  if (!w) pdf.save('storyblocks-utskrift.pdf')
+  if (!w) pdf.save(`${name}.pdf`)
 }
