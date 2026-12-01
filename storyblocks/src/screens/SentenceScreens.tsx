@@ -181,9 +181,8 @@ export function SentenceSession() {
     <div className="min-h-full">
       <TopBar
         title=""
-        onBack={() => setPauseOpen(true)}
+        left={<IconBtn icon="pause" label="Pausa" showLabel onClick={() => setPauseOpen(true)} />}
         center={<ProgressPath total={session.ids.length} current={session.index} />}
-        right={<IconBtn icon="pause" label="Pausa" onClick={() => setPauseOpen(true)} />}
       />
       <motion.div key={ex.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 28 }}>
         <SentenceBuilder

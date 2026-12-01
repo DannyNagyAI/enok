@@ -18,7 +18,7 @@ import type { WordExercise } from '../data/words'
 import { VOWELS } from '../data/words'
 import { Sticker } from '../art/Scene'
 import { BlockLook } from './WordBlock'
-import { Btn, Burst, Confetti, Icon, IconBtn, Mascot, praise } from './ui'
+import { Btn, Burst, Confetti, Icon, IconBtn, Mascot, NextPulse, praise } from './ui'
 import { shuffle } from '../lib/storage'
 import { sfx } from '../lib/sound'
 import { speak } from '../lib/speech'
@@ -271,12 +271,11 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
           <AnimatePresence mode="wait">
             {done ? (
               <motion.div key="n" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
-                <Btn tone="white" onClick={() => speak(ex.word!, { force: true })}>
-                  <Icon name="speaker" /> Lyssna
-                </Btn>
-                <Btn tone="green" size="lg" onClick={() => onSolved(ex.word!)} autoFocus>
-                  Nästa <Icon name="arrow" />
-                </Btn>
+                <NextPulse>
+                  <Btn tone="green" size="lg" onClick={() => onSolved(ex.word!)} autoFocus>
+                    Nästa <Icon name="arrow" />
+                  </Btn>
+                </NextPulse>
               </motion.div>
             ) : (
               <motion.div key="t" className="w-full">
@@ -296,10 +295,10 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
               </motion.div>
             )}
           </AnimatePresence>
-          {!done && (
-            <div className="flex flex-wrap justify-center gap-3">
-              <IconBtn icon="speaker" label="Lyssna" showLabel tone="blue" onClick={() => speak(ex.type === 'compound' ? ex.parts!.join(' och ') : ex.word!, { force: true })} />
-              <IconBtn icon="bulb" label="Ledtråd" showLabel tone="orange" onClick={hint} />
+          <div className="flex flex-wrap justify-center gap-3">
+            <IconBtn icon="speaker" label="Lyssna" showLabel tone="blue" onClick={() => speak(done || ex.type !== 'compound' ? ex.word! : ex.parts!.join(' och '), { force: true })} />
+            {!done && <IconBtn icon="bulb" label="Ledtråd" showLabel tone="orange" onClick={hint} />}
+            {!done && (
               <IconBtn
                 icon="restart"
                 label="Börja om"
@@ -309,8 +308,8 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
                   setMarks({})
                 }}
               />
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </LayoutGroup>
       <DragOverlay dropAnimation={null}>{active ? <BlockLook text={st.tiles[active].text} cls={letterCls(st.tiles[active].text)} size={ex.type === 'compound' ? 'lg' : 'xl'} state="lifted" /> : null}</DragOverlay>
@@ -391,9 +390,11 @@ function ChoiceBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string)
         })}
       </div>
       {done && (
-        <Btn tone="green" size="lg" onClick={() => onSolved(ex.word!)} autoFocus>
-          Nästa <Icon name="arrow" />
-        </Btn>
+        <NextPulse>
+          <Btn tone="green" size="lg" onClick={() => onSolved(ex.word!)} autoFocus>
+            Nästa <Icon name="arrow" />
+          </Btn>
+        </NextPulse>
       )}
     </div>
   )

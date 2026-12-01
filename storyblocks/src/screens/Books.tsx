@@ -330,7 +330,7 @@ export function BookReader({ id }: { id?: string }) {
       <main className="mx-auto flex max-w-5xl flex-col items-center gap-5 px-4 pb-12">
         <div className="relative flex w-full items-center justify-center gap-3" style={{ perspective: 1600 }}>
           <IconBtn icon="back" label="Föregående sida" onClick={() => flip(-1)} disabled={page === 0} className="shrink-0" />
-          <div className="relative w-full max-w-[760px]">
+          <div className="relative w-full max-w-[640px]">
             <AnimatePresence mode="wait" custom={dir}>
               <motion.div
                 key={page}
@@ -348,7 +348,13 @@ export function BookReader({ id }: { id?: string }) {
                 ) : cur ? (
                   <div className="paper-card overflow-hidden rounded-[28px] p-4">
                     <SceneSvg scene={cur.scene} alive={!calm} animated={!calm} className="block aspect-[16/10] w-full rounded-[20px]" />
-                    <p className="px-4 pb-2 pt-5 text-center font-display text-[34px] font-semibold leading-snug text-ink">{cur.text || <span className="text-ink-soft/50">(ingen text)</span>}</p>
+                    <button
+                      onClick={() => speak(cur.text, { force: true })}
+                      className="block w-full rounded-2xl px-4 pb-1 pt-4 text-center font-display text-[30px] font-semibold leading-snug text-ink hover:bg-white/60"
+                      title="Lyssna"
+                    >
+                      {cur.text || <span className="text-ink-soft/50">(ingen text)</span>} <Icon name="speaker" size={24} className="-mt-1 inline text-sky-deep" />
+                    </button>
                     <div className="text-center font-display text-ink-soft">{page}</div>
                   </div>
                 ) : (
@@ -360,9 +366,6 @@ export function BookReader({ id }: { id?: string }) {
                       <Btn tone="white" onClick={() => (setDir(-1), setPage(0))}>
                         Läs igen
                       </Btn>
-                      <Btn tone="blue" onClick={() => setPrintOpen(true)}>
-                        <Icon name="print" /> Skriv ut
-                      </Btn>
                     </div>
                   </div>
                 )}
@@ -372,11 +375,8 @@ export function BookReader({ id }: { id?: string }) {
           <IconBtn icon="arrow" label="Nästa sida" onClick={() => flip(1)} disabled={page === total - 1} className="shrink-0" />
         </div>
         <div className="flex flex-wrap justify-center gap-3">
-          <Btn tone="blue" onClick={() => speak(textFor(page), { force: true })}>
-            <Icon name="speaker" /> Lyssna på sidan
-          </Btn>
           <Btn
-            tone={autoRead ? 'orange' : 'white'}
+            tone={autoRead ? 'orange' : 'blue'}
             onClick={() => {
               if (autoRead) {
                 setAutoRead(false)
@@ -384,7 +384,7 @@ export function BookReader({ id }: { id?: string }) {
               } else setAutoRead(true)
             }}
           >
-            {autoRead ? '⏸ Stoppa' : '▶ Läs hela boken'}
+            {autoRead ? '⏸ Stoppa' : '▶ Läs boken för mig'}
           </Btn>
         </div>
         <div className="flex gap-1.5">

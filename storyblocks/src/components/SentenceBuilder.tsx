@@ -274,7 +274,8 @@ export const LEVELS: { level: SupportLevel; label: string; icon: string; desc: s
 
 export function LevelPicker({ level, onChange }: { level: SupportLevel; onChange: (l: SupportLevel) => void }) {
   return (
-    <div className="flex rounded-2xl bg-white/80 p-1 shadow-[0_3px_0_rgba(0,0,0,0.1)]" role="radiogroup" aria-label="Hur mycket hjälp?">
+    <div className="flex items-center rounded-2xl bg-white/80 p-1 shadow-[0_3px_0_rgba(0,0,0,0.1)]" role="radiogroup" aria-label="Hur mycket hjälp?">
+      <span className="px-2 font-display text-sm font-semibold text-ink-soft">Hjälp:</span>
       {LEVELS.map((l) => (
         <button
           key={l.level}
@@ -402,7 +403,9 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const [marks, setMarks] = useState<Record<string, 'ok' | 'off'>>({})
   const [hintId, setHintId] = useState<string | null>(null)
   const [done, setDone] = useState(false)
-  const [msg, setMsg] = useState<string>(ex.type === 'choose' ? `${ex.prompt} Ett ord från varje färg.` : ex.prompt)
+  const [msg, setMsg] = useState<string>(
+    ex.type === 'choose' ? `${ex.prompt} Ett ord från varje färg.` : level === 2 && ex.type === 'build' ? 'Några ord ligger redan på plats. Fyll i resten!' : ex.prompt,
+  )
   const [mood, setMood] = useState<'idle' | 'happy' | 'think'>('idle')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [review, setReview] = useState(false)
@@ -753,7 +756,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const restart = () => {
     sfx.whoosh()
     carry.current = ''
-    setHistory([])
+    setHistory((h) => [...h.slice(-30), board])
     setBoard(initBoard(ex, level))
     setMarks({})
     setDone(false)
@@ -856,9 +859,6 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         <AnimatePresence mode="wait">
           {review && !done ? (
             <motion.div key="review" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-wrap items-center justify-center gap-3 py-3">
-              <Btn tone="white" onClick={() => karaoke.play(tokens)}>
-                <Icon name="speaker" /> Lyssna igen
-              </Btn>
               <Btn
                 tone="orange"
                 onClick={() => {
@@ -878,9 +878,6 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
           ) : done ? (
             <motion.div key="next" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 py-2">
               <div className="flex flex-wrap justify-center gap-3">
-                <Btn tone="white" onClick={readAll}>
-                  <Icon name="speaker" /> Lyssna igen
-                </Btn>
                 <NextPulse>
                   <Btn tone="green" size="lg" onClick={() => onNext(sentence)} autoFocus>
                     {nextLabel ?? 'Nästa'} <Icon name="arrow" />
@@ -953,7 +950,7 @@ function ActionColumn({
       <IconBtn icon="speaker" label="Läs upp" onClick={onRead} showLabel tone="blue" />
       {!done && <IconBtn icon="bulb" label="Ledtråd" onClick={onHint} showLabel tone="orange" />}
       {!done && <IconBtn icon="undo" label="Ångra" onClick={onUndo} showLabel disabled={!canUndo} />}
-      <IconBtn icon="restart" label="Börja om" onClick={onRestart} showLabel />
+      {!done && <IconBtn icon="restart" label="Börja om" onClick={onRestart} showLabel />}
     </div>
   )
 }
@@ -1168,9 +1165,6 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
 
       {done ? (
         <div className="flex flex-wrap justify-center gap-3 py-2">
-          <Btn tone="white" onClick={() => karaoke.play(typedTokens)}>
-            <Icon name="speaker" /> Lyssna igen
-          </Btn>
           <NextPulse>
             <Btn tone="green" size="lg" onClick={() => onNext(text.trim())} autoFocus>
               {nextLabel ?? 'Nästa'} <Icon name="arrow" />

@@ -272,7 +272,7 @@ function SceneEditor({
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-[1180px] gap-4 px-4 pb-4 lg:grid-cols-[1fr_330px]">
+    <section aria-label={`Scen ${index + 1} av ${total}`} className="mx-auto grid w-full max-w-[1180px] gap-4 px-4 pb-4 lg:grid-cols-[1fr_330px]">
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <Mascot
@@ -280,8 +280,8 @@ function SceneEditor({
             size={70}
             className="[&_button]:mb-2 [&_button]:max-w-[520px]"
           />
-          <div className="ml-auto hidden font-display text-ink-soft md:block">
-            Scen {index + 1} av {total}
+          <div className="ml-auto hidden items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 font-display text-sm text-[#1f9e5f] md:flex">
+            <Icon name="check" size={16} /> Sparas automatiskt
           </div>
         </div>
         <StickerCanvas scene={scene} setScene={setScene} selected={selected} setSelected={setSelected} onDropSticker={add} />
@@ -328,7 +328,7 @@ function SceneEditor({
           </div>
         )}
       </aside>
-    </div>
+    </section>
   )
 }
 
@@ -681,15 +681,7 @@ function SentenceArea({ page, theme, role, setPage }: { page: BookPage; theme: T
         </div>
         <div className="ml-auto flex gap-2">
           <IconBtn icon="speaker" label="Lyssna" showLabel tone="blue" onClick={() => speak(page.text || 'Bygg en mening om bilden.', { force: true })} />
-          <IconBtn
-            icon="undo"
-            label="Ta bort sista"
-            disabled={mode !== 'blocks' || tokens.length === 0}
-            onClick={() => {
-              sfx.unsnap()
-              setTokens(tokens.slice(0, -1), ids.slice(0, -1))
-            }}
-          />
+
         </div>
       </div>
 

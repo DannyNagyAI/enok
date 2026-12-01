@@ -107,7 +107,23 @@ export function Home() {
               <span className="text-[#ff8a1f]">Build worlds.</span>
             </h1>
           </div>
-          <Mascot text={paused ? 'Hej igen! Vill du fortsätta där du var?' : 'Hej! Jag heter Saga. Vad vill du göra idag?'} size={130} />
+          <div className="flex flex-col items-end gap-3">
+            <Mascot text={paused ? 'Hej igen! Vill du fortsätta där du var?' : 'Hej! Jag heter Saga. Vad vill du göra idag?'} size={130} />
+            {paused && (
+              <button
+                onClick={() => (sfx.pop(), go(paused.kind === 'words' ? 'ord/spela' : 'meningar/spela'))}
+                className="btn-3d flex items-center gap-3 rounded-[22px] bg-gradient-to-b from-[#fff3c4] to-[#ffe48a] px-5 py-3 text-left"
+              >
+                <Icon name="arrow" size={28} />
+                <span>
+                  <span className="block font-display text-xl font-bold">Fortsätt där du var</span>
+                  <span className="block text-sm text-ink-soft">
+                    {paused.label} · uppgift {paused.index + 1} av {paused.ids.length}
+                  </span>
+                </span>
+              </button>
+            )}
+          </div>
         </section>
 
         <section className="grid gap-6 md:grid-cols-2" aria-label="Spel">

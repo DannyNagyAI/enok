@@ -187,8 +187,9 @@ export function Mascot({
   return (
     <div className={`flex ${side === 'top' ? 'flex-col-reverse items-center' : 'items-end'} gap-2 ${className}`}>
       <motion.div
-        animate={calm ? {} : mood === 'happy' ? { y: [0, -18, 0, -10, 0], rotate: [0, -6, 6, 0] } : { y: [0, -4, 0] }}
-        transition={mood === 'happy' ? { duration: 0.9 } : { duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+        key={mood}
+        animate={calm ? {} : mood === 'happy' ? { y: [0, -18, 0, -10, 0], rotate: [0, -6, 6, 0] } : mood === 'think' ? { rotate: [0, -5, 5, 0] } : {}}
+        transition={{ duration: mood === 'happy' ? 0.9 : 0.6 }}
         className="shrink-0 drop-shadow-[0_8px_10px_rgba(30,40,90,0.25)]"
       >
         <Sticker id="fox" size={size} title="Saga, räven" />
@@ -240,11 +241,11 @@ export function Logo({ small }: { small?: boolean }) {
   )
 }
 
-export function TopBar({ title, onBack, right, center }: { title?: string; onBack?: () => void; right?: ReactNode; center?: ReactNode }) {
+export function TopBar({ title, onBack, right, center, left }: { title?: string; onBack?: () => void; right?: ReactNode; center?: ReactNode; left?: ReactNode }) {
   return (
     <header className="relative z-20 flex h-[72px] items-center gap-2 px-3 sm:gap-3 md:px-6">
-      {onBack ? <IconBtn icon="back" label="Tillbaka" onClick={onBack} /> : null}
-      {title ? <h1 className="font-display text-2xl font-bold text-ink md:text-3xl">{title}</h1> : <Logo small />}
+      {left ?? (onBack ? <IconBtn icon="back" label="Tillbaka" onClick={onBack} /> : null)}
+      {title ? <h1 className="font-display text-2xl font-bold text-ink md:text-3xl">{title}</h1> : title === '' ? null : <Logo small />}
       <div className="flex flex-1 justify-center">{center}</div>
       <div className="flex items-center gap-2">
         {right}
