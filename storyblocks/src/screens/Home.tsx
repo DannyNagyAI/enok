@@ -1,0 +1,187 @@
+import { motion } from 'motion/react'
+import { SceneSvg, Sticker, type SceneSpec } from '../art/Scene'
+import { BlockLook } from '../components/WordBlock'
+import { Icon, Logo, Mascot, SettingsButton } from '../components/ui'
+import { AUTHORS } from '../data/authors'
+import { go } from '../lib/router'
+import { useSettings } from '../lib/settings'
+import { sfx } from '../lib/sound'
+import { getSession } from '../lib/session'
+import { loadBooks } from '../lib/books'
+
+interface GameCard {
+  title: string
+  desc: string
+  route: string
+  scene: SceneSpec
+  color: string
+  overlay: React.ReactNode
+}
+
+const CARDS: GameCard[] = [
+  {
+    title: 'Bygg meningar',
+    desc: 'Pussla, bygg och utveckla meningar.',
+    route: 'meningar',
+    color: '#4f8df5',
+    scene: {
+      bg: 'jungle',
+      actors: [
+        { s: 'dino', x: 300, y: 300, size: 280 },
+        { s: 'banana', x: 520, y: 380, size: 130, rot: 10 },
+      ],
+    },
+    overlay: (
+      <div className="flex gap-2">
+        <BlockLook text="Dinosaurien" cls="noun" size="md" />
+        <BlockLook text="äter" cls="verb" size="md" />
+        <BlockLook text="." cls="punct" size="md" />
+      </div>
+    ),
+  },
+  {
+    title: 'Lek med ord',
+    desc: 'Träna stavning, bokstäver och ord.',
+    route: 'ord',
+    color: '#ff6f91',
+    scene: { bg: 'meadow', actors: [{ s: 'cat', x: 400, y: 300, size: 280 }] },
+    overlay: (
+      <div className="flex gap-2">
+        {['k', 'a', 't', 't'].map((c, i) => (
+          <BlockLook key={i} text={c} cls={c === 'a' ? 'vowel' : 'letter'} size="md" />
+        ))}
+      </div>
+    ),
+  },
+  {
+    title: 'Skapa en saga',
+    desc: 'Bygg egna berättelser med bilder och ord.',
+    route: 'saga',
+    color: '#b072f0',
+    scene: {
+      bg: 'magic',
+      actors: [
+        { s: 'castle', x: 560, y: 320, size: 240 },
+        { s: 'dragon', x: 230, y: 240, size: 190, rot: -8 },
+        { s: 'star', x: 380, y: 90, size: 70 },
+      ],
+    },
+    overlay: (
+      <div className="flex gap-2">
+        <BlockLook text="Det var en gång" cls="phrase" size="md" />
+      </div>
+    ),
+  },
+  {
+    title: 'Mina böcker',
+    desc: 'Läs, ändra och skriv ut dina sagor.',
+    route: 'bocker',
+    color: '#ff9f2e',
+    scene: {
+      bg: 'room',
+      actors: [
+        { s: 'book', x: 300, y: 330, size: 220, rot: -8 },
+        { s: 'fox', x: 540, y: 330, size: 220 },
+      ],
+    },
+    overlay: null,
+  },
+]
+
+export function Home() {
+  const { calm } = useSettings()
+  const books = loadBooks()
+  const paused = getSession('sentences') || getSession('words')
+  return (
+    <div className="min-h-full">
+      <header className="flex items-center justify-between px-4 py-3 md:px-8">
+        <Logo />
+        <SettingsButton />
+      </header>
+      <main className="mx-auto max-w-6xl px-4 pb-10 md:px-8">
+        <section className="mb-6 flex flex-col items-center justify-between gap-4 md:flex-row">
+          <div>
+            <h1 className="font-display text-4xl font-bold leading-tight text-ink md:text-5xl">
+              Play with words.
+              <br />
+              <span className="text-[#ff8a1f]">Build worlds.</span>
+            </h1>
+          </div>
+          <Mascot text={paused ? 'Hej igen! Vill du fortsätta där du var?' : 'Hej! Jag heter Saga. Vad vill du göra idag?'} size={130} />
+        </section>
+
+        <section className="grid gap-6 md:grid-cols-2" aria-label="Spel">
+          {CARDS.map((c, i) => (
+            <motion.button
+              key={c.route}
+              initial={calm ? false : { opacity: 0, y: 30, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 0.05 + i * 0.07, type: 'spring', stiffness: 260, damping: 22 }}
+              whileHover={calm ? undefined : { y: -8 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => {
+                sfx.pop()
+                go(c.route)
+              }}
+              className="group relative overflow-hidden rounded-[34px] bg-white p-3 text-left shadow-[var(--shadow-card)]"
+            >
+              <div className="relative overflow-hidden rounded-[26px]">
+                <SceneSvg scene={c.scene} animated={!calm} idle={!calm} className="block aspect-[16/8] w-full" />
+                {c.overlay && <div className="absolute bottom-3 left-3 scale-90 origin-bottom-left">{c.overlay}</div>}
+                {c.route === 'bocker' && books.length > 0 && (
+                  <div className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 font-display font-semibold text-ink shadow">
+                    {books.length} {books.length === 1 ? 'bok' : 'böcker'}
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center gap-3 px-3 pb-2 pt-4">
+                <div>
+                  <div className="font-display text-3xl font-bold text-ink">{c.title}</div>
+                  <div className="text-lg text-ink-soft">{c.desc}</div>
+                </div>
+                <div
+                  className="ml-auto grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-[0_5px_0_rgba(0,0,0,0.18)] transition-transform group-hover:translate-x-1"
+                  style={{ background: c.color }}
+                >
+                  <Icon name="arrow" size={28} />
+                </div>
+              </div>
+            </motion.button>
+          ))}
+        </section>
+
+        <section className="mt-10" aria-label="Författarhemligheter">
+          <div className="mb-3 flex items-end justify-between">
+            <h2 className="font-display text-2xl font-bold text-ink">✨ Författarhemligheter</h2>
+            <button onClick={() => go('hemligheter')} className="font-display text-lg font-semibold text-sky-deep hover:underline">
+              Se alla
+            </button>
+          </div>
+          <div className="no-scrollbar flex gap-4 overflow-x-auto pb-4">
+            {AUTHORS.map((a) => (
+              <button
+                key={a.id}
+                onClick={() => go(`hemligheter/${a.id}`)}
+                className="btn-3d flex w-64 shrink-0 items-center gap-3 rounded-3xl bg-white p-3 text-left"
+              >
+                <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl" style={{ background: a.color + '33' }}>
+                  <Sticker id={a.sticker} size={56} />
+                </div>
+                <div>
+                  <div className="font-display font-bold leading-tight">{a.name}</div>
+                  <div className="text-sm text-ink-soft">{a.secret}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <footer className="mt-6 flex justify-center">
+          <button onClick={() => go('larare')} className="flex items-center gap-2 rounded-full px-4 py-2 text-sm text-ink-soft/80 hover:bg-white/50">
+            <Icon name="lock" size={14} /> För lärare
+          </button>
+        </footer>
+      </main>
+    </div>
+  )
+}

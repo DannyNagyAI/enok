@@ -1,0 +1,408 @@
+import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Sticker } from '../art/Scene'
+import { sfx } from '../lib/sound'
+import { speak } from '../lib/speech'
+import { useSettings } from '../lib/settings'
+import { go } from '../lib/router'
+
+/* ------------------------------------------------------------------ */
+/*  Icons (inline, rounded)                                             */
+/* ------------------------------------------------------------------ */
+
+const paths: Record<string, ReactNode> = {
+  home: <path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
+  back: <path d="M15 5 8 12l7 7" fill="none" />,
+  close: <path d="M6 6l12 12M18 6 6 18" fill="none" />,
+  speaker: (
+    <>
+      <path d="M4 9h4l5-4v14l-5-4H4z" />
+      <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" />
+    </>
+  ),
+  undo: <path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" transform="translate(0 -3)" />,
+  restart: <path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" fill="none" />,
+  bulb: (
+    <>
+      <path d="M9 18h6M10 21h4" fill="none" />
+      <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+    </>
+  ),
+  gear: (
+    <>
+      <path
+        d="M10.3 3h3.4l.5 2.4 1.7.9 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7.9-.5 2.4h-3.4l-.5-2.4-1.7-.9-2.3.8-1.7-2.9L5.8 13v-2L4 9.4l1.7-2.9 2.3.8 1.7-.9z"
+        fill="none"
+      />
+      <circle cx="12" cy="12" r="2.6" fill="none" />
+    </>
+  ),
+  check: <path d="M5 12.5 10 17l9-10" fill="none" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" fill="none" />,
+  pause: <path d="M8 5v14M16 5v14" fill="none" />,
+  print: (
+    <>
+      <path d="M7 9V3h10v6" fill="none" />
+      <rect x="3" y="9" width="18" height="8" rx="2" />
+      <path d="M7 14h10v7H7z" fill="#fff" />
+    </>
+  ),
+  download: <path d="M12 3v12M6 10l6 6 6-6M4 20h16" fill="none" />,
+  edit: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" />,
+  trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" />,
+  plus: <path d="M12 5v14M5 12h14" fill="none" />,
+  minus: <path d="M5 12h14" fill="none" />,
+  rotl: <path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5" fill="none" />,
+  rotr: <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" fill="none" />,
+  flip: <path d="M12 3v18M8 7 3 12l5 5zM16 7l5 5-5 5z" />,
+  front: <path d="M8 8h12v12H8zM4 4h12v2H6v10H4z" />,
+  book: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM6 19h13v2H6" />,
+  sparkle: <path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z" />,
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" />
+    </>
+  ),
+}
+
+export function Icon({ name, size = 24, className }: { name: keyof typeof paths | string; size?: number; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className={className}
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {paths[name]}
+    </svg>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Buttons                                                             */
+/* ------------------------------------------------------------------ */
+
+type Tone = 'green' | 'blue' | 'orange' | 'purple' | 'white' | 'pink' | 'teal'
+const TONES: Record<Tone, string> = {
+  green: 'bg-gradient-to-b from-[#5fdc8f] to-[#25b467] text-white',
+  blue: 'bg-gradient-to-b from-[#74aafc] to-[#3f7ae8] text-white',
+  orange: 'bg-gradient-to-b from-[#ffbb55] to-[#ff8a1f] text-white',
+  purple: 'bg-gradient-to-b from-[#c79bff] to-[#9562ea] text-white',
+  pink: 'bg-gradient-to-b from-[#ff97b5] to-[#f2587f] text-white',
+  teal: 'bg-gradient-to-b from-[#5fd8c8] to-[#21a596] text-white',
+  white: 'bg-white text-ink',
+}
+
+export function Btn({
+  tone = 'white',
+  size = 'md',
+  className = '',
+  children,
+  onClick,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; size?: 'sm' | 'md' | 'lg' }) {
+  const sz = size === 'lg' ? 'px-8 py-4 text-2xl rounded-3xl' : size === 'sm' ? 'px-3 py-2 text-base rounded-2xl' : 'px-5 py-3 text-lg rounded-2xl'
+  return (
+    <button
+      {...rest}
+      onClick={(e) => {
+        sfx.tap()
+        onClick?.(e)
+      }}
+      className={`btn-3d font-display font-semibold inline-flex items-center justify-center gap-2 select-none disabled:opacity-50 disabled:pointer-events-none ${TONES[tone]} ${sz} ${className}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function IconBtn({
+  icon,
+  label,
+  onClick,
+  tone = 'white',
+  active,
+  className = '',
+  showLabel,
+  disabled,
+}: {
+  icon: string
+  label: string
+  onClick?: () => void
+  tone?: Tone
+  active?: boolean
+  className?: string
+  showLabel?: boolean
+  disabled?: boolean
+}) {
+  return (
+    <button
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={() => {
+        sfx.tap()
+        onClick?.()
+      }}
+      className={`btn-3d inline-flex items-center justify-center gap-2 rounded-2xl font-display font-semibold disabled:opacity-40 disabled:pointer-events-none ${
+        showLabel ? 'px-4 h-12' : 'w-12 h-12'
+      } ${active ? 'ring-4 ring-[#ffcf3f]' : ''} ${TONES[tone]} ${className}`}
+    >
+      <Icon name={icon} size={22} />
+      {showLabel && <span className="text-base">{label}</span>}
+    </button>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Mascot – Saga the fox                                               */
+/* ------------------------------------------------------------------ */
+
+export function Mascot({
+  text,
+  size = 120,
+  mood = 'idle',
+  className = '',
+  side = 'right',
+  speakText = true,
+}: {
+  text?: string
+  size?: number
+  mood?: 'idle' | 'happy' | 'think'
+  className?: string
+  side?: 'right' | 'top'
+  speakText?: boolean
+}) {
+  const { calm, settings } = useSettings()
+  useEffect(() => {
+    if (text && speakText && settings.autoRead) speak(text)
+  }, [text, speakText, settings.autoRead])
+  return (
+    <div className={`flex ${side === 'top' ? 'flex-col-reverse items-center' : 'items-end'} gap-2 ${className}`}>
+      <motion.div
+        animate={calm ? {} : mood === 'happy' ? { y: [0, -18, 0, -10, 0], rotate: [0, -6, 6, 0] } : { y: [0, -4, 0] }}
+        transition={mood === 'happy' ? { duration: 0.9 } : { duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+        className="shrink-0 drop-shadow-[0_8px_10px_rgba(30,40,90,0.25)]"
+      >
+        <Sticker id="fox" size={size} title="Saga, räven" />
+      </motion.div>
+      <AnimatePresence mode="wait">
+        {text && (
+          <motion.button
+            key={text}
+            initial={{ opacity: 0, scale: 0.85, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+            onClick={() => speak(text, { force: true })}
+            className={`relative mb-6 ${side === 'top' ? 'max-w-[250px]' : 'max-w-[260px]'} rounded-3xl bg-white px-4 py-3 text-left font-display text-lg leading-snug text-ink shadow-[var(--shadow-soft)] ${
+              side === 'top' ? 'mb-0' : ''
+            }`}
+            title="Lyssna"
+          >
+            <span>{text}</span>
+            <Icon name="speaker" size={18} className="ml-2 inline -mt-1 text-sky-deep" />
+            {side === 'right' && <span className="absolute -left-2 bottom-4 h-5 w-5 rotate-45 rounded-sm bg-white" />}
+            {side === 'top' && <span className="absolute -bottom-2 left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 rounded-sm bg-white" />}
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Top bar                                                             */
+/* ------------------------------------------------------------------ */
+
+export function Logo({ small }: { small?: boolean }) {
+  return (
+    <button onClick={() => go('')} className="flex items-center gap-2 select-none" aria-label="Storyblocks – hem">
+      <svg viewBox="0 0 64 64" width={small ? 36 : 48} height={small ? 36 : 48} aria-hidden>
+        <rect x="4" y="26" width="26" height="24" rx="7" fill="#4f8df5" />
+        <rect x="34" y="26" width="26" height="24" rx="7" fill="#ff9f2e" />
+        <rect x="19" y="4" width="26" height="22" rx="7" fill="#34c47c" />
+        <rect x="4" y="52" width="56" height="9" rx="4.5" fill="#b072f0" />
+        <circle cx="25" cy="13" r="2.4" fill="#fff" />
+        <circle cx="38" cy="13" r="2.4" fill="#fff" />
+      </svg>
+      <span className={`font-display font-bold tracking-tight text-ink ${small ? 'hidden text-2xl sm:inline' : 'text-3xl'}`}>
+        Story<span className="text-[#ff8a1f]">blocks</span>
+      </span>
+    </button>
+  )
+}
+
+export function TopBar({ title, onBack, right, center }: { title?: string; onBack?: () => void; right?: ReactNode; center?: ReactNode }) {
+  return (
+    <header className="relative z-20 flex h-[72px] items-center gap-2 px-3 sm:gap-3 md:px-6">
+      {onBack ? <IconBtn icon="back" label="Tillbaka" onClick={onBack} /> : null}
+      {title ? <h1 className="font-display text-2xl font-bold text-ink md:text-3xl">{title}</h1> : <Logo small />}
+      <div className="flex flex-1 justify-center">{center}</div>
+      <div className="flex items-center gap-2">
+        {right}
+        <SettingsButton />
+      </div>
+    </header>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Settings                                                            */
+/* ------------------------------------------------------------------ */
+
+function Toggle({ on, onChange, label, desc, icon }: { on: boolean; onChange: (v: boolean) => void; label: string; desc: string; icon: string }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={on}
+      onClick={() => {
+        sfx.tap()
+        onChange(!on)
+      }}
+      className="flex w-full items-center gap-4 rounded-2xl bg-white/70 p-3 text-left hover:bg-white"
+    >
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#eef4ff] text-sky-deep">
+        <Icon name={icon} />
+      </span>
+      <span className="flex-1">
+        <span className="block font-display text-lg font-semibold">{label}</span>
+        <span className="block text-sm text-ink-soft">{desc}</span>
+      </span>
+      <span className={`relative h-9 w-16 rounded-full transition-colors ${on ? 'bg-[#34c47c]' : 'bg-[#c7cde0]'}`}>
+        <span className={`absolute top-1 h-7 w-7 rounded-full bg-white shadow transition-all ${on ? 'left-8' : 'left-1'}`} />
+      </span>
+    </button>
+  )
+}
+
+export function SettingsButton() {
+  const [open, setOpen] = useState(false)
+  const { settings, update } = useSettings()
+  return (
+    <>
+      <IconBtn icon="gear" label="Inställningar" onClick={() => setOpen(true)} />
+      <Dialog open={open} onClose={() => setOpen(false)} title="Inställningar">
+        <div className="space-y-2">
+          <Toggle icon="speaker" on={settings.speech} onChange={(v) => update({ speech: v })} label="Uppläsning" desc="Saga läser ord och meningar högt" />
+          <Toggle icon="bulb" on={settings.autoRead} onChange={(v) => update({ autoRead: v })} label="Läs instruktioner" desc="Läs uppgiften högt automatiskt" />
+          <Toggle icon="sparkle" on={settings.sound} onChange={(v) => update({ sound: v })} label="Ljud" desc="Klick, plopp och pling" />
+          <Toggle icon="arrow" on={settings.animations} onChange={(v) => update({ animations: v })} label="Animationer" desc="Rörelser och studs" />
+          <Toggle icon="pause" on={settings.focusMode} onChange={(v) => update({ focusMode: v })} label="Fokusläge" desc="Lugn bakgrund och mindre rörelse" />
+        </div>
+      </Dialog>
+    </>
+  )
+}
+
+export function Dialog({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    if (!open) return
+    const on = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [open, onClose])
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-50 grid place-items-center bg-[#1d2550]/40 p-4 backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal
+            aria-label={title}
+            initial={{ scale: 0.9, y: 20 }}
+            animate={{ scale: 1, y: 0 }}
+            exit={{ scale: 0.95, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+            onClick={(e) => e.stopPropagation()}
+            className={`paper-card max-h-[90vh] w-full overflow-auto rounded-[32px] p-6 ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold">{title}</h2>
+              <IconBtn icon="close" label="Stäng" onClick={onClose} />
+            </div>
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Progress path (predictable, no scores)                              */
+/* ------------------------------------------------------------------ */
+
+export function ProgressPath({ total, current }: { total: number; current: number }) {
+  return (
+    <div className="flex items-center gap-2" aria-label={`Uppgift ${Math.min(current + 1, total)} av ${total}`}>
+      {Array.from({ length: total }, (_, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <motion.div
+            animate={i === current ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+            transition={{ duration: 1.6, repeat: i === current ? Infinity : 0 }}
+            className={`grid h-9 w-9 place-items-center rounded-xl font-display text-sm font-bold shadow-[0_3px_0_rgba(0,0,0,0.15)] ${
+              i < current ? 'bg-[#34c47c] text-white' : i === current ? 'bg-[#ffcf3f] text-ink' : 'bg-white/80 text-ink-soft'
+            }`}
+          >
+            {i < current ? <Icon name="check" size={18} /> : i + 1}
+          </motion.div>
+          {i < total - 1 && <div className={`h-1.5 w-4 rounded-full ${i < current ? 'bg-[#34c47c]' : 'bg-white/70'}`} />}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sparkle burst for success                                           */
+/* ------------------------------------------------------------------ */
+
+export function Burst({ show, count = 18 }: { show: boolean; count?: number }) {
+  const { calm } = useSettings()
+  if (!show || calm) return null
+  const colors = ['#ffcf3f', '#ff6f91', '#4f8df5', '#34c47c', '#b072f0', '#ff9f2e']
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-visible">
+      {Array.from({ length: count }, (_, i) => {
+        const a = (i / count) * Math.PI * 2
+        const r = 140 + (i % 3) * 50
+        return (
+          <motion.span
+            key={i}
+            className="absolute left-1/2 top-1/2 block"
+            initial={{ x: 0, y: 0, scale: 0, opacity: 1, rotate: 0 }}
+            animate={{ x: Math.cos(a) * r, y: Math.sin(a) * r * 0.7, scale: [0, 1.2, 0.8], opacity: [1, 1, 0], rotate: 180 }}
+            transition={{ duration: 1.1, ease: 'easeOut', delay: (i % 4) * 0.03 }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24">
+              <path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z" fill={colors[i % colors.length]} />
+            </svg>
+          </motion.span>
+        )
+      })}
+    </div>
+  )
+}
+
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`paper-card rounded-[28px] ${className}`}>{children}</div>
+}
+
+const PRAISE = ['Snyggt byggt!', 'Wow, vilken mening!', 'Du är en riktig ordbyggare!', 'Toppen!', 'Så bra!', 'Fantastiskt!', 'Härligt jobbat!']
+export function praise() {
+  return PRAISE[Math.floor(Math.random() * PRAISE.length)]
+}
