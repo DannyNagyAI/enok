@@ -1,4 +1,4 @@
-import { MotionConfig } from 'motion/react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { SettingsProvider, useSettings } from './lib/settings'
 import { useRoute } from './lib/router'
 import { Home } from './screens/Home'
@@ -10,8 +10,7 @@ import { AuthorSecrets } from './screens/Authors'
 import { Teacher } from './screens/Teacher'
 import { Gallery } from './screens/Gallery'
 
-function Router() {
-  const r = useRoute()
+function Routes({ r }: { r: string[] }) {
   const [a, b] = r
   switch (a) {
     case 'meningar':
@@ -33,6 +32,25 @@ function Router() {
     default:
       return <Home />
   }
+}
+
+function Router() {
+  const r = useRoute()
+  const { calm } = useSettings()
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={r.slice(0, 2).join('/')}
+        initial={calm ? { opacity: 0 } : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, transition: { duration: 0.12 } }}
+        transition={{ duration: 0.28, ease: 'easeOut' }}
+        className="min-h-full"
+      >
+        <Routes r={r} />
+      </motion.div>
+    </AnimatePresence>
+  )
 }
 
 function Shell() {

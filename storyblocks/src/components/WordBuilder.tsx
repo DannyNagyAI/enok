@@ -18,7 +18,7 @@ import type { WordExercise } from '../data/words'
 import { VOWELS } from '../data/words'
 import { Sticker } from '../art/Scene'
 import { BlockLook } from './WordBlock'
-import { Btn, Burst, Icon, IconBtn, Mascot, praise } from './ui'
+import { Btn, Burst, Confetti, Icon, IconBtn, Mascot, praise } from './ui'
 import { shuffle } from '../lib/storage'
 import { sfx } from '../lib/sound'
 import { speak } from '../lib/speech'
@@ -245,6 +245,7 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
                 )}
               </motion.div>
               <Burst show={done} />
+          <Confetti show={done} count={30} />
             </div>
           </div>
 
@@ -368,6 +369,7 @@ function ChoiceBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string)
             )}
           </div>
           <Burst show={done} />
+          <Confetti show={done} count={30} />
         </div>
       </div>
       <div className="flex flex-wrap justify-center gap-5">
@@ -496,6 +498,7 @@ function MatchBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string) 
             <MatchTarget key={s} sticker={s} matched={matched[s]} word={matched[s] ?? ''} highlight={!!sel && !matched[s]} onClick={() => sel && !matched[s] && tryMatch(sel, s)} />
           ))}
           <Burst show={done} />
+          <Confetti show={done} count={30} />
         </div>
         {done ? (
           <Btn tone="green" size="lg" onClick={() => onSolved(pairs.map((p) => p.word).join(', '))} autoFocus>

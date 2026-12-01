@@ -22,7 +22,7 @@ const ADJ = new Set(
 
 const SMALL = new Set(
   `en ett i på till mot efter över och den det de du jag vi han hon vad vilken vilket under med av ut in upp ner
-  bakom bredvid framför hos från som men så då sedan plötsligt när där här inte också alla vem var hur`
+  bakom bredvid framför hos från som men så då sedan plötsligt när där här inte också alla vem var hur nu`
     .split(/\s+/)
     .filter(Boolean),
 )

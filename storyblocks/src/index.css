@@ -120,3 +120,17 @@ button {
 @media print {
   body { background: white; }
 }
+
+/* Tactile hover on movable blocks */
+[aria-roledescription="draggable"]:not([aria-disabled="true"]) {
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s;
+}
+@media (hover: hover) {
+  [aria-roledescription="draggable"]:not([aria-disabled="true"]):hover {
+    transform: translateY(-3px);
+    filter: brightness(1.05);
+  }
+}
+[aria-roledescription="draggable"]:not([aria-disabled="true"]):active {
+  transform: translateY(2px);
+}

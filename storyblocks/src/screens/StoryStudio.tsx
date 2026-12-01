@@ -19,6 +19,7 @@ import { uid } from '../lib/storage'
 import { useSettings } from '../lib/settings'
 
 type Role = 'intro' | 'middle' | 'end'
+const TAB_DOT: Record<string, string> = { 'Börja med': '#2bb3a3', 'Från bilden': '#4f8df5', Gör: '#ff9f2e', Hur: '#b072f0', Småord: '#34c47c' }
 const roleOf = (i: number, n: number): Role => (i === 0 ? 'intro' : i === n - 1 ? 'end' : 'middle')
 
 /* ================================================================== */
@@ -600,6 +601,7 @@ function SentenceArea({ page, theme, role, setPage }: { page: BookPage; theme: T
   const shown = displayTokens(tokens)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const [burst, setBurst] = useState(false)
+  const [tab, setTab] = useState<string | null>(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
 
   const bank = useMemo(() => {
@@ -614,12 +616,15 @@ function SentenceArea({ page, theme, role, setPage }: { page: BookPage; theme: T
     ]
   }, [page.scene, role, theme])
 
+  const activeTab = tab ?? (tokens.length === 0 ? 'Börja med' : page.scene.actors.length ? 'Från bilden' : 'Gör')
+
   const setTokens = (t: string[], newIds = ids) => {
     setIds(newIds)
     setPage({ tokens: t, text: joinTokens(displayTokens(t)) })
   }
 
   const addWord = (w: string) => {
+    if (activeTab === 'Börja med') setTab(null)
     sfx.snap()
     speak(w)
     if (mode === 'write') {
@@ -723,19 +728,52 @@ function SentenceArea({ page, theme, role, setPage }: { page: BookPage; theme: T
         />
       )}
 
-      <div className="flex flex-col gap-2">
-        {bank.map((g) =>
-          g.words.length ? (
-            <div key={g.label} className="flex flex-wrap items-center gap-2">
-              <span className="w-24 shrink-0 font-display text-sm font-semibold text-ink-soft">{g.label}</span>
-              {g.words.map((w) => (
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Ordgrupper">
+          {bank
+            .filter((g) => g.label !== 'Tecken' && g.words.length)
+            .map((g) => {
+              const on = g.label === activeTab
+              return (
+                <button
+                  key={g.label}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => (sfx.tap(), setTab(g.label))}
+                  className={`flex items-center gap-2 rounded-full px-4 py-2 font-display font-semibold transition-colors ${on ? 'bg-ink text-white' : 'bg-[#eef1f7] text-ink-soft hover:bg-white'}`}
+                >
+                  <span className="h-3 w-3 rounded-full" style={{ background: TAB_DOT[g.label] }} />
+                  {g.label}
+                </button>
+              )
+            })}
+        </div>
+        <div className="flex flex-wrap items-start gap-3">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              role="tabpanel"
+              className="flex min-h-[56px] flex-1 flex-wrap items-center gap-2.5"
+            >
+              {(bank.find((g) => g.label === activeTab)?.words ?? []).map((w) => (
                 <button key={w} onClick={() => addWord(w)} aria-label={`Lägg till ${w}`} className="transition-transform hover:-translate-y-0.5 active:translate-y-0.5">
-                  <BlockLook text={w} cls={wordClass(w)} size="md" style={{ height: 42, fontSize: 19 }} />
+                  <BlockLook text={w} cls={wordClass(w)} size="md" />
                 </button>
               ))}
-            </div>
-          ) : null,
-        )}
+            </motion.div>
+          </AnimatePresence>
+          <div className="flex items-center gap-2 border-l-2 border-dashed border-[#dbe3f5] pl-3">
+            {PUNCT.map((w) => (
+              <button key={w} onClick={() => addWord(w)} aria-label={`Lägg till ${w}`} className="transition-transform hover:-translate-y-0.5 active:translate-y-0.5">
+                <BlockLook text={w} cls="punct" size="md" />
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )

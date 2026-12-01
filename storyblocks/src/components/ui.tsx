@@ -116,7 +116,7 @@ export function Btn({
         sfx.tap()
         onClick?.(e)
       }}
-      className={`btn-3d font-display font-semibold inline-flex items-center justify-center gap-2 select-none disabled:opacity-50 disabled:pointer-events-none ${TONES[tone]} ${sz} ${className}`}
+      className={`btn-3d font-display font-semibold inline-flex items-center justify-center gap-2 select-none disabled:opacity-40 disabled:saturate-0 disabled:pointer-events-none ${TONES[tone]} ${sz} ${className}`}
     >
       {children}
     </button>
@@ -151,7 +151,7 @@ export function IconBtn({
         sfx.tap()
         onClick?.()
       }}
-      className={`btn-3d inline-flex items-center justify-center gap-2 rounded-2xl font-display font-semibold disabled:opacity-40 disabled:pointer-events-none ${
+      className={`btn-3d inline-flex items-center justify-center gap-2 rounded-2xl font-display font-semibold disabled:opacity-35 disabled:saturate-0 disabled:pointer-events-none ${
         showLabel ? 'px-4 h-12' : 'w-12 h-12'
       } ${active ? 'ring-4 ring-[#ffcf3f]' : ''} ${TONES[tone]} ${className}`}
     >
@@ -193,7 +193,7 @@ export function Mascot({
       >
         <Sticker id="fox" size={size} title="Saga, räven" />
       </motion.div>
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="popLayout">
         {text && (
           <motion.button
             key={text}
@@ -405,4 +405,39 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 const PRAISE = ['Snyggt byggt!', 'Wow, vilken mening!', 'Du är en riktig ordbyggare!', 'Toppen!', 'Så bra!', 'Fantastiskt!', 'Härligt jobbat!']
 export function praise() {
   return PRAISE[Math.floor(Math.random() * PRAISE.length)]
+}
+
+/** Full-screen falling confetti for big moments (off in calm mode). */
+export function Confetti({ show, count = 46 }: { show: boolean; count?: number }) {
+  const { calm } = useSettings()
+  if (!show || calm) return null
+  const colors = ['#ffcf3f', '#ff6f91', '#4f8df5', '#34c47c', '#b072f0', '#ff9f2e']
+  return (
+    <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden>
+      {Array.from({ length: count }, (_, i) => {
+        const x = (i * 37) % 100
+        const w = 8 + (i % 4) * 3
+        return (
+          <motion.span
+            key={i}
+            className="absolute top-0 block rounded-[3px]"
+            style={{ left: `${x}%`, width: w, height: w * (i % 3 ? 0.5 : 1), background: colors[i % colors.length], borderRadius: i % 3 ? 3 : 99 }}
+            initial={{ y: -30, rotate: 0, opacity: 1 }}
+            animate={{ y: '105vh', rotate: (i % 2 ? 1 : -1) * (360 + i * 20), x: [0, (i % 2 ? 30 : -30), 0], opacity: [1, 1, 0.8] }}
+            transition={{ duration: 2 + (i % 5) * 0.25, delay: (i % 9) * 0.06, ease: 'easeIn' }}
+          />
+        )
+      })}
+    </div>
+  )
+}
+
+/** Gentle attention pulse for the one next action. */
+export function NextPulse({ children }: { children: ReactNode }) {
+  const { calm } = useSettings()
+  return (
+    <motion.div animate={calm ? {} : { scale: [1, 1.05, 1] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut', delay: 1 }}>
+      {children}
+    </motion.div>
+  )
 }

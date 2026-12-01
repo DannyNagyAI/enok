@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { useState } from 'react'
 import { WORDS, WORD_TYPES, WORD_TYPE_INFO, type WordType } from '../data/words'
 import { WordExerciseView } from '../components/WordBuilder'
@@ -99,7 +100,9 @@ export function WordSession() {
         center={<ProgressPath total={session.ids.length} current={session.index} />}
         right={<IconBtn icon="pause" label="Pausa" onClick={() => setPauseOpen(true)} />}
       />
-      <WordExerciseView key={ex.id} ex={ex} onSolved={next} />
+      <motion.div key={ex.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 28 }}>
+        <WordExerciseView key={ex.id} ex={ex} onSolved={next} />
+      </motion.div>
       <Dialog open={pauseOpen} onClose={() => setPauseOpen(false)} title="Paus">
         <div className="flex flex-col items-center gap-4 text-center">
           <Sticker id="fox" size={110} />

@@ -18,7 +18,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import type { SentenceExercise } from '../data/sentences'
 import { SceneSvg, type SceneSpec } from '../art/Scene'
 import { BlockLook } from './WordBlock'
-import { Burst, Btn, Icon, IconBtn, Mascot, praise } from './ui'
+import { Burst, Btn, Confetti, Icon, IconBtn, Mascot, NextPulse, praise } from './ui'
 import { capitalize, joinTokens, normalise, tokenize, wordClass } from '../lib/words'
 import { shuffle } from '../lib/storage'
 import { sfx } from '../lib/sound'
@@ -380,6 +380,7 @@ function SceneCard({ scene, alive, burst, children }: { scene: SceneSpec; alive:
         {children}
       </div>
       <Burst show={burst} />
+      <Confetti show={burst} />
     </div>
   )
 }
@@ -735,7 +736,25 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         </div>
 
         {/* sentence line */}
-        <div className="paper-card relative mx-auto flex w-full max-w-[1000px] flex-wrap items-end justify-center gap-x-3 gap-y-4 rounded-[30px] px-5 py-5">
+        <motion.div
+          animate={done ? { scale: [1, 1.03, 1] } : { scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className={`paper-card relative mx-auto flex w-full max-w-[1000px] flex-wrap items-end justify-center gap-x-3 gap-y-4 rounded-[30px] px-5 py-5 transition-[box-shadow,background] duration-500`}
+          style={done ? { boxShadow: '0 0 0 5px #34c47c, 0 18px 40px -18px rgba(40,50,110,0.45)', background: 'linear-gradient(180deg,#f3fff7 0%,#e6faef 100%)' } : undefined}
+        >
+          <AnimatePresence>
+            {done && (
+              <motion.div
+                initial={{ scale: 0, rotate: -40 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 14, delay: 0.15 }}
+                className="absolute -right-3 -top-4 grid h-12 w-12 place-items-center rounded-full bg-[#34c47c] text-white shadow-[0_4px_0_#1f9e5f]"
+                aria-hidden
+              >
+                <Icon name="check" size={28} />
+              </motion.div>
+            )}
+          </AnimatePresence>
           {board.slots.map((id, i) => {
             const blk = id ? board.blocks[id] : null
             const isReading = blk && karaoke.idx === readPos[i]
@@ -762,7 +781,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
               </Btn>
             </div>
           )}
-        </div>
+        </motion.div>
 
         {/* tray or next */}
         <AnimatePresence mode="wait">
@@ -772,9 +791,11 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
                 <Btn tone="white" onClick={readAll}>
                   <Icon name="speaker" /> Lyssna igen
                 </Btn>
-                <Btn tone="green" size="lg" onClick={() => onNext(sentence)} autoFocus>
-                  {nextLabel ?? 'Nästa'} <Icon name="arrow" />
-                </Btn>
+                <NextPulse>
+                  <Btn tone="green" size="lg" onClick={() => onNext(sentence)} autoFocus>
+                    {nextLabel ?? 'Nästa'} <Icon name="arrow" />
+                  </Btn>
+                </NextPulse>
               </div>
             </motion.div>
           ) : (
@@ -840,8 +861,8 @@ function ActionColumn({
   return (
     <div className={`flex ${row ? 'flex-row flex-wrap justify-center' : 'flex-col items-stretch'} gap-3`}>
       <IconBtn icon="speaker" label="Läs upp" onClick={onRead} showLabel tone="blue" />
-      <IconBtn icon="bulb" label="Ledtråd" onClick={onHint} showLabel tone="orange" disabled={done} />
-      <IconBtn icon="undo" label="Ångra" onClick={onUndo} showLabel disabled={!canUndo} />
+      {!done && <IconBtn icon="bulb" label="Ledtråd" onClick={onHint} showLabel tone="orange" />}
+      {!done && <IconBtn icon="undo" label="Ångra" onClick={onUndo} showLabel disabled={!canUndo} />}
       <IconBtn icon="restart" label="Börja om" onClick={onRestart} showLabel />
     </div>
   )
@@ -1060,9 +1081,11 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
           <Btn tone="white" onClick={() => karaoke.play(typedTokens)}>
             <Icon name="speaker" /> Lyssna igen
           </Btn>
-          <Btn tone="green" size="lg" onClick={() => onNext(text.trim())} autoFocus>
-            {nextLabel ?? 'Nästa'} <Icon name="arrow" />
-          </Btn>
+          <NextPulse>
+            <Btn tone="green" size="lg" onClick={() => onNext(text.trim())} autoFocus>
+              {nextLabel ?? 'Nästa'} <Icon name="arrow" />
+            </Btn>
+          </NextPulse>
         </div>
       ) : (
         supportWords.length > 0 && (

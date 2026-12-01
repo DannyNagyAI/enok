@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { SENTENCE_MAP, SENTENCE_TYPES, TYPE_INFO, type SentenceType } from '../data/sentences'
 import { SentenceBuilder } from '../components/SentenceBuilder'
-import { Btn, Burst, Dialog, Icon, IconBtn, Mascot, ProgressPath, TopBar } from '../components/ui'
+import { Btn, Burst, Confetti, Dialog, Icon, IconBtn, Mascot, ProgressPath, TopBar } from '../components/ui'
 import { Sticker } from '../art/Scene'
 import { BlockLook } from '../components/WordBlock'
 import { go } from '../lib/router'
@@ -185,14 +185,16 @@ export function SentenceSession() {
         center={<ProgressPath total={session.ids.length} current={session.index} />}
         right={<IconBtn icon="pause" label="Pausa" onClick={() => setPauseOpen(true)} />}
       />
-      <SentenceBuilder
-        key={ex.id}
-        ex={ex}
-        level={session.level}
-        onLevel={(l) => update({ ...session, level: l })}
-        onNext={next}
-        nextLabel={session.index === session.ids.length - 1 ? 'Klar!' : 'Nästa'}
-      />
+      <motion.div key={ex.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 28 }}>
+        <SentenceBuilder
+          key={ex.id}
+          ex={ex}
+          level={session.level}
+          onLevel={(l) => update({ ...session, level: l })}
+          onNext={next}
+          nextLabel={session.index === session.ids.length - 1 ? 'Klar!' : 'Nästa'}
+        />
+      </motion.div>
       <Dialog open={pauseOpen} onClose={() => setPauseOpen(false)} title="Paus">
         <div className="flex flex-col items-center gap-4 text-center">
           <Sticker id="fox" size={110} />
@@ -221,6 +223,7 @@ export function SessionDone({ session, again }: { session: Session; again: () =>
         <div className="relative">
           <Mascot text={isWords ? `Du byggde ${session.results.length} ord!` : `Du byggde ${session.results.length} meningar!`} mood="happy" size={150} side="top" />
           <Burst show count={24} />
+          <Confetti show />
         </div>
         <div className="paper-card w-full rounded-[32px] p-6">
           <div className="flex flex-col gap-4">
