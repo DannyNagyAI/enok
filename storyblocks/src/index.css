@@ -141,3 +141,14 @@ button {
 [aria-roledescription="draggable"]:not([aria-disabled="true"]):active {
   transform: translateY(2px);
 }
+
+/* Ghost hand: shows a first-timer how to move a word */
+@keyframes ghost-move {
+  0% { opacity: 0; transform: translate(var(--ax), var(--ay)) scale(1); }
+  12% { opacity: 1; transform: translate(var(--ax), var(--ay)) scale(1); }
+  24% { opacity: 1; transform: translate(var(--ax), var(--ay)) scale(0.82); }
+  66% { opacity: 1; transform: translate(var(--bx), var(--by)) scale(0.82); }
+  78% { opacity: 1; transform: translate(var(--bx), var(--by)) scale(1); }
+  100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1); }
+}
+.ghost-hand { opacity: 0; animation: ghost-move 2.6s ease-in-out 0s 3; }

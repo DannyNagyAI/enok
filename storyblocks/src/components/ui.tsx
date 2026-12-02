@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type FocusEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { foxPaint } from '../art/stickers'
 import { Paint } from '../art/paint'
@@ -91,14 +91,46 @@ export function Icon({ name, size = 24, className }: { name: keyof typeof paths 
 /* ------------------------------------------------------------------ */
 
 type Tone = 'green' | 'blue' | 'orange' | 'purple' | 'white' | 'pink' | 'teal'
+// Button colours are deliberately NOT the word-class colours (blue/orange/purple/green
+// belong to word blocks). Navy = go forward, yellow = help, white = tools, red = remove.
 const TONES: Record<Tone, string> = {
-  green: 'bg-gradient-to-b from-[#5fdc8f] to-[#25b467] text-white',
-  blue: 'bg-gradient-to-b from-[#74aafc] to-[#3f7ae8] text-white',
-  orange: 'bg-gradient-to-b from-[#ffbb55] to-[#ff8a1f] text-white',
-  purple: 'bg-gradient-to-b from-[#c79bff] to-[#9562ea] text-white',
-  pink: 'bg-gradient-to-b from-[#ff97b5] to-[#f2587f] text-white',
-  teal: 'bg-gradient-to-b from-[#5fd8c8] to-[#21a596] text-white',
+  green: 'bg-gradient-to-b from-[#454c7c] to-[#2b2f4a] text-white',
+  purple: 'bg-gradient-to-b from-[#454c7c] to-[#2b2f4a] text-white',
+  teal: 'bg-gradient-to-b from-[#454c7c] to-[#2b2f4a] text-white',
+  blue: 'bg-white text-ink',
+  orange: 'bg-gradient-to-b from-[#ffe58f] to-[#ffd24d] text-ink',
+  pink: 'bg-gradient-to-b from-[#f06a6e] to-[#d93a3f] text-white',
   white: 'bg-white text-ink',
+}
+
+/** Plain text inside a React tree – used so buttons can read themselves aloud. */
+function textOf(node: ReactNode): string {
+  let out = ''
+  Children.forEach(node, (c) => {
+    if (typeof c === 'string' || typeof c === 'number') out += ' ' + c
+    else if (isValidElement<{ children?: ReactNode }>(c)) out += ' ' + textOf(c.props.children)
+  })
+  return out.replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Children who can't read yet hear what a button does: after resting the mouse on it
+ * for a moment, or when it gets keyboard focus. (Touch taps just do the action.)
+ */
+export function useSay(text?: string) {
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  return {
+    onPointerEnter: (e: RPointerEvent) => {
+      if (!text || e.pointerType !== 'mouse') return
+      clearTimeout(timer.current)
+      timer.current = window.setTimeout(() => speak(text), 650)
+    },
+    onPointerLeave: () => clearTimeout(timer.current),
+    onFocus: (e: FocusEvent<HTMLElement>) => {
+      if (text && e.currentTarget.matches(':focus-visible')) speak(text)
+    },
+  }
 }
 
 export function Btn({
@@ -110,8 +142,10 @@ export function Btn({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; size?: 'sm' | 'md' | 'lg' }) {
   const sz = size === 'lg' ? 'px-8 py-4 text-2xl rounded-3xl' : size === 'sm' ? 'px-3 py-2 text-base rounded-2xl' : 'px-5 py-3 text-lg rounded-2xl'
+  const say = useSay(textOf(children) || rest['aria-label'])
   return (
     <button
+      {...say}
       {...rest}
       onClick={(e) => {
         sfx.tap()
@@ -143,8 +177,10 @@ export function IconBtn({
   showLabel?: boolean
   disabled?: boolean
 }) {
+  const say = useSay(label)
   return (
     <button
+      {...say}
       aria-label={label}
       title={label}
       disabled={disabled}
@@ -482,7 +518,7 @@ function FoxFace({ size, mood }: { size: number; mood: 'idle' | 'happy' | 'think
 const SHEET = {
   success: { bg: '#e4f9e8', edge: '#34c47c', title: '#178a50', icon: 'check', iconBg: '#34c47c' },
   try: { bg: '#fff5d6', edge: '#ffcf3f', title: '#9a6300', icon: 'bulb', iconBg: '#ffb020' },
-  review: { bg: '#ffffff', edge: '#4f8df5', title: '#2b2f4a', icon: 'speaker', iconBg: '#4f8df5' },
+  review: { bg: '#ffffff', edge: '#2b2f4a', title: '#2b2f4a', icon: 'speaker', iconBg: '#2b2f4a' },
 } as const
 
 export function FeedbackSheet({
@@ -546,5 +582,51 @@ export function FeedbackSheet({
         </motion.div>
       )}
     </AnimatePresence>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Ghost hand – shows a first-timer what to do                         */
+/* ------------------------------------------------------------------ */
+
+export function GhostHand({ from, to, show }: { from: string; to: string; show: boolean }) {
+  const { calm } = useSettings()
+  const [pts, setPts] = useState<{ a: { x: number; y: number }; b: { x: number; y: number } } | null>(null)
+  useEffect(() => {
+    if (!show) {
+      setPts(null)
+      return
+    }
+    const t = window.setTimeout(() => {
+      const ea = document.querySelector(from)
+      const eb = document.querySelector(to)
+      if (!ea || !eb) return
+      const ra = ea.getBoundingClientRect()
+      const rb = eb.getBoundingClientRect()
+      setPts({ a: { x: ra.left + ra.width / 2, y: ra.top + ra.height / 2 }, b: { x: rb.left + rb.width / 2, y: rb.top + rb.height / 2 } })
+    }, 1100)
+    return () => clearTimeout(t)
+  }, [from, to, show])
+  if (!show || !pts) return null
+  const { a, b } = pts
+  const vars = { '--ax': `${a.x}px`, '--ay': `${a.y}px`, '--bx': `${b.x}px`, '--by': `${b.y}px` } as React.CSSProperties
+  return (
+    <div className="pointer-events-none fixed inset-0 z-40" aria-hidden>
+      <div
+        className={calm ? 'absolute left-0 top-0' : 'ghost-hand absolute left-0 top-0'}
+        style={calm ? { transform: `translate(${a.x}px, ${a.y}px)` } : vars}
+      >
+        <svg viewBox="0 0 48 56" width="70" height="82" style={{ transform: 'translate(-26px,-6px)', filter: 'drop-shadow(0 6px 8px rgba(30,40,90,0.35))' }}>
+          <path
+            d="M18 4c3 0 5 2 5 5v17l2-1c2.5-1 5 0 5.5 2.5 2-1.5 5-.5 5.5 2 2.5-1 5 .5 5 3.5V44c0 7-5 12-12 12h-6c-5 0-8-2-11-6L4 37c-1.5-2.5-.5-5 2-6s5 .5 6.5 2.5L13 34V9c0-3 2-5 5-5z"
+            fill="#fff"
+            stroke="#2b2f4a"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <path d="M23 27v8M30 29v7M36 31v6" stroke="#c7cde0" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      </div>
+    </div>
   )
 }

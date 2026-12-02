@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { SceneSvg, Sticker, type SceneSpec } from '../art/Scene'
 import { BlockLook } from '../components/WordBlock'
-import { Icon, Logo, Mascot, SettingsButton } from '../components/ui'
+import { Icon, Logo, Mascot, SettingsButton, useSay } from '../components/ui'
 import { AUTHORS } from '../data/authors'
 import { go } from '../lib/router'
 import { useSettings } from '../lib/settings'
@@ -88,7 +88,18 @@ const CARDS: GameCard[] = [
   },
 ]
 
+function useCardSay() {
+  const sayers = {
+    meningar: useSay('Bygg meningar. Pussla, bygg och utveckla meningar.'),
+    ord: useSay('Lek med ord. Träna stavning, bokstäver och ord.'),
+    saga: useSay('Skapa en saga. Bygg egna berättelser med bilder och ord.'),
+    bocker: useSay('Mina böcker. Läs, ändra och skriv ut dina sagor.'),
+  } as Record<string, ReturnType<typeof useSay>>
+  return (c: GameCard) => sayers[c.route]
+}
+
 export function Home() {
+  const sayCard = useCardSay()
   const { calm } = useSettings()
   const books = loadBooks()
   const paused = getSession('sentences') || getSession('words')
@@ -130,6 +141,7 @@ export function Home() {
           {CARDS.map((c, i) => (
             <motion.button
               key={c.route}
+              {...sayCard(c)}
               initial={calm ? false : { opacity: 0, y: 30, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ delay: 0.05 + i * 0.07, type: 'spring', stiffness: 260, damping: 22 }}
@@ -156,8 +168,7 @@ export function Home() {
                   <div className="text-lg text-ink-soft">{c.desc}</div>
                 </div>
                 <div
-                  className="ml-auto grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-[0_5px_0_rgba(0,0,0,0.18)] transition-transform group-hover:translate-x-1"
-                  style={{ background: c.color }}
+                  className="ml-auto grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#2b2f4a] text-white shadow-[0_5px_0_rgba(0,0,0,0.2)] transition-transform group-hover:translate-x-1"
                 >
                   <Icon name="arrow" size={28} />
                 </div>

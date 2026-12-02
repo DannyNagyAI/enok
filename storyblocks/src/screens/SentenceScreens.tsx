@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { SENTENCES, SENTENCE_MAP, SENTENCE_TYPES, TYPE_INFO, type SentenceType } from '../data/sentences'
 import { SentenceBuilder } from '../components/SentenceBuilder'
-import { Btn, Burst, Confetti, Dialog, Icon, IconBtn, Mascot, ProgressPath, TopBar } from '../components/ui'
+import { Btn, Burst, Confetti, Dialog, Icon, IconBtn, Mascot, ProgressPath, TopBar, useSay } from '../components/ui'
 import { Sticker } from '../art/Scene'
 import { BlockLook } from '../components/WordBlock'
 import { go } from '../lib/router'
@@ -56,8 +56,10 @@ export function TypeCard({
   badge?: string
 }) {
   const { calm } = useSettings()
+  const say = useSay(`${title}. ${short}`)
   return (
     <motion.button
+      {...say}
       initial={calm ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: i * 0.04, type: 'spring', stiffness: 300, damping: 24 }}
@@ -87,7 +89,7 @@ export function TypeCard({
           </div>
         )}
       </div>
-      <div className="relative ml-auto grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white shadow-[0_4px_0_rgba(0,0,0,0.15)]" style={{ background: color }}>
+      <div className="relative ml-auto grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#2b2f4a] text-white shadow-[0_4px_0_rgba(0,0,0,0.2)] transition-transform group-hover:translate-x-1">
         <Icon name="arrow" />
       </div>
     </motion.button>

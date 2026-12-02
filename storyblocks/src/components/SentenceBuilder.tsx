@@ -18,9 +18,9 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import type { SentenceExercise } from '../data/sentences'
 import { SceneSvg, type SceneSpec } from '../art/Scene'
 import { BlockLook } from './WordBlock'
-import { Burst, Btn, Confetti, FeedbackSheet, Icon, IconBtn, Mascot, NextPulse, praise } from './ui'
+import { Burst, Btn, Confetti, FeedbackSheet, GhostHand, Icon, IconBtn, Mascot, NextPulse, praise } from './ui'
 import { capitalize, joinTokens, normalise, tokenize, wordClass } from '../lib/words'
-import { shuffle } from '../lib/storage'
+import { load, save, shuffle } from '../lib/storage'
 import { sfx } from '../lib/sound'
 import { speak, stopSpeaking } from '../lib/speech'
 import { useSettings, type SupportLevel } from '../lib/settings'
@@ -195,6 +195,7 @@ function DragBlock({
       }
       transition={{ type: 'spring', stiffness: 520, damping: 18, layout: { type: 'spring', stiffness: 420, damping: 32 } }}
       className="relative"
+      data-bid={blk.id}
     >
       <BlockLook
         ref={setNodeRef}
@@ -237,6 +238,7 @@ function Slot({ index, children, empty, label, wide, glow, next }: { index: numb
       <motion.div
         ref={setNodeRef}
         animate={{ scale: isOver ? 1.08 : 1 }}
+        data-slot={index}
         className={`relative grid min-h-[70px] place-items-center rounded-[20px] ${empty ? `dashed-slot ${wide ? 'min-w-[150px]' : 'min-w-[86px]'}` : ''} ${
           isOver || glow ? 'bg-[#fff6cf] shadow-[0_0_0_4px_#ffcf3f,0_0_22px_4px_rgba(255,207,63,0.6)]' : next ? 'slot-next bg-white/95' : empty ? 'bg-white/60' : ''
         }`}
@@ -404,11 +406,18 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const [hintId, setHintId] = useState<string | null>(null)
   const [done, setDone] = useState(false)
   const [msg, setMsg] = useState<string>(
-    ex.type === 'choose' ? `${ex.prompt} Ett ord från varje färg.` : level === 2 && ex.type === 'build' ? 'Några ord ligger redan på plats. Fyll i resten!' : ex.prompt,
+    !load<boolean>('onboarded:builder', false) && configFor(ex).mode !== 'open' && level <= 2
+      ? 'Tryck på ett ord, eller dra det till raden. Jag visar!'
+      : ex.type === 'choose'
+        ? `${ex.prompt} Ett ord från varje färg.`
+        : level === 2 && ex.type === 'build'
+          ? 'Några ord ligger redan på plats. Fyll i resten!'
+          : ex.prompt,
   )
   const [mood, setMood] = useState<'idle' | 'happy' | 'think'>('idle')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [review, setReview] = useState(false)
+  const [demo, setDemo] = useState(() => !load<boolean>('onboarded:builder', false) && cfg.mode !== 'open' && level <= 2)
   const [tryMsg, setTryMsg] = useState<string | null>(null)
   const [praiseText, setPraiseText] = useState('')
   const [quiet, setQuiet] = useState(false)
@@ -436,6 +445,10 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
     setReview(false)
     setQuiet(false)
     setTryMsg(null)
+    if (demo) {
+      setDemo(false)
+      save('onboarded:builder', true)
+    }
   }
 
   /* ---------- moves ---------- */
@@ -779,6 +792,14 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const readPos: number[] = []
   board.slots.reduce((n, id, i) => ((readPos[i] = id ? n : -1), id ? n + 1 : n), 0)
   const sheetOpen = done || review || !!tryMsg
+  const demoTarget = (() => {
+    if (!demo) return null
+    const i = board.slots.findIndex((x) => x === null)
+    if (i < 0) return null
+    const want = cfg.mode === 'choose' ? null : answerTokens[0][i]
+    const id = cfg.mode === 'choose' ? board.tray.find((t) => board.blocks[t].col === i) : board.tray.find((t) => want && normalise(board.blocks[t].text) === normalise(want))
+    return id ? { from: `[data-bid="${id}"]`, to: `[data-slot="${i}"]` } : null
+  })()
   const nextSlot = cfg.mode === 'fixed' && !done ? board.slots.findIndex((x) => x === null) : -1
   return (
     <DndContext sensors={sensors} collisionDetection={magnetic} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActiveId(null)}>
@@ -908,6 +929,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         </div>
       </div>
 
+      {demoTarget && <GhostHand show from={demoTarget.from} to={demoTarget.to} />}
       <FeedbackSheet open={done} tone="success" title={praiseText} text={sentence} speakIt>
         <NextPulse>
           <Btn tone="green" size="lg" onClick={() => onNext(sentence)} autoFocus>

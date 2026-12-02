@@ -19,7 +19,7 @@ import { uid } from '../lib/storage'
 import { useSettings } from '../lib/settings'
 
 type Role = 'intro' | 'middle' | 'end'
-const TAB_DOT: Record<string, string> = { 'Börja med': '#2bb3a3', 'Från bilden': '#4f8df5', Gör: '#ff9f2e', Hur: '#b072f0', Småord: '#34c47c' }
+const TAB_DOT: Record<string, string> = { 'Börja med': '#14796d', 'Från bilden': '#2a64d0', Gör: '#c95f00', Hur: '#8448cc', Småord: '#168552' }
 const roleOf = (i: number, n: number): Role => (i === 0 ? 'intro' : i === n - 1 ? 'end' : 'middle')
 
 /* ================================================================== */

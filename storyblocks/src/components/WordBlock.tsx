@@ -1,15 +1,17 @@
 import { forwardRef, type CSSProperties, type ReactNode } from 'react'
 import type { WordClass } from '../lib/words'
 
+// Word-class colours. Tuned so white text reaches ≥4:1 contrast (WCAG large text needs 3:1).
+// These colours are reserved for word blocks only – buttons never reuse them.
 export const CLASS_STYLE: Record<WordClass | 'letter' | 'vowel', { bg: string; edge: string; text: string; label: string }> = {
-  noun: { bg: 'linear-gradient(180deg,#7aaeff 0%,#4f8df5 100%)', edge: '#2f6bd4', text: '#fff', label: 'Vem eller vad' },
-  verb: { bg: 'linear-gradient(180deg,#ffbe63 0%,#ff9f2e 100%)', edge: '#d9770a', text: '#fff', label: 'Gör vad' },
-  adj: { bg: 'linear-gradient(180deg,#cb9cff 0%,#b072f0 100%)', edge: '#874bcf', text: '#fff', label: 'Hur' },
-  small: { bg: 'linear-gradient(180deg,#66dc9e 0%,#34c47c 100%)', edge: '#1f9e5f', text: '#fff', label: 'Småord' },
-  phrase: { bg: 'linear-gradient(180deg,#5fd8c8 0%,#2bb3a3 100%)', edge: '#1c8a7d', text: '#fff', label: 'Ordgrupp' },
+  noun: { bg: 'linear-gradient(180deg,#4386f2 0%,#2a64d0 100%)', edge: '#1d4ca6', text: '#fff', label: 'Vem eller vad' },
+  verb: { bg: 'linear-gradient(180deg,#e7780b 0%,#c95f00 100%)', edge: '#9a4800', text: '#fff', label: 'Gör vad' },
+  adj: { bg: 'linear-gradient(180deg,#9d60e2 0%,#8448cc 100%)', edge: '#6533a6', text: '#fff', label: 'Hur' },
+  small: { bg: 'linear-gradient(180deg,#22a464 0%,#168552 100%)', edge: '#0e6a40', text: '#fff', label: 'Småord' },
+  phrase: { bg: 'linear-gradient(180deg,#1f9285 0%,#14796d 100%)', edge: '#0d5d54', text: '#fff', label: 'Ordgrupp' },
   punct: { bg: 'linear-gradient(180deg,#ffffff 0%,#eef1f7 100%)', edge: '#c7cde0', text: '#2b2f4a', label: 'Tecken' },
-  letter: { bg: 'linear-gradient(180deg,#7aaeff 0%,#4f8df5 100%)', edge: '#2f6bd4', text: '#fff', label: 'Konsonant' },
-  vowel: { bg: 'linear-gradient(180deg,#ff9cb5 0%,#ff6f91 100%)', edge: '#e04870', text: '#fff', label: 'Vokal' },
+  letter: { bg: 'linear-gradient(180deg,#4386f2 0%,#2a64d0 100%)', edge: '#1d4ca6', text: '#fff', label: 'Konsonant' },
+  vowel: { bg: 'linear-gradient(180deg,#ea4c74 0%,#cf2f58 100%)', edge: '#a32244', text: '#fff', label: 'Vokal' },
 }
 
 export interface BlockLookProps {
