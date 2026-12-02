@@ -39,7 +39,8 @@ export default defineConfig({
       }
     : {
         // VITE_OFFLINE_ONLY: the app runs exactly like the hosted demo, with no server.
-        command: 'npx vite --port 5199 --strictPort',
+        command: 'npx vite --port 5199 --strictPort --host 127.0.0.1',
+        stdout: 'pipe',
         url: APP,
         reuseExistingServer: !process.env.CI,
         timeout: 60_000,
