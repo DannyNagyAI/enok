@@ -72,9 +72,9 @@ function LiveDemo() {
   return (
     <div className="relative">
       <div className="absolute -top-4 left-6 z-10 rounded-full bg-[#2b2f4a] px-3 py-1 font-display text-sm font-semibold text-white shadow-lg">
-        Prova – det här är riktiga appen
+        Prova – bygg meningen! Det här är riktiga appen
       </div>
-      <div className="paper-card relative overflow-hidden rounded-[32px] p-3 pt-7 sm:p-5 sm:pt-8 lg:[&_.scene-fit]:max-w-[440px]">
+      <div className="paper-card relative overflow-hidden rounded-[32px] p-3 pt-7 [--scene-cap:250px] sm:p-4 sm:pt-7 sm:[--scene-cap:420px] lg:[--scene-cap:400px] lg:[--scene-chrome:540px]">
         <AnimatePresence mode="wait">
           <motion.div key={ex.id} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.3 }}>
             <SentenceBuilder embedded ex={ex} level={1} onLevel={() => {}} onNext={() => setI((x) => x + 1)} nextLabel="En till!" />
@@ -289,25 +289,28 @@ export function Landing() {
         </div>
       </header>
 
-      {/* HERO */}
-      <section className="world-bg relative overflow-hidden px-4 pb-16 pt-10 sm:px-6 md:pb-24 md:pt-14">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
-          <div>
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 font-display text-sm font-semibold text-ink shadow-sm">
+      {/* HERO – phone: headline → demo → copy; laptop: headline + copy left, demo right, all in the first screen */}
+      <section className="world-bg relative overflow-hidden px-4 pb-12 pt-4 sm:px-6 sm:pt-6 md:pb-16 md:pt-8">
+        <div className="mx-auto grid max-w-6xl gap-5 [grid-template-areas:'a''c''b'] sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-12 lg:gap-y-6 lg:[grid-template-areas:'a_c''b_c']">
+          <div className="[grid-area:a] lg:self-end">
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 font-display text-[13px] font-semibold text-ink shadow-sm sm:mb-4 sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-[#168552]" /> Vi söker 10 pilotklasser till vårterminen 2027
             </motion.div>
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 }}
-              className="font-display text-[clamp(2.2rem,6vw,4.6rem)] font-bold leading-[1.02] tracking-[-0.025em]"
+              className="font-display text-[clamp(2.2rem,4.4vw,3.9rem)] font-bold leading-[1.03] tracking-[-0.025em]"
             >
-              Här bygger barn meningar. Även de som brukar fastna.
+              Här bygger barn meningar. <span className="text-[#c95f00]">Även de som brukar fastna.</span>
             </motion.h1>
-            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mt-4 max-w-xl text-[17px] leading-relaxed text-ink-soft sm:mt-5 sm:text-[19px]">
-              Storyblocks är en svensk skrivapp för F–3. Barnen pusslar ihop meningar med magnetiska ordblock, får hjälp i små steg och gör sina egna sagoböcker. Byggd från grunden för elever med NPF och skrivsvårigheter.
+          </div>
+
+          <div className="[grid-area:b] lg:self-start">
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="max-w-xl text-[17px] leading-relaxed text-ink-soft sm:text-[19px]">
+              En svensk skrivapp för F–3. Barnen pusslar ihop meningar med magnetiska ordblock, får hjälp i små steg och gör egna sagoböcker. Byggd för elever med NPF och skrivsvårigheter.
             </motion.p>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mt-6 flex flex-wrap gap-3 sm:mt-8">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mt-6 flex flex-wrap gap-3">
               <a href="#pilot" className="btn-3d rounded-2xl bg-gradient-to-b from-[#454c7c] to-[#2b2f4a] px-6 py-3.5 font-display text-lg font-semibold text-white sm:px-7 sm:py-4 sm:text-xl">
                 Bli pilotklass
               </a>
@@ -315,7 +318,7 @@ export function Landing() {
                 Öppna hela appen
               </a>
             </motion.div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold text-ink-soft">
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold text-ink-soft">
               <li className="flex items-center gap-2">
                 <Icon name="check" size={18} className="text-[#168552]" /> Chromebook, iPad och dator
               </li>
@@ -327,7 +330,13 @@ export function Landing() {
               </li>
             </ul>
           </div>
-          <motion.div initial={{ opacity: 0, y: 30, rotate: 1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: 0.2, type: 'spring', stiffness: 120, damping: 18 }}>
+
+          <motion.div
+            className="[grid-area:c] lg:self-center"
+            initial={{ opacity: 0, y: 30, rotate: 1 }}
+            animate={{ opacity: 1, y: 0, rotate: 0 }}
+            transition={{ delay: 0.2, type: 'spring', stiffness: 120, damping: 18 }}
+          >
             <LiveDemo />
           </motion.div>
         </div>

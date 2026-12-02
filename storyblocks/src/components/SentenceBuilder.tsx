@@ -239,7 +239,7 @@ function Slot({ index, children, empty, label, wide, glow, next }: { index: numb
         ref={setNodeRef}
         animate={{ scale: isOver ? 1.08 : 1 }}
         data-slot={index}
-        className={`relative grid min-h-[58px] place-items-center rounded-[18px] sm:min-h-[70px] sm:rounded-[20px] md:min-h-[76px] lg:min-h-[70px] ${empty ? `dashed-slot ${wide ? 'min-w-[110px] sm:min-w-[150px]' : 'min-w-[56px] sm:min-w-[86px]'}` : ''} ${
+        className={`relative grid min-h-[58px] place-items-center rounded-[18px] sm:min-h-[70px] sm:rounded-[20px] md:min-h-[76px] lg:min-h-[70px] ${empty ? `dashed-slot ${wide ? 'min-w-[110px] sm:min-w-[150px]' : 'min-w-[50px] sm:min-w-[86px]'}` : ''} ${
           isOver || glow ? 'bg-[#fff6cf] shadow-[0_0_0_4px_#ffcf3f,0_0_22px_4px_rgba(255,207,63,0.6)]' : next ? 'slot-next bg-white/95' : empty ? 'bg-white/60' : ''
         }`}
         style={{ padding: empty ? 0 : 4 }}
@@ -856,7 +856,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
         <motion.div
           animate={done ? { scale: [1, 1.03, 1] } : { scale: 1 }}
           transition={{ duration: 0.5 }}
-          className={`paper-card relative mx-auto flex w-full max-w-[1000px] flex-wrap items-end justify-center gap-x-2 gap-y-3 rounded-[24px] px-3 py-3 sm:gap-x-3 sm:gap-y-4 sm:rounded-[30px] sm:px-5 sm:py-5 transition-[box-shadow,background] duration-500`}
+          className={`paper-card relative mx-auto flex w-full max-w-[1000px] flex-wrap items-end justify-center gap-x-1.5 gap-y-3 rounded-[24px] px-2.5 py-3 sm:gap-x-3 sm:gap-y-4 sm:rounded-[30px] sm:px-5 sm:py-5 transition-[box-shadow,background] duration-500`}
           style={done ? { boxShadow: '0 0 0 5px #34c47c, 0 18px 40px -18px rgba(40,50,110,0.45)', background: 'linear-gradient(180deg,#f3fff7 0%,#e6faef 100%)' } : undefined}
         >
           <AnimatePresence>
