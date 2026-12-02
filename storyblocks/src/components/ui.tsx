@@ -528,6 +528,7 @@ export function FeedbackSheet({
   text,
   children,
   speakIt = true,
+  inline = false,
 }: {
   open: boolean
   tone: keyof typeof SHEET
@@ -535,6 +536,7 @@ export function FeedbackSheet({
   text?: ReactNode
   children?: ReactNode
   speakIt?: boolean
+  inline?: boolean
 }) {
   const { settings, calm } = useSettings()
   const c = SHEET[tone]
@@ -552,7 +554,7 @@ export function FeedbackSheet({
           animate={calm ? { opacity: 1 } : { y: 0 }}
           exit={calm ? { opacity: 0 } : { y: '110%' }}
           transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-          className="fixed inset-x-0 bottom-0 z-[45]"
+          className={inline ? 'absolute inset-x-0 bottom-0 z-[45] overflow-hidden rounded-b-[inherit]' : 'fixed inset-x-0 bottom-0 z-[45]'}
           style={{ background: c.bg, borderTop: `4px solid ${c.edge}`, boxShadow: '0 -14px 40px -18px rgba(30,40,90,0.35)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
         >
           <div className="mx-auto flex max-w-[1000px] flex-col items-stretch gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:py-5">

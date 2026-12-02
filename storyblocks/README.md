@@ -34,7 +34,10 @@ npm start              # produktionsserver: API + byggd app på :8787
 npm run test:server    # 24 säkerhetstester (kräver testdatabasen storyblocks_test)
 npm run check          # kontrollerar att alla facit går att lösa med sina block
 npm run build:single   # en enda HTML-fil för demo utan server
+npm run build:landing  # landningssidan som en enda HTML-fil
 ```
+
+**Landningssidan** finns på `/landing.html` (pilotanmälan sparas i tabellen `pilot_signups`).
 
 Kom i gång som lärare: öppna **För lärare** längst ner på startsidan → skapa konto → skapa en klass → lägg till elever. Varje elev får ett inloggningskort med klasskod, figur och fyra bilder. Eleven loggar in via **Logga in** på startsidan.
 

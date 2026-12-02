@@ -254,3 +254,32 @@ describe('students', () => {
     assert.ok(!all.includes('Alvas bok'))
   })
 })
+
+describe('pilot sign-ups', () => {
+  const ok = { name: 'Anna Andersson', email: 'anna@skola.se', school: 'Ekskolan', municipality: 'Lund', role: 'specialpedagog', grade: '2', message: 'Vi vill gärna vara med!', consent: true }
+
+  it('stores a valid sign-up', async () => {
+    resetAllLimits()
+    assert.equal((await client().call('POST', '/pilot', ok)).status, 201)
+    const r = await pool.query('select school, consent_at from pilot_signups')
+    assert.equal(r.rows[0].school, 'Ekskolan')
+    assert.ok(r.rows[0].consent_at)
+  })
+
+  it('requires consent and valid fields', async () => {
+    assert.equal((await client().call('POST', '/pilot', { ...ok, consent: false })).status, 400)
+    assert.equal((await client().call('POST', '/pilot', { ...ok, email: 'inte-en-epost' })).status, 400)
+    assert.equal((await client().call('POST', '/pilot', { ...ok, role: 'hacker' })).status, 400)
+  })
+
+  it('rejects bots that fill the hidden field', async () => {
+    assert.equal((await client().call('POST', '/pilot', { ...ok, website: 'http://spam' })).status, 400)
+  })
+
+  it('limits sign-ups per visitor', async () => {
+    resetAllLimits()
+    for (let i = 0; i < 5; i++) await client().call('POST', '/pilot', ok)
+    assert.equal((await client().call('POST', '/pilot', ok)).status, 429)
+    resetAllLimits()
+  })
+})

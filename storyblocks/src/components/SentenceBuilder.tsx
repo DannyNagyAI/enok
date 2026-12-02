@@ -336,6 +336,8 @@ export interface BuilderProps {
   onLevel: (l: SupportLevel) => void
   onNext: (sentence: string) => void
   nextLabel?: string
+  /** render inside another page (one column, inline feedback) */
+  embedded?: boolean
 }
 
 export function SentenceBuilder(props: BuilderProps) {
@@ -392,7 +394,9 @@ function SceneCard({ scene, alive, burst, children }: { scene: SceneSpec; alive:
 /*  Block mode                                                          */
 /* ------------------------------------------------------------------ */
 
-function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderProps & { carry: React.MutableRefObject<string> }) {
+function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: BuilderProps & { carry: React.MutableRefObject<string> }) {
+  // embedded = shown inside another page (e.g. the landing page): one column, feedback inside the card
+  const E = !!embedded
   const cfg = useMemo(() => configFor(ex), [ex])
   const { calm } = useSettings()
   const [board, setBoard] = useState<Board>(() => {
@@ -803,10 +807,10 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const nextSlot = cfg.mode === 'fixed' && !done ? board.slots.findIndex((x) => x === null) : -1
   return (
     <DndContext sensors={sensors} collisionDetection={magnetic} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActiveId(null)}>
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-3 px-3 pb-44 sm:gap-4 sm:px-4 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44">
+      <div className={E ? `flex w-full flex-col gap-3 ${sheetOpen ? 'pb-40 sm:pb-28' : ''}` : 'mx-auto flex w-full max-w-[1180px] flex-col gap-3 px-3 pb-44 sm:gap-4 sm:px-4 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44'}>
         {/* scene + mascot */}
-        <div className="relative grid grid-cols-1 items-end gap-2 sm:gap-4 lg:grid-cols-[260px_1fr_260px]">
-          <div className="hidden lg:block">
+        <div className={`relative grid grid-cols-1 items-end gap-2 sm:gap-4 ${E ? '' : 'lg:grid-cols-[260px_1fr_260px]'}`}>
+          <div className={E ? 'hidden' : 'hidden lg:block'}>
             <Mascot text={sheetOpen ? undefined : msg} mood={mood} size={120} side="top" speakText={!quiet} />
           </div>
           <SceneCard scene={scene} alive={done} burst={done}>
@@ -823,10 +827,10 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
               </div>
             )}
           </SceneCard>
-          <div className="hidden flex-col items-end gap-3 lg:flex">
+          <div className={E ? 'hidden' : 'hidden flex-col items-end gap-3 lg:flex'}>
             <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} done={done} />
           </div>
-          <div className="order-first flex items-end justify-between gap-2 lg:hidden">
+          <div className={`order-first flex items-end justify-between gap-2 ${E ? '' : 'lg:hidden'}`}>
             <Mascot text={sheetOpen ? undefined : msg} mood={mood} size={64} speakText={!quiet} className="[&_button]:mb-2" />
           </div>
         </div>
@@ -921,23 +925,23 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
           )}
         </AnimatePresence>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 lg:hidden">
+        <div className={`flex flex-wrap items-center justify-center gap-3 ${E ? '' : 'lg:hidden'}`}>
           <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} done={done} row />
         </div>
-        <div className="flex justify-center">
+        <div className={E ? 'hidden' : 'flex justify-center'}>
           <LevelPicker level={level} onChange={onLevel} />
         </div>
       </div>
 
       {demoTarget && <GhostHand show from={demoTarget.from} to={demoTarget.to} />}
-      <FeedbackSheet open={done} tone="success" title={praiseText} text={sentence} speakIt>
+      <FeedbackSheet inline={E} open={done} tone="success" title={praiseText} text={sentence} speakIt>
         <NextPulse>
           <Btn tone="green" size="lg" onClick={() => onNext(sentence)} autoFocus>
             {nextLabel ?? 'Nästa'} <Icon name="arrow" />
           </Btn>
         </NextPulse>
       </FeedbackSheet>
-      <FeedbackSheet open={review && !done} tone="review" title="Låter meningen rätt?" text="Lyssna en gång till om du vill." speakIt={false}>
+      <FeedbackSheet inline={E} open={review && !done} tone="review" title="Låter meningen rätt?" text="Lyssna en gång till om du vill." speakIt={false}>
         <Btn tone="white" onClick={() => karaoke.play(tokens)}>
           <Icon name="speaker" /> Lyssna
         </Btn>
@@ -954,7 +958,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
           <Icon name="check" /> Ja, kolla!
         </Btn>
       </FeedbackSheet>
-      <FeedbackSheet open={!!tryMsg && !done && !review} tone="try" title="Nästan!" text={tryMsg ?? ''}>
+      <FeedbackSheet inline={E} open={!!tryMsg && !done && !review} tone="try" title="Nästan!" text={tryMsg ?? ''}>
         <Btn tone="orange" size="lg" onClick={() => setTryMsg(null)} autoFocus>
           Jag försöker igen
         </Btn>

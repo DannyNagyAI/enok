@@ -71,6 +71,18 @@ const Book = z.object({
   createdAt: z.number(),
   updatedAt: z.number(),
 })
+const PilotIn = z.object({
+  name: shortText(80).min(2),
+  email: z.email().max(200),
+  school: shortText(120).min(2),
+  municipality: shortText(80).min(2),
+  role: z.enum(['larare', 'specialpedagog', 'rektor', 'annan']),
+  grade: z.enum(['F', '1', '2', '3', 'flera']),
+  message: shortText(1000).default(''),
+  consent: z.literal(true),
+  // Honeypot: real people never fill this hidden field.
+  website: z.string().max(0).optional(),
+})
 const ProgressIn = z.object({ kind: z.enum(['sentences', 'words']), exerciseId: z.string().regex(/^[a-z0-9]{1,10}$/) })
 
 async function body<T>(c: Context, schema: z.ZodType<T>): Promise<T | null> {
@@ -172,6 +184,21 @@ export function createApp() {
     if (token) await q('delete from sessions where token_hash = $1', [sha256(token)])
     deleteCookie(c, COOKIE, { path: '/', secure: config.cookieSecure })
     return c.json({ ok: true })
+  })
+
+  /* ---------------- pilot sign-ups (landing page) ---------------- */
+
+  api.post('/pilot', async (c) => {
+    const wait = hit(`pilot:${ipOf(c)}`, 5, 60 * MINUTE)
+    if (wait) return tooMany(c, wait)
+    const b = await body(c, PilotIn)
+    if (!b) return bad(c)
+    await q(
+      'insert into pilot_signups(name, email, school, municipality, role, grade, message, consent_at) values ($1,$2,$3,$4,$5,$6,$7, now())',
+      [b.name, b.email, b.school, b.municipality, b.role, b.grade, b.message],
+    )
+    await audit('public', 'pilot.signup')
+    return c.json({ ok: true }, 201)
   })
 
   /* ---------------- teacher auth ---------------- */
