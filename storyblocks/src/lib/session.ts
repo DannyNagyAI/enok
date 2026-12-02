@@ -49,7 +49,14 @@ export function pickWords(types: WordType[], count: number): string[] {
   return picked.map((w) => w.id)
 }
 
+/** Exercises the child has ever finished on this device (for calm progress dots). */
+export function seenIds(kind: 'sentences' | 'words'): Set<string> {
+  return new Set(load<string[]>(`seen:${kind}`, []))
+}
+
 export function markDone(kind: 'sentences' | 'words', id: string) {
+  const seen = load<string[]>(`seen:${kind}`, [])
+  if (!seen.includes(id)) save(`seen:${kind}`, [...seen, id])
   const key = `done:${kind}`
   const list = load<string[]>(key, [])
   if (!list.includes(id)) {

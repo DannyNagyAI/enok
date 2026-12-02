@@ -319,7 +319,7 @@ export function BookReader({ id }: { id?: string }) {
       <TopBar
         title=""
         onBack={() => go('bocker')}
-        center={<div className="font-display text-xl font-bold text-ink">{book.title}</div>}
+        center={<div className="max-w-[40vw] truncate font-display text-xl font-bold text-ink">{book.title}</div>}
         right={
           <>
             <IconBtn icon="edit" label="Redigera" onClick={() => go(`saga/${book.id}`)} />

@@ -5,7 +5,7 @@ import { WordExerciseView } from '../components/WordBuilder'
 import { Btn, Dialog, IconBtn, Mascot, ProgressPath, TopBar } from '../components/ui'
 import { Sticker } from '../art/Scene'
 import { go } from '../lib/router'
-import { clearSession, getPlan, getSession, markDone, pickWords, saveSession, type Session } from '../lib/session'
+import { clearSession, getPlan, getSession, markDone, pickWords, saveSession, seenIds, type Session } from '../lib/session'
 import { sfx } from '../lib/sound'
 import { load, save } from '../lib/storage'
 import { CountPicker, SessionDone, TypeCard } from './SentenceScreens'
@@ -16,6 +16,7 @@ export function WordHub() {
   const [count, setCount] = useState<3 | 6>(() => load('count', 3))
   const paused = getSession('words')
   const plan = getPlan()
+  const seen = seenIds('words')
   const start = (types: WordType[], label: string, n: 3 | 6 = count) => {
     saveSession({ kind: 'words', ids: pickWords(types, n), index: 0, results: [], level: 1, label, startedAt: Date.now() })
     go('ord/spela')
@@ -61,7 +62,21 @@ export function WordHub() {
         <div className="grid gap-5 md:grid-cols-2">
           {WORD_TYPES.map((t, i) => {
             const info = WORD_TYPE_INFO[t]
-            return <TypeCard key={t} i={i} title={info.title} short={info.short} icon={info.icon} color={info.color} onClick={() => start([t], info.title)} />
+            const pool = WORDS.filter((x) => x.type === t)
+            const done = pool.filter((x) => seen.has(x.id)).length
+            return (
+              <TypeCard
+                key={t}
+                i={i}
+                title={info.title}
+                short={info.short}
+                icon={info.icon}
+                color={info.color}
+                progress={{ done, total: pool.length }}
+                badge={i === 0 && seen.size === 0 ? 'Börja här' : undefined}
+                onClick={() => start([t], info.title)}
+              />
+            )
           })}
           <TypeCard i={7} title="Blanda allt" short="Lite av varje" icon="gift" color="#ff6f91" onClick={() => start(WORD_TYPES, 'Blandat')} />
         </div>

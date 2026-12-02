@@ -271,24 +271,8 @@ function SceneEditor({
     setSelected(key)
   }
 
-  return (
-    <section aria-label={`Scen ${index + 1} av ${total}`} className="mx-auto grid w-full max-w-[1180px] gap-4 px-4 pb-4 lg:grid-cols-[1fr_330px]">
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <Mascot
-            text={`${guide.title}: ${guide.question}`}
-            size={70}
-            className="[&_button]:mb-2 [&_button]:max-w-[520px]"
-          />
-          <div className="ml-auto hidden items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 font-display text-sm text-[#1f9e5f] md:flex">
-            <Icon name="check" size={16} /> Sparas automatiskt
-          </div>
-        </div>
-        <StickerCanvas scene={scene} setScene={setScene} selected={selected} setSelected={setSelected} onDropSticker={add} />
-        <SentenceArea page={page} theme={theme} role={role} setPage={setPage} />
-      </div>
-
-      <aside className="paper-card flex h-fit self-start flex-col gap-3 rounded-[28px] p-4 lg:sticky lg:top-4">
+  const panel = (wide: boolean) => (
+    <>
         <div className="flex rounded-2xl bg-[#eef1f7] p-1">
           {(
             [
@@ -308,10 +292,10 @@ function SceneEditor({
         {tab === 'stickers' ? (
           <>
             <p className="text-center text-sm text-ink-soft">Dra in eller tryck för att lägga till</p>
-            <StickerTray ids={theme.stickers} onAdd={add} />
+            <StickerTray ids={theme.stickers} onAdd={add} wide={wide} />
           </>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
+          <div className={`grid gap-3 ${wide ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-2'}`}>
             {Array.from(new Set([...theme.bgs, 'meadow', 'night', 'snow', 'city'] as BgId[])).map((b) => (
               <button
                 key={b}
@@ -327,6 +311,29 @@ function SceneEditor({
             ))}
           </div>
         )}
+    </>
+  )
+
+  return (
+    <section aria-label={`Scen ${index + 1} av ${total}`} className="mx-auto grid w-full max-w-[1180px] gap-4 px-4 pb-4 lg:grid-cols-[1fr_330px]">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <Mascot
+            text={`${guide.title}: ${guide.question}`}
+            size={70}
+            className="[&_button]:mb-2 [&_button]:max-w-[520px]"
+          />
+          <div className="ml-auto hidden items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 font-display text-sm text-[#1f9e5f] md:flex">
+            <Icon name="check" size={16} /> Sparas automatiskt
+          </div>
+        </div>
+        <StickerCanvas scene={scene} setScene={setScene} selected={selected} setSelected={setSelected} onDropSticker={add} />
+        <div className="paper-card flex flex-col gap-3 rounded-[28px] p-4 lg:hidden">{panel(true)}</div>
+        <SentenceArea page={page} theme={theme} role={role} setPage={setPage} />
+      </div>
+
+      <aside className="paper-card hidden h-fit flex-col gap-3 self-start rounded-[28px] p-4 lg:sticky lg:top-4 lg:flex">
+        {panel(false)}
       </aside>
     </section>
   )
@@ -334,7 +341,7 @@ function SceneEditor({
 
 /* ---------- Sticker tray with pointer-drag onto canvas ---------- */
 
-function StickerTray({ ids, onAdd }: { ids: string[]; onAdd: (id: string, x?: number, y?: number) => void }) {
+function StickerTray({ ids, onAdd, wide }: { ids: string[]; onAdd: (id: string, x?: number, y?: number) => void; wide?: boolean }) {
   const [ghost, setGhost] = useState<{ id: string; x: number; y: number } | null>(null)
   const start = useRef<{ x: number; y: number; id: string; moved: boolean } | null>(null)
 
@@ -375,7 +382,7 @@ function StickerTray({ ids, onAdd }: { ids: string[]; onAdd: (id: string, x?: nu
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-2">
+      <div className={`grid gap-2 ${wide ? 'grid-cols-4 sm:grid-cols-5' : 'grid-cols-3'}`}>
         {ids.map((id) => (
           <button
             key={id}

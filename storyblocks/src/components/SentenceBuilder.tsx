@@ -782,7 +782,20 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
           <div className="hidden lg:block">
             <Mascot text={msg} mood={mood} size={120} side="top" speakText={!quiet} />
           </div>
-          <SceneCard scene={scene} alive={done} burst={done} />
+          <SceneCard scene={scene} alive={done} burst={done}>
+            {ex.type === 'choose' && !board.slots[0] && (
+              <div className="pointer-events-none absolute inset-0 grid place-items-center">
+                <motion.div
+                  animate={{ scale: [1, 1.05, 1] }}
+                  transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                  className="grid h-36 w-36 place-items-center rounded-full border-4 border-dashed border-white/90 bg-white/40 font-display text-7xl font-bold text-white drop-shadow"
+                >
+                  ?
+                </motion.div>
+                <span className="absolute bottom-4 rounded-full bg-white/90 px-4 py-1.5 font-display text-lg text-ink shadow">Vem är med i din mening?</span>
+              </div>
+            )}
+          </SceneCard>
           <div className="hidden flex-col items-end gap-3 lg:flex">
             <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} done={done} />
           </div>

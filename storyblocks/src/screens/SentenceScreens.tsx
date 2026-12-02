@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { SENTENCE_MAP, SENTENCE_TYPES, TYPE_INFO, type SentenceType } from '../data/sentences'
+import { SENTENCES, SENTENCE_MAP, SENTENCE_TYPES, TYPE_INFO, type SentenceType } from '../data/sentences'
 import { SentenceBuilder } from '../components/SentenceBuilder'
 import { Btn, Burst, Confetti, Dialog, Icon, IconBtn, Mascot, ProgressPath, TopBar } from '../components/ui'
 import { Sticker } from '../art/Scene'
 import { BlockLook } from '../components/WordBlock'
 import { go } from '../lib/router'
-import { clearSession, getPlan, getSession, markDone, pickSentences, saveSession, type Session } from '../lib/session'
+import { clearSession, getPlan, getSession, markDone, pickSentences, saveSession, seenIds, type Session } from '../lib/session'
 import { useSettings, type SupportLevel } from '../lib/settings'
 import { sfx } from '../lib/sound'
 import { speak, speakSequence } from '../lib/speech'
@@ -42,6 +42,8 @@ export function TypeCard({
   onClick,
   i,
   big,
+  progress,
+  badge,
 }: {
   title: string
   short: string
@@ -50,6 +52,8 @@ export function TypeCard({
   onClick: () => void
   i: number
   big?: boolean
+  progress?: { done: number; total: number }
+  badge?: string
 }) {
   const { calm } = useSettings()
   return (
@@ -66,12 +70,22 @@ export function TypeCard({
       className={`group relative flex items-center gap-4 overflow-hidden rounded-[28px] bg-white p-4 text-left shadow-[var(--shadow-card)] ${big ? 'md:col-span-2' : ''}`}
     >
       <div className="absolute inset-y-0 left-0 w-28 rounded-r-[60px] opacity-20" style={{ background: color }} />
-      <div className="relative grid h-24 w-24 shrink-0 place-items-center">
-        <Sticker id={icon} size={88} />
+      <div className="relative grid h-16 w-16 shrink-0 place-items-center sm:h-24 sm:w-24">
+        <Sticker id={icon} size="100%" />
       </div>
-      <div className="relative">
-        <div className="font-display text-2xl font-bold leading-tight text-ink">{title}</div>
-        <div className="mt-1 text-lg text-ink-soft">{short}</div>
+      <div className="relative min-w-0">
+        {badge && (
+          <span className="mb-1 inline-block rounded-full bg-[#ffcf3f] px-2.5 py-0.5 font-display text-xs font-bold text-ink shadow-[0_2px_0_rgba(0,0,0,0.12)]">{badge}</span>
+        )}
+        <div className="font-display text-xl font-bold leading-tight text-ink sm:text-2xl">{title}</div>
+        <div className="mt-0.5 text-base text-ink-soft sm:text-lg">{short}</div>
+        {progress && progress.total > 0 && (
+          <div className="mt-2 flex items-center gap-1" aria-label={`${progress.done} av ${progress.total} gjorda`}>
+            {Array.from({ length: progress.total }, (_, k) => (
+              <span key={k} className="h-2 w-2 rounded-full" style={{ background: k < progress.done ? color : '#e3e7f1' }} />
+            ))}
+          </div>
+        )}
       </div>
       <div className="relative ml-auto grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white shadow-[0_4px_0_rgba(0,0,0,0.15)]" style={{ background: color }}>
         <Icon name="arrow" />
@@ -85,6 +99,7 @@ export function SentenceHub() {
   const [count, setCount] = useState<3 | 6>(() => load('count', 3))
   const paused = getSession('sentences')
   const plan = getPlan()
+  const seen = seenIds('sentences')
 
   const start = (types: SentenceType[], label: string, level: SupportLevel = settings.supportLevel, n: 3 | 6 = count) => {
     const s: Session = { kind: 'sentences', ids: pickSentences(types, n), index: 0, results: [], level, label, startedAt: Date.now() }
@@ -141,7 +156,21 @@ export function SentenceHub() {
         <div className="grid gap-5 md:grid-cols-2">
           {SENTENCE_TYPES.map((t, i) => {
             const info = TYPE_INFO[t]
-            return <TypeCard key={t} i={i} title={info.title} short={info.short} icon={info.icon} color={info.color} onClick={() => start([t], info.title)} />
+            const pool = SENTENCES.filter((x) => x.type === t)
+            const done = pool.filter((x) => seen.has(x.id)).length
+            return (
+              <TypeCard
+                key={t}
+                i={i}
+                title={info.title}
+                short={info.short}
+                icon={info.icon}
+                color={info.color}
+                progress={{ done, total: pool.length }}
+                badge={i === 0 && seen.size === 0 ? 'Börja här' : undefined}
+                onClick={() => start([t], info.title)}
+              />
+            )
           })}
           <TypeCard i={9} title="Blanda allt" short="Lite av varje – i en lugn ordning" icon="gift" color="#ff6f91" onClick={() => start(SENTENCE_TYPES, 'Blandat')} />
         </div>

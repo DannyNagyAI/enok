@@ -46,7 +46,7 @@ export const BlockLook = forwardRef<HTMLDivElement, BlockLookProps & React.HTMLA
     <div
       ref={ref}
       {...rest}
-      className={`relative inline-flex select-none items-center justify-center rounded-[18px] font-display font-semibold leading-none ${pad} ${
+      className={`relative inline-flex select-none whitespace-nowrap items-center justify-center rounded-[18px] font-display font-semibold leading-none ${pad} ${
         isPunct ? 'min-w-[48px] px-2' : ''
       } ${state === 'ghost' ? 'opacity-30' : ''} ${className}`}
       style={{
