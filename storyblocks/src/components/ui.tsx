@@ -29,15 +29,7 @@ const paths: Record<string, ReactNode> = {
       <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
     </>
   ),
-  gear: (
-    <>
-      <path
-        d="M10.3 3h3.4l.5 2.4 1.7.9 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7.9-.5 2.4h-3.4l-.5-2.4-1.7-.9-2.3.8-1.7-2.9L5.8 13v-2L4 9.4l1.7-2.9 2.3.8 1.7-.9z"
-        fill="none"
-      />
-      <circle cx="12" cy="12" r="2.6" fill="none" />
-    </>
-  ),
+  gear: <path fillRule="evenodd" strokeWidth={1.6} d="M18.69 9.93L21.43 10.19L21.43 13.81L18.69 14.07L18.19 15.27L19.95 17.38L17.38 19.95L15.27 18.19L14.07 18.69L13.81 21.43L10.19 21.43L9.93 18.69L8.73 18.19L6.62 19.95L4.05 17.38L5.81 15.27L5.31 14.07L2.57 13.81L2.57 10.19L5.31 9.93L5.81 8.73L4.05 6.62L6.62 4.05L8.73 5.81L9.93 5.31L10.19 2.57L13.81 2.57L14.07 5.31L15.27 5.81L17.38 4.05L19.95 6.62L18.19 8.73ZM12 8.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 1 0 0-7.6Z" />,
   check: <path d="M5 12.5 10 17l9-10" fill="none" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" fill="none" />,
   pause: <path d="M8 5v14M16 5v14" fill="none" />,
@@ -337,7 +329,7 @@ export function SettingsButton() {
   const { settings, update } = useSettings()
   return (
     <>
-      <IconBtn icon="gear" label="Inställningar" onClick={() => setOpen(true)} />
+      <IconBtn icon="gear" label="Inställningar" onClick={() => setOpen(true)} className="max-sm:h-14 max-sm:w-14" />
       <Dialog open={open} onClose={() => setOpen(false)} title="Inställningar">
         <div className="space-y-2">
           <Toggle icon="speaker" on={settings.speech} onChange={(v) => update({ speech: v })} label="Uppläsning" desc="Saga läser ord och meningar högt" />
