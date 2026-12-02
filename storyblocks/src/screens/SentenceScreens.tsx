@@ -285,7 +285,7 @@ export function SessionDone({ session, again }: { session: Session; again: () =>
       <TopBar onBack={() => go('')} />
       <main className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 pb-16 pt-4 text-center">
         <div className="relative">
-          <Mascot text={isWords ? `Du byggde ${session.results.length} ord!` : `Du byggde ${session.results.length} meningar!`} mood="happy" size={150} side="top" />
+          <Mascot text={isWords ? `Du byggde ${session.results.length} ord!` : `Du byggde ${session.results.length} ${session.results.length === 1 ? 'mening' : 'meningar'}!`} mood="happy" size={150} side="top" />
           <Burst show count={24} />
           <Confetti show />
         </div>
