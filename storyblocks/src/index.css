@@ -121,6 +121,13 @@ button {
   body { background: white; }
 }
 
+/* The next empty slot gently breathes so the child knows where to go */
+@keyframes slot-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 141, 245, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(79, 141, 245, 0.28); }
+}
+.slot-next { animation: slot-breathe 2.2s ease-in-out infinite; }
+
 /* Tactile hover on movable blocks */
 [aria-roledescription="draggable"]:not([aria-disabled="true"]) {
   transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s;

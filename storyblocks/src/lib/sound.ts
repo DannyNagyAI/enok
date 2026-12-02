@@ -59,6 +59,12 @@ export const sfx = {
   pick: () => tone(520, 0.07, { type: 'triangle', gain: 0.1, slideTo: 640 }),
   /** satisfying plop when a block snaps into place */
   snap: () => {
+    // a tiny haptic tick on tablets/phones
+    try {
+      if (enabled && 'vibrate' in navigator) navigator.vibrate(8)
+    } catch {
+      /* not supported */
+    }
     tone(300, 0.12, { type: 'sine', gain: 0.22, slideTo: 620 })
     tone(900, 0.05, { type: 'triangle', gain: 0.06, delay: 0.02 })
   },

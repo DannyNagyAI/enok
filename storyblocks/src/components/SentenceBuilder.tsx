@@ -18,7 +18,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import type { SentenceExercise } from '../data/sentences'
 import { SceneSvg, type SceneSpec } from '../art/Scene'
 import { BlockLook } from './WordBlock'
-import { Burst, Btn, Confetti, Icon, IconBtn, Mascot, NextPulse, praise } from './ui'
+import { Burst, Btn, Confetti, FeedbackSheet, Icon, IconBtn, Mascot, NextPulse, praise } from './ui'
 import { capitalize, joinTokens, normalise, tokenize, wordClass } from '../lib/words'
 import { shuffle } from '../lib/storage'
 import { sfx } from '../lib/sound'
@@ -230,7 +230,7 @@ function DragBlock({
   )
 }
 
-function Slot({ index, children, empty, label, wide, glow }: { index: number; children?: ReactNode; empty: boolean; label?: string; wide?: boolean; glow?: boolean }) {
+function Slot({ index, children, empty, label, wide, glow, next }: { index: number; children?: ReactNode; empty: boolean; label?: string; wide?: boolean; glow?: boolean; next?: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: `slot-${index}` })
   return (
     <div className="flex flex-col items-center gap-1">
@@ -238,7 +238,7 @@ function Slot({ index, children, empty, label, wide, glow }: { index: number; ch
         ref={setNodeRef}
         animate={{ scale: isOver ? 1.08 : 1 }}
         className={`relative grid min-h-[70px] place-items-center rounded-[20px] ${empty ? `dashed-slot ${wide ? 'min-w-[150px]' : 'min-w-[86px]'}` : ''} ${
-          isOver || glow ? 'bg-[#fff6cf] shadow-[0_0_0_4px_#ffcf3f,0_0_22px_4px_rgba(255,207,63,0.6)]' : empty ? 'bg-white/60' : ''
+          isOver || glow ? 'bg-[#fff6cf] shadow-[0_0_0_4px_#ffcf3f,0_0_22px_4px_rgba(255,207,63,0.6)]' : next ? 'slot-next bg-white/95' : empty ? 'bg-white/60' : ''
         }`}
         style={{ padding: empty ? 0 : 4 }}
       >
@@ -409,6 +409,8 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const [mood, setMood] = useState<'idle' | 'happy' | 'think'>('idle')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [review, setReview] = useState(false)
+  const [tryMsg, setTryMsg] = useState<string | null>(null)
+  const [praiseText, setPraiseText] = useState('')
   const [quiet, setQuiet] = useState(false)
   const [hintSlot, setHintSlot] = useState<number | null>(null)
   const hintStep = useRef<{ i: number; step: number }>({ i: -1, step: 0 })
@@ -433,6 +435,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
     setHintSlot(null)
     setReview(false)
     setQuiet(false)
+    setTryMsg(null)
   }
 
   /* ---------- moves ---------- */
@@ -593,8 +596,10 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
     setMood('happy')
     sfx.success()
     const p = praise()
-    setMsg(p)
-    setTimeout(() => karaoke.play(boardTokens(board, cfg)), 500)
+    setPraiseText(p)
+    setReview(false)
+    setTryMsg(null)
+    setTimeout(() => karaoke.play(boardTokens(board, cfg)), 1300)
   }, [board, cfg, karaoke])
 
   /** Explain *why* a sentence isn't right yet, in child-friendly words. */
@@ -631,7 +636,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
       if (match && tokens.length < cfg.minTokens) {
         sfx.hmm()
         setMood('think')
-        setMsg('Bra! Kan du göra den ännu längre? Lägg till ett ord.')
+        setTryMsg('Bra! Kan du göra den ännu längre? Lägg till ett ord.')
         return
       }
       sfx.hmm()
@@ -649,10 +654,10 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         setMarks(m)
         if (cfg.caseToggle) {
           const capsOff = board.slots.some((id, i) => id && best[i] && normalise(board.blocks[id].text) === normalise(best[i]) && displayText(board.blocks[id], i, board, cfg) !== best[i])
-          setMsg(capsOff ? 'Nästan! Tryck på ett ord för att ge det stor bokstav.' : ex.hint ?? 'Nästan! Prova ett annat tecken.')
-        } else setMsg(`Nästan! ${diagnose(best) ?? ex.hint ?? 'De gula blocken vill byta plats.'}`)
+          setTryMsg(capsOff ? 'Tryck på ett ord för att ge det stor bokstav.' : ex.hint ?? 'Prova ett annat tecken.')
+        } else setTryMsg(diagnose(best) ?? ex.hint ?? 'De gula blocken vill byta plats.')
       } else {
-        setMsg(ex.hint ? `Hmm… ${ex.hint}` : 'Hmm, prova en annan ordning.')
+        setTryMsg(ex.hint ?? 'Prova en annan ordning.')
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -670,7 +675,6 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         setReview(true)
         setQuiet(true)
         setMood('idle')
-        setMsg('Lyssna! Låter meningen rätt?')
         karaoke.play(boardTokens(board, cfg))
       }, 350)
     if (cfg.mode === 'open' && ex.type === 'describe') {
@@ -774,13 +778,15 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
 
   const readPos: number[] = []
   board.slots.reduce((n, id, i) => ((readPos[i] = id ? n : -1), id ? n + 1 : n), 0)
+  const sheetOpen = done || review || !!tryMsg
+  const nextSlot = cfg.mode === 'fixed' && !done ? board.slots.findIndex((x) => x === null) : -1
   return (
     <DndContext sensors={sensors} collisionDetection={magnetic} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActiveId(null)}>
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 pb-8">
+      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 pb-44">
         {/* scene + mascot */}
         <div className="relative grid grid-cols-1 items-end gap-4 lg:grid-cols-[260px_1fr_260px]">
           <div className="hidden lg:block">
-            <Mascot text={msg} mood={mood} size={120} side="top" speakText={!quiet} />
+            <Mascot text={sheetOpen ? undefined : msg} mood={mood} size={120} side="top" speakText={!quiet} />
           </div>
           <SceneCard scene={scene} alive={done} burst={done}>
             {ex.type === 'choose' && !board.slots[0] && (
@@ -800,7 +806,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
             <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} done={done} />
           </div>
           <div className="flex items-end justify-between gap-2 lg:hidden">
-            <Mascot text={msg} mood={mood} size={84} speakText={!quiet} />
+            <Mascot text={sheetOpen ? undefined : msg} mood={mood} size={84} speakText={!quiet} />
           </div>
         </div>
 
@@ -844,7 +850,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
             const blk = id ? board.blocks[id] : null
             const isReading = blk && karaoke.idx === readPos[i]
             return (
-              <Slot key={i} index={i} empty={!blk} label={slotLabel(i)} wide={cfg.mode === 'choose'} glow={hintSlot === i}>
+              <Slot key={i} index={i} empty={!blk} label={slotLabel(i)} wide={cfg.mode === 'choose'} glow={hintSlot === i} next={i === nextSlot && hintSlot === null}>
                 {blk && (
                   <DragBlock
                     blk={blk}
@@ -870,38 +876,10 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
 
         {/* tray or next */}
         <AnimatePresence mode="wait">
-          {review && !done ? (
-            <motion.div key="review" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-wrap items-center justify-center gap-3 py-3">
-              <Btn
-                tone="orange"
-                onClick={() => {
-                  setReview(false)
-                  setQuiet(false)
-                  setMsg('Okej! Flytta orden som du vill.')
-                }}
-              >
-                ✏️ Jag vill ändra
-              </Btn>
-              <NextPulse>
-                <Btn tone="green" size="lg" onClick={() => check(true)} autoFocus>
-                  <Icon name="check" /> Ja, kolla!
-                </Btn>
-              </NextPulse>
-            </motion.div>
-          ) : done ? (
-            <motion.div key="next" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 py-2">
-              <div className="flex flex-wrap justify-center gap-3">
-                <NextPulse>
-                  <Btn tone="green" size="lg" onClick={() => onNext(sentence)} autoFocus>
-                    {nextLabel ?? 'Nästa'} <Icon name="arrow" />
-                  </Btn>
-                </NextPulse>
-              </div>
-            </motion.div>
-          ) : (
+          {done ? null : (
             <motion.div key="tray" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`grid gap-3 ${trayGroups.length > 1 ? 'md:grid-cols-3' : ''}`}>
               {trayGroups.map((g, gi) => (
-                <div key={gi} className="flex flex-col gap-1">
+                <div key={gi} className={`flex flex-col gap-1 ${g.ids.length === 0 && cfg.mode === 'fixed' ? 'hidden' : ''}`}>
                   {g.label && <div className="text-center font-display text-base font-semibold text-ink-soft">{g.label}</div>}
                   <Tray>
                     {g.ids.map((id) => (
@@ -929,6 +907,36 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
           <LevelPicker level={level} onChange={onLevel} />
         </div>
       </div>
+
+      <FeedbackSheet open={done} tone="success" title={praiseText} text={sentence} speakIt>
+        <NextPulse>
+          <Btn tone="green" size="lg" onClick={() => onNext(sentence)} autoFocus>
+            {nextLabel ?? 'Nästa'} <Icon name="arrow" />
+          </Btn>
+        </NextPulse>
+      </FeedbackSheet>
+      <FeedbackSheet open={review && !done} tone="review" title="Låter meningen rätt?" text="Lyssna en gång till om du vill." speakIt={false}>
+        <Btn tone="white" onClick={() => karaoke.play(tokens)}>
+          <Icon name="speaker" /> Lyssna
+        </Btn>
+        <Btn
+          tone="orange"
+          onClick={() => {
+            setReview(false)
+            setQuiet(false)
+          }}
+        >
+          Jag vill ändra
+        </Btn>
+        <Btn tone="green" size="lg" onClick={() => check(true)} autoFocus>
+          <Icon name="check" /> Ja, kolla!
+        </Btn>
+      </FeedbackSheet>
+      <FeedbackSheet open={!!tryMsg && !done && !review} tone="try" title="Nästan!" text={tryMsg ?? ''}>
+        <Btn tone="orange" size="lg" onClick={() => setTryMsg(null)} autoFocus>
+          Jag försöker igen
+        </Btn>
+      </FeedbackSheet>
 
       <DragOverlay dropAnimation={null}>
         {activeBlk ? (
@@ -1016,6 +1024,7 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const [msg, setMsg] = useState(level === 3 ? `${ex.prompt} Använd orden om du vill.` : `${ex.prompt} Du bestämmer!`)
   const [mood, setMood] = useState<'idle' | 'happy' | 'think'>('idle')
   const [fix, setFix] = useState<null | 'cap' | 'punct'>(null)
+  const [praiseText, setPraiseText] = useState('')
   const ref = useRef<HTMLTextAreaElement>(null)
   const karaoke = useKaraoke()
 
@@ -1077,18 +1086,18 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
     setMood('happy')
     sfx.success()
     const exact = ex.answers.some((a) => normalise(joinTokens(tokenize(a))) === normalise(t))
-    setMsg(exact ? praise() : 'Vilken fin mening! Du skrev helt själv.')
-    setTimeout(() => karaoke.play(tokenize(t)), 400)
+    setPraiseText(exact ? praise() : 'Vilken fin mening!')
+    setTimeout(() => karaoke.play(tokenize(t)), 1300)
   }
 
   const scene = ex.type === 'choose' ? { bg: ex.scene.bg, actors: [] } : ex.scene
   const typedTokens = tokenize(text)
 
   return (
-    <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 pb-8">
+    <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 pb-44">
       <div className="relative grid grid-cols-1 items-end gap-4 lg:grid-cols-[260px_1fr_260px]">
         <div className="hidden lg:block">
-          <Mascot text={msg} mood={mood} size={120} side="top" />
+          <Mascot text={done ? undefined : msg} mood={mood} size={120} side="top" />
         </div>
         <SceneCard scene={scene} alive={done} burst={done} />
         <div className="hidden flex-col items-end gap-3 lg:flex">
@@ -1103,7 +1112,7 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
           )}
         </div>
         <div className="lg:hidden">
-          <Mascot text={msg} mood={mood} size={84} />
+          <Mascot text={done ? undefined : msg} mood={mood} size={84} />
         </div>
       </div>
 
@@ -1176,15 +1185,14 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         )}
       </div>
 
-      {done ? (
-        <div className="flex flex-wrap justify-center gap-3 py-2">
-          <NextPulse>
-            <Btn tone="green" size="lg" onClick={() => onNext(text.trim())} autoFocus>
-              {nextLabel ?? 'Nästa'} <Icon name="arrow" />
-            </Btn>
-          </NextPulse>
-        </div>
-      ) : (
+      <FeedbackSheet open={done} tone="success" title={praiseText} text={text.trim()}>
+        <NextPulse>
+          <Btn tone="green" size="lg" onClick={() => onNext(text.trim())} autoFocus>
+            {nextLabel ?? 'Nästa'} <Icon name="arrow" />
+          </Btn>
+        </NextPulse>
+      </FeedbackSheet>
+      {done ? null : (
         supportWords.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-3 rounded-[28px] bg-white/35 p-4">
             <span className="mr-1 font-display font-semibold text-ink-soft">Stödord:</span>

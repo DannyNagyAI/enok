@@ -57,35 +57,77 @@ const dino = S('dino', 'dinosaurie', 'dinosaurien', 'en dinosaurie', 'figurer', 
   )
 })
 
-const fox = S('fox', 'räv', 'räven', 'en räv', 'figurer', (p) => {
-  const o = '#ff8a3d'
-  return (
-    <>
-      <GroundShadow rx={30} />
-      <path d="M60 84 Q96 82 92 50 Q86 68 66 70 Z" fill={p.g(o)} />
-      <path d="M91 55 Q93 49 92 46 Q84 52 85 62 Z" fill="#fff6ea" />
-      <ellipse cx="50" cy="72" rx="21" ry="19" fill={p.g(o)} />
-      <ellipse cx="50" cy="76" rx="11" ry="12" fill={p.g('#fff4e4')} />
-      <ellipse cx="41" cy="90" rx="7" ry="4.5" fill={p.g('#7a4630')} />
-      <ellipse cx="59" cy="90" rx="7" ry="4.5" fill={p.g('#7a4630')} />
-      <path d="M31 56 Q50 66 69 56 L66 62 Q50 70 34 62 Z" fill={p.g('#2bb3a3')} />
-      <path d="M60 60 l8 12 l-7 1 z" fill={p.g('#2bb3a3')} />
-      <path d="M29 30 L25 6 L46 22 Z" fill={p.g(o)} />
-      <path d="M71 30 L75 6 L54 22 Z" fill={p.g(o)} />
-      <path d="M31 26 L29 12 L41 22 Z" fill="#5a2e22" opacity="0.75" />
-      <path d="M69 26 L71 12 L59 22 Z" fill="#5a2e22" opacity="0.75" />
-      <ellipse cx="50" cy="40" rx="25" ry="21" fill={p.g(o)} />
-      <path d="M26 44 Q50 72 74 44 Q62 56 50 56 Q38 56 26 44 Z" fill="#fff4e4" />
-      <Shine x={40} y={27} rx={6} ry={3} />
-      <Eye x={41} y={39} r={4.4} />
-      <Eye x={59} y={39} r={4.4} />
-      <ellipse cx="50" cy="48" rx="3.6" ry="2.6" fill="#2b2140" />
-      <Smile x={50} y={52} w={7} />
-      <Blush x={34} y={48} />
-      <Blush x={66} y={48} />
-    </>
-  )
-})
+export type FoxExpression = 'idle' | 'blink' | 'happy' | 'think'
+
+/** Saga the fox, with facial expressions (used by the mascot and as a sticker). */
+export function foxPaint(expr: FoxExpression): Painter {
+  return (p) => {
+    const o = '#ff8a3d'
+    const lid = (x: number) => <path d={`M${x - 4.5} 39.5 Q${x} 42 ${x + 4.5} 39.5`} stroke="#2b2140" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+    const arc = (x: number) => <path d={`M${x - 5} 41 Q${x} 33.5 ${x + 5} 41`} stroke="#2b2140" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+    return (
+      <>
+        <GroundShadow rx={30} />
+        <path d="M60 84 Q96 82 92 50 Q86 68 66 70 Z" fill={p.g(o)} />
+        <path d="M91 55 Q93 49 92 46 Q84 52 85 62 Z" fill="#fff6ea" />
+        <ellipse cx="50" cy="72" rx="21" ry="19" fill={p.g(o)} />
+        <ellipse cx="50" cy="76" rx="11" ry="12" fill={p.g('#fff4e4')} />
+        <ellipse cx="41" cy="90" rx="7" ry="4.5" fill={p.g('#7a4630')} />
+        <ellipse cx="59" cy="90" rx="7" ry="4.5" fill={p.g('#7a4630')} />
+        <path d="M31 56 Q50 66 69 56 L66 62 Q50 70 34 62 Z" fill={p.g('#2bb3a3')} />
+        <path d="M60 60 l8 12 l-7 1 z" fill={p.g('#2bb3a3')} />
+        <path d="M29 30 L25 6 L46 22 Z" fill={p.g(o)} />
+        <path d="M71 30 L75 6 L54 22 Z" fill={p.g(o)} />
+        <path d="M31 26 L29 12 L41 22 Z" fill="#5a2e22" opacity="0.75" />
+        <path d="M69 26 L71 12 L59 22 Z" fill="#5a2e22" opacity="0.75" />
+        <ellipse cx="50" cy="40" rx="25" ry="21" fill={p.g(o)} />
+        <path d="M26 44 Q50 72 74 44 Q62 56 50 56 Q38 56 26 44 Z" fill="#fff4e4" />
+        <Shine x={40} y={27} rx={6} ry={3} />
+        {expr === 'happy' ? (
+          <>
+            {arc(41)}
+            {arc(59)}
+          </>
+        ) : expr === 'blink' ? (
+          <>
+            {lid(41)}
+            {lid(59)}
+          </>
+        ) : expr === 'think' ? (
+          <>
+            <ellipse cx="41" cy="39" rx="4.4" ry="4.9" fill="#fff" />
+            <ellipse cx="59" cy="39" rx="4.4" ry="4.9" fill="#fff" />
+            <ellipse cx="42.5" cy="36.6" rx="2.9" ry="3.2" fill="#2b2140" />
+            <ellipse cx="60.5" cy="36.6" rx="2.9" ry="3.2" fill="#2b2140" />
+            <circle cx="41.6" cy="35.4" r="1.1" fill="#fff" />
+            <circle cx="59.6" cy="35.4" r="1.1" fill="#fff" />
+            <path d="M35 31.5 q5 -3 9 0 M56 31 q5 -2 9 1" stroke="#7a4630" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            <Eye x={41} y={39} r={4.4} />
+            <Eye x={59} y={39} r={4.4} />
+          </>
+        )}
+        <ellipse cx="50" cy="48" rx="3.6" ry="2.6" fill="#2b2140" />
+        {expr === 'happy' ? (
+          <>
+            <path d="M43 51.5 Q50 61 57 51.5 Z" fill="#7a2e3a" stroke="#4a1d2a" strokeWidth="0.8" strokeLinejoin="round" />
+            <path d="M46 55.5 Q50 58.5 54 55.5 Q50 54 46 55.5 Z" fill="#ff7d9c" />
+          </>
+        ) : expr === 'think' ? (
+          <ellipse cx="53" cy="53.5" rx="2.4" ry="1.8" fill="#7a2e3a" />
+        ) : (
+          <Smile x={50} y={52} w={7} />
+        )}
+        <Blush x={34} y={48} r={expr === 'happy' ? 4.2 : 3.2} />
+        <Blush x={66} y={48} r={expr === 'happy' ? 4.2 : 3.2} />
+      </>
+    )
+  }
+}
+
+const fox = S('fox', 'räv', 'räven', 'en räv', 'figurer', foxPaint('idle'))
 
 const cat = S('cat', 'katt', 'katten', 'en katt', 'figurer', (p) => {
   const c = '#9aa6c4'

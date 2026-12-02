@@ -1,6 +1,7 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Sticker } from '../art/Scene'
+import { foxPaint } from '../art/stickers'
+import { Paint } from '../art/paint'
 import { sfx } from '../lib/sound'
 import { speak } from '../lib/speech'
 import { useSettings } from '../lib/settings'
@@ -192,7 +193,7 @@ export function Mascot({
         transition={{ duration: mood === 'happy' ? 0.9 : 0.6 }}
         className="shrink-0 drop-shadow-[0_8px_10px_rgba(30,40,90,0.25)]"
       >
-        <Sticker id="fox" size={size} title="Saga, räven" />
+        <FoxFace size={size} mood={mood} />
       </motion.div>
       <AnimatePresence mode="popLayout">
         {text && (
@@ -440,5 +441,110 @@ export function NextPulse({ children }: { children: ReactNode }) {
     <motion.div animate={calm ? {} : { scale: [1, 1.05, 1] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut', delay: 1 }}>
       {children}
     </motion.div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Saga's face – blinks, smiles, thinks                                */
+/* ------------------------------------------------------------------ */
+
+function FoxFace({ size, mood }: { size: number; mood: 'idle' | 'happy' | 'think' }) {
+  const { calm } = useSettings()
+  const [blink, setBlink] = useState(false)
+  const rid = useId()
+  useEffect(() => {
+    if (calm || mood !== 'idle') return
+    let t: number
+    const loop = () => {
+      t = window.setTimeout(() => {
+        setBlink(true)
+        window.setTimeout(() => setBlink(false), 150)
+        loop()
+      }, 2600 + Math.random() * 2600)
+    }
+    loop()
+    return () => clearTimeout(t)
+  }, [calm, mood])
+  const p = new Paint('fx' + rid)
+  const body = foxPaint(mood === 'happy' ? 'happy' : mood === 'think' ? 'think' : blink ? 'blink' : 'idle')(p)
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label="Saga, räven" style={{ overflow: 'visible' }}>
+      <defs>{p.defs}</defs>
+      {body}
+    </svg>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Feedback sheet – one fixed place for every result                   */
+/* ------------------------------------------------------------------ */
+
+const SHEET = {
+  success: { bg: '#e4f9e8', edge: '#34c47c', title: '#178a50', icon: 'check', iconBg: '#34c47c' },
+  try: { bg: '#fff5d6', edge: '#ffcf3f', title: '#9a6300', icon: 'bulb', iconBg: '#ffb020' },
+  review: { bg: '#ffffff', edge: '#4f8df5', title: '#2b2f4a', icon: 'speaker', iconBg: '#4f8df5' },
+} as const
+
+export function FeedbackSheet({
+  open,
+  tone,
+  title,
+  text,
+  children,
+  speakIt = true,
+}: {
+  open: boolean
+  tone: keyof typeof SHEET
+  title: string
+  text?: ReactNode
+  children?: ReactNode
+  speakIt?: boolean
+}) {
+  const { settings, calm } = useSettings()
+  const c = SHEET[tone]
+  useEffect(() => {
+    if (open && speakIt && settings.autoRead) speak(`${title} ${typeof text === 'string' ? text : ''}`)
+  }, [open, title, text, speakIt, settings.autoRead])
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key={tone + title}
+          role="status"
+          aria-live="polite"
+          initial={calm ? { opacity: 0 } : { y: '110%' }}
+          animate={calm ? { opacity: 1 } : { y: 0 }}
+          exit={calm ? { opacity: 0 } : { y: '110%' }}
+          transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+          className="fixed inset-x-0 bottom-0 z-30"
+          style={{ background: c.bg, borderTop: `4px solid ${c.edge}`, boxShadow: '0 -14px 40px -18px rgba(30,40,90,0.35)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
+          <div className="mx-auto flex max-w-[1000px] flex-col items-stretch gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:py-5">
+            <div className="flex min-w-0 flex-1 items-center gap-4">
+              <motion.div
+                initial={calm ? false : { scale: 0, rotate: -30 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 15, delay: 0.1 }}
+                className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-white shadow-[0_4px_0_rgba(0,0,0,0.15)]"
+                style={{ background: c.iconBg }}
+              >
+                <Icon name={c.icon} size={30} />
+              </motion.div>
+              <button
+                className="min-w-0 text-left"
+                onClick={() => speak(`${title} ${typeof text === 'string' ? text : ''}`, { force: true })}
+                title="Lyssna"
+              >
+                <div className="font-display text-2xl font-bold leading-tight" style={{ color: c.title }}>
+                  {title}
+                </div>
+                {text && <div className="mt-0.5 font-display text-lg leading-snug text-ink">{text}</div>}
+              </button>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">{children}</div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }

@@ -18,7 +18,7 @@ import type { WordExercise } from '../data/words'
 import { VOWELS } from '../data/words'
 import { Sticker } from '../art/Scene'
 import { BlockLook } from './WordBlock'
-import { Btn, Burst, Confetti, Icon, IconBtn, Mascot, NextPulse, praise } from './ui'
+import { Btn, Burst, Confetti, FeedbackSheet, Icon, IconBtn, Mascot, NextPulse, praise } from './ui'
 import { shuffle } from '../lib/storage'
 import { sfx } from '../lib/sound'
 import { speak } from '../lib/speech'
@@ -188,7 +188,7 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
         setDone(true)
         setMood('happy')
         sfx.success()
-        setMsg(`${praise()} ${capital(ex.word!)}!`)
+        setMsg(praise())
         setTimeout(() => speak(ex.word!), 300)
       } else {
         sfx.hmm()
@@ -228,9 +228,9 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
   return (
     <DndContext sensors={sensors} collisionDetection={magnetic} onDragStart={(e) => (setActive(String(e.active.id)), sfx.pick())} onDragEnd={onEnd}>
       <LayoutGroup id={ex.id}>
-        <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-5 px-4 pb-10">
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-5 px-4 pb-44">
           <div className="flex w-full flex-col items-center justify-center gap-6 md:flex-row">
-            <Mascot text={msg} mood={mood} size={110} />
+            <Mascot text={done ? undefined : msg} mood={mood} size={110} />
             <div className="relative">
               <motion.div
                 className="paper-card grid h-56 w-56 place-items-center rounded-[36px]"
@@ -269,15 +269,7 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
           </div>
 
           <AnimatePresence mode="wait">
-            {done ? (
-              <motion.div key="n" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
-                <NextPulse>
-                  <Btn tone="green" size="lg" onClick={() => onSolved(ex.word!)} autoFocus>
-                    Nästa <Icon name="arrow" />
-                  </Btn>
-                </NextPulse>
-              </motion.div>
-            ) : (
+            {done ? null : (
               <motion.div key="t" className="w-full">
                 <TileTray>
                   {st.tray.map((id) => (
@@ -312,6 +304,13 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
           </div>
         </div>
       </LayoutGroup>
+      <FeedbackSheet open={done} tone="success" title={msg} text={capital(ex.word!)}>
+        <NextPulse>
+          <Btn tone="green" size="lg" onClick={() => onSolved(ex.word!)} autoFocus>
+            Nästa <Icon name="arrow" />
+          </Btn>
+        </NextPulse>
+      </FeedbackSheet>
       <DragOverlay dropAnimation={null}>{active ? <BlockLook text={st.tiles[active].text} cls={letterCls(st.tiles[active].text)} size={ex.type === 'compound' ? 'lg' : 'xl'} state="lifted" /> : null}</DragOverlay>
     </DndContext>
   )
@@ -341,7 +340,7 @@ function ChoiceBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string)
       setDone(true)
       setMood('happy')
       sfx.success()
-      setMsg(ex.type === 'rhyme' ? `Ja! ${capital(ex.rhymeWith!.word)} och ${w} rimmar!` : `${praise()} ${capital(w)} stavas så.`)
+      setMsg(ex.type === 'rhyme' ? `${capital(ex.rhymeWith!.word)} och ${w} rimmar!` : `${praise()} Så stavas det.`)
     } else {
       sfx.hmm()
       setMood('think')
@@ -351,9 +350,9 @@ function ChoiceBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string)
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-10">
+    <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44">
       <div className="flex w-full flex-col items-center justify-center gap-6 md:flex-row">
-        <Mascot text={msg} mood={mood} size={110} />
+        <Mascot text={done ? undefined : msg} mood={mood} size={110} />
         <div className="relative">
           <div className="paper-card flex h-56 min-w-56 items-center justify-center gap-4 rounded-[36px] px-6">
             {ex.type === 'rhyme' ? (
@@ -389,13 +388,13 @@ function ChoiceBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string)
           )
         })}
       </div>
-      {done && (
+      <FeedbackSheet open={done} tone="success" title={msg} text={capital(ex.word!)}>
         <NextPulse>
           <Btn tone="green" size="lg" onClick={() => onSolved(ex.word!)} autoFocus>
             Nästa <Icon name="arrow" />
           </Btn>
         </NextPulse>
-      )}
+      </FeedbackSheet>
     </div>
   )
 }
@@ -492,8 +491,8 @@ function MatchBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string) 
         if (e.over) tryMatch(String(e.active.id).slice(2), String(e.over.id).slice(4))
       }}
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-10">
-        <Mascot text={msg} mood={done ? 'happy' : 'idle'} size={100} />
+      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44">
+        <Mascot text={done ? undefined : msg} mood={done ? 'happy' : 'idle'} size={100} />
         <div className="relative flex flex-wrap justify-center gap-5">
           {pics.map((s) => (
             <MatchTarget key={s} sticker={s} matched={matched[s]} word={matched[s] ?? ''} highlight={!!sel && !matched[s]} onClick={() => sel && !matched[s] && tryMatch(sel, s)} />
@@ -501,11 +500,7 @@ function MatchBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string) 
           <Burst show={done} />
           <Confetti show={done} count={30} />
         </div>
-        {done ? (
-          <Btn tone="green" size="lg" onClick={() => onSolved(pairs.map((p) => p.word).join(', '))} autoFocus>
-            Nästa <Icon name="arrow" />
-          </Btn>
-        ) : (
+        {done ? null : (
           <div className="flex min-h-[100px] flex-wrap items-center justify-center gap-5 rounded-[28px] bg-white/35 p-4">
             {words
               .filter((w) => !Object.values(matched).includes(w))
@@ -526,6 +521,13 @@ function MatchBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string) 
           </div>
         )}
       </div>
+<FeedbackSheet open={done} tone="success" title={msg} text={pairs.map((p) => p.word).join(' · ')}>
+        <NextPulse>
+          <Btn tone="green" size="lg" onClick={() => onSolved(pairs.map((p) => p.word).join(', '))} autoFocus>
+            Nästa <Icon name="arrow" />
+          </Btn>
+        </NextPulse>
+      </FeedbackSheet>
       <DragOverlay dropAnimation={null}>{active ? <BlockLook text={active} cls="noun" state="lifted" /> : null}</DragOverlay>
     </DndContext>
   )
