@@ -12,6 +12,8 @@ export interface Session {
   level: SupportLevel
   label: string
   startedAt: number
+  /** set when the round was started from a stone on Äventyrsstigen */
+  stone?: string
 }
 
 export function getSession(kind: Session['kind']): Session | null {
@@ -91,4 +93,18 @@ export function getPlan(): TeacherPlan {
 
 export function savePlan(p: TeacherPlan) {
   save('teacherPlan', p)
+}
+
+/* ---------------- Äventyrsstigen ---------------- */
+
+export const stonesDone = (): string[] => load<string[]>('path:done', [])
+
+export function markStone(id: string) {
+  const done = stonesDone()
+  if (!done.includes(id)) save('path:done', [...done, id])
+}
+
+/** Called when a round ends: remembers finished stones. */
+export function finishRound(s: Session) {
+  if (s.stone) markStone(s.stone)
 }

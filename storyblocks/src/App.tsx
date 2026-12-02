@@ -10,6 +10,7 @@ import { AuthorSecrets } from './screens/Authors'
 import { Teacher } from './screens/Teacher'
 import { Gallery } from './screens/Gallery'
 import { StudentLogin } from './screens/Login'
+import { PathScreen } from './screens/Path'
 import { AccountProvider } from './lib/account'
 
 function Routes({ r }: { r: string[] }) {
@@ -31,6 +32,8 @@ function Routes({ r }: { r: string[] }) {
       return <Teacher />
     case 'logga-in':
       return <StudentLogin />
+    case 'stig':
+      return <PathScreen />
     case 'galleri':
       return <Gallery />
     default:

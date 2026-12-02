@@ -9,6 +9,9 @@ import { sfx } from '../lib/sound'
 import { getSession } from '../lib/session'
 import { loadBooks } from '../lib/books'
 import { AccountChip } from './Login'
+import { currentStone, startStone } from './Path'
+import { ALL_STONES, WORLDS } from '../data/path'
+import { stonesDone } from '../lib/session'
 
 interface GameCard {
   title: string
@@ -99,6 +102,55 @@ function useCardSay() {
   return (c: GameCard) => sayers[c.route]
 }
 
+function PathCard() {
+  const { settings, calm } = useSettings()
+  const done = stonesDone()
+  const cur = currentStone(done)
+  const world = WORLDS.find((w) => w.stones.some((s) => s.id === cur?.id)) ?? WORLDS[WORLDS.length - 1]
+  return (
+    <section className="relative overflow-hidden rounded-[34px] bg-[#2b2f4a] p-3 text-white shadow-[var(--shadow-card)]" aria-label="Äventyrsstigen">
+      <div className="grid items-center gap-4 md:grid-cols-[1.1fr_1fr]">
+        <button onClick={() => go('stig')} className="relative overflow-hidden rounded-[26px] text-left" aria-label="Visa äventyrsstigen">
+          <SceneSvg scene={{ bg: world.bg, actors: [{ s: world.hero, x: 560, y: 320, size: 250 }] }} animated={!calm} className="block aspect-[16/8] w-full" />
+          <div className="absolute inset-x-0 bottom-0 flex gap-1.5 bg-gradient-to-t from-black/50 to-transparent p-4">
+            {WORLDS.map((w) => (
+              <div key={w.id} className="flex gap-1">
+                {w.stones.map((s) => (
+                  <span
+                    key={s.id}
+                    className={`h-3 w-3 rounded-full ${done.includes(s.id) ? 'bg-[#4fd18b]' : s.id === cur?.id ? 'bg-[#ffd24d] ring-2 ring-white' : 'bg-white/45'}`}
+                  />
+                ))}
+                <span className="w-2" />
+              </div>
+            ))}
+          </div>
+        </button>
+        <div className="flex flex-col gap-3 px-3 pb-3 md:px-4 md:pb-0">
+          <div className="font-display text-sm font-semibold text-[#ffd24d]">Äventyrsstigen · {world.title}</div>
+          <div className="font-display text-3xl font-bold leading-tight md:text-4xl">{cur ? cur.title : 'Hela stigen är klar!'}</div>
+          <p className="text-white/75">
+            {cur ? `Sten ${done.length + 1} av ${ALL_STONES.length} · 3 korta uppgifter` : 'Du kan spela vilken sten du vill igen.'}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {cur && (
+              <button
+                onClick={() => startStone(cur, settings.supportLevel)}
+                className="btn-3d flex items-center gap-2 rounded-2xl bg-gradient-to-b from-[#ffe58f] to-[#ffd24d] px-7 py-4 font-display text-2xl font-bold text-ink"
+              >
+                {done.length ? 'Fortsätt' : 'Börja'} <Icon name="arrow" size={26} />
+              </button>
+            )}
+            <button onClick={() => go('stig')} className="rounded-2xl px-4 py-4 font-display text-lg font-semibold text-white/85 hover:bg-white/10">
+              Visa stigen
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function Home() {
   const sayCard = useCardSay()
   const { calm } = useSettings()
@@ -123,7 +175,7 @@ export function Home() {
             </h1>
           </div>
           <div className="flex flex-col items-end gap-3">
-            <Mascot text={paused ? 'Hej igen! Vill du fortsätta där du var?' : 'Hej! Jag heter Saga. Vad vill du göra idag?'} size={130} />
+            <Mascot text={paused ? 'Hej igen! Vill du fortsätta där du var?' : stonesDone().length ? 'Hej igen! Ska vi fortsätta på stigen?' : 'Hej! Jag heter Saga. Ska vi börja på äventyrsstigen?'} size={130} />
             {paused && (
               <button
                 onClick={() => (sfx.pop(), go(paused.kind === 'words' ? 'ord/spela' : 'meningar/spela'))}
@@ -141,6 +193,9 @@ export function Home() {
           </div>
         </section>
 
+        <PathCard />
+
+        <h2 className="mb-3 mt-10 font-display text-2xl font-bold text-ink">Eller välj fritt</h2>
         <section className="grid gap-6 md:grid-cols-2" aria-label="Spel">
           {CARDS.map((c, i) => (
             <motion.button

@@ -7,7 +7,7 @@ import { Btn, Burst, Confetti, Dialog, Icon, IconBtn, Mascot, ProgressPath, TopB
 import { Sticker } from '../art/Scene'
 import { BlockLook } from '../components/WordBlock'
 import { go } from '../lib/router'
-import { clearSession, getPlan, getSession, markDone, pickSentences, saveSession, seenIds, type Session } from '../lib/session'
+import { clearSession, finishRound, getPlan, getSession, markDone, pickSentences, saveSession, seenIds, type Session } from '../lib/session'
 import { useSettings, type SupportLevel } from '../lib/settings'
 import { sfx } from '../lib/sound'
 import { speak, speakSequence } from '../lib/speech'
@@ -214,7 +214,7 @@ export function SentenceSession() {
   const [pauseOpen, setPauseOpen] = useState(false)
   const [finished, setFinished] = useState<Session | null>(null)
 
-  if (finished) return <SessionDone session={finished} again={() => go('meningar')} />
+  if (finished) return <SessionDone session={finished} again={() => go(finished.stone ? 'stig' : 'meningar')} />
   if (!session) {
     go('meningar')
     return null
@@ -236,6 +236,7 @@ export function SentenceSession() {
     const s = { ...session, results: [...session.results, sentence], index: session.index + 1 }
     if (s.index >= s.ids.length) {
       clearSession('sentences')
+      finishRound(s)
       sfx.fanfare()
       setFinished(s)
     } else update(s)
@@ -312,7 +313,7 @@ export function SessionDone({ session, again }: { session: Session; again: () =>
             <Icon name="speaker" /> Läs upp allt
           </Btn>
           <Btn tone="green" onClick={again}>
-            Spela igen
+            {session.stone ? 'Vidare på stigen' : 'Spela igen'} <Icon name="arrow" />
           </Btn>
           <Btn tone="white" onClick={() => go('')}>
             <Icon name="home" /> Hem

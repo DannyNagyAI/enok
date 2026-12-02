@@ -5,7 +5,7 @@ import { WordExerciseView } from '../components/WordBuilder'
 import { Btn, Dialog, IconBtn, Mascot, ProgressPath, TopBar } from '../components/ui'
 import { Sticker } from '../art/Scene'
 import { go } from '../lib/router'
-import { clearSession, getPlan, getSession, markDone, pickWords, saveSession, seenIds, type Session } from '../lib/session'
+import { clearSession, finishRound, getPlan, getSession, markDone, pickWords, saveSession, seenIds, type Session } from '../lib/session'
 import { sfx } from '../lib/sound'
 import { load, save } from '../lib/storage'
 import { CountPicker, SessionDone, TypeCard } from './SentenceScreens'
@@ -89,7 +89,7 @@ export function WordSession() {
   const [session, setSession] = useState<Session | null>(() => getSession('words'))
   const [pauseOpen, setPauseOpen] = useState(false)
   const [finished, setFinished] = useState<Session | null>(null)
-  if (finished) return <SessionDone session={finished} again={() => go('ord')} />
+  if (finished) return <SessionDone session={finished} again={() => go(finished.stone ? 'stig' : 'ord')} />
   if (!session) {
     go('ord')
     return null
@@ -100,6 +100,7 @@ export function WordSession() {
     const s = { ...session, results: [...session.results, w], index: session.index + 1 }
     if (s.index >= s.ids.length) {
       clearSession('words')
+      finishRound(s)
       sfx.fanfare()
       setFinished(s)
     } else {

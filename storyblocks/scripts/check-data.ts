@@ -2,6 +2,7 @@
 import { SENTENCES } from '../src/data/sentences.ts'
 import { WORDS } from '../src/data/words.ts'
 import { tokenize, normalise } from '../src/lib/words.ts'
+import { ALL_STONES } from '../src/data/path.ts'
 
 let bad = 0
 const fail = (id: string, m: string) => (bad++, console.log('✗', id, m))
@@ -57,5 +58,9 @@ for (const w of WORDS) {
   if ((w.type === 'spelling') && !w.options!.includes(w.word!)) fail(w.id, 'spelling missing')
   if (w.type === 'rhyme' && !w.rhymeOptions!.some((o) => o.word === w.word)) fail(w.id, 'rhyme missing')
 }
-console.log(`${SENTENCES.length} meningsövningar, ${WORDS.length} ordövningar – ${bad ? bad + ' fel' : 'alla OK'}`)
+for (const st of ALL_STONES) {
+  const pool = st.kind === 'sentences' ? SENTENCES : WORDS
+  for (const id of st.ids) if (!pool.some((x) => x.id === id)) fail(st.id, `unknown exercise ${id}`)
+}
+console.log(`${ALL_STONES.length} stenar på stigen. ${SENTENCES.length} meningsövningar, ${WORDS.length} ordövningar – ${bad ? bad + ' fel' : 'alla OK'}`)
 process.exit(bad ? 1 : 0)
