@@ -83,7 +83,15 @@ const PilotIn = z.object({
   // Honeypot: real people never fill this hidden field.
   website: z.string().max(0).optional(),
 })
-const ProgressIn = z.object({ kind: z.enum(['sentences', 'words']), exerciseId: z.string().regex(/^[a-z0-9]{1,10}$/) })
+const CustomExercise = z.object({
+  id: z.string().regex(/^c[a-z0-9]{8}$/),
+  sentence: shortText(160).min(3),
+  bg: z.string().regex(/^[a-z]{2,20}$/),
+  stickers: z.array(sticker).max(3),
+  extra: z.array(shortText(20).min(1)).max(4),
+  createdAt: z.number(),
+})
+const ProgressIn = z.object({ kind: z.enum(['sentences', 'words']), exerciseId: z.string().regex(/^[a-z0-9]{1,12}$/) })
 
 async function body<T>(c: Context, schema: z.ZodType<T>): Promise<T | null> {
   try {
@@ -353,6 +361,52 @@ export function createApp() {
     await q('delete from students where id = $1', [sid.data]) // cascades to books, progress, sessions
     await audit(`teacher:${me.id}`, 'student.delete', sid.data)
     return c.json({ ok: true })
+  })
+
+  /* ---------------- teacher-made exercises (per class) ---------------- */
+
+  api.get('/classes/:id/exercises', async (c) => {
+    const me = teacherOnly(c)
+    if (!me) return c.json({ error: 'unauthorized' }, 401)
+    const classId = uuid.safeParse(c.req.param('id'))
+    if (!classId.success || !(await ownClass(me.id, classId.data))) return c.json({ error: 'not_found' }, 404)
+    const r = await q('select data from class_exercises where class_id = $1 order by created_at', [classId.data])
+    return c.json({ exercises: r.rows.map((x) => x.data) })
+  })
+
+  api.put('/classes/:id/exercises/:eid', async (c) => {
+    const me = teacherOnly(c)
+    if (!me) return c.json({ error: 'unauthorized' }, 401)
+    const classId = uuid.safeParse(c.req.param('id'))
+    if (!classId.success || !(await ownClass(me.id, classId.data))) return c.json({ error: 'not_found' }, 404)
+    const b = await body(c, CustomExercise)
+    if (!b || b.id !== c.req.param('eid')) return bad(c)
+    const n = await q<{ n: number }>('select count(*)::int as n from class_exercises where class_id = $1', [classId.data])
+    if (n.rows[0].n >= 300) return c.json({ error: 'too_many_exercises' }, 409)
+    await q(
+      `insert into class_exercises(class_id, id, data) values ($1,$2,$3)
+       on conflict (class_id, id) do update set data = excluded.data`,
+      [classId.data, b.id, b],
+    )
+    await audit(`teacher:${me.id}`, 'exercise.save', classId.data)
+    return c.json({ ok: true })
+  })
+
+  api.delete('/classes/:id/exercises/:eid', async (c) => {
+    const me = teacherOnly(c)
+    if (!me) return c.json({ error: 'unauthorized' }, 401)
+    const classId = uuid.safeParse(c.req.param('id'))
+    if (!classId.success || !(await ownClass(me.id, classId.data))) return c.json({ error: 'not_found' }, 404)
+    await q('delete from class_exercises where class_id = $1 and id = $2', [classId.data, c.req.param('eid')])
+    return c.json({ ok: true })
+  })
+
+  /** A student sees the exercises their own teacher made for their class – nothing else. */
+  api.get('/my-exercises', async (c) => {
+    const me = studentOnly(c)
+    if (!me) return c.json({ error: 'unauthorized' }, 401)
+    const r = await q('select data from class_exercises where class_id = $1 order by created_at', [me.classId])
+    return c.json({ exercises: r.rows.map((x) => x.data) })
   })
 
   /* ---------------- student login ---------------- */

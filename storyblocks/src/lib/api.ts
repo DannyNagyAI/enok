@@ -1,6 +1,7 @@
 // Thin client for the Storyblocks API. The app works fully without it (offline/demo);
 // when a server answers, students and teachers can log in and data syncs.
 import type { Book } from './books'
+import type { CustomExercise } from './custom'
 
 export type Me =
   | { role: 'teacher'; id: string; name: string }
@@ -57,6 +58,10 @@ export const api = {
   books: () => call<{ books: Book[] }>('GET', '/books'),
   putBook: (b: Book) => call('PUT', `/books/${encodeURIComponent(b.id)}`, b),
   deleteBook: (id: string) => call('DELETE', `/books/${encodeURIComponent(id)}`),
+  classExercises: (classId: string) => call<{ exercises: CustomExercise[] }>('GET', `/classes/${classId}/exercises`),
+  saveClassExercise: (classId: string, e: CustomExercise) => call('PUT', `/classes/${classId}/exercises/${e.id}`, e),
+  deleteClassExercise: (classId: string, id: string) => call('DELETE', `/classes/${classId}/exercises/${id}`),
+  myExercises: () => call<{ exercises: CustomExercise[] }>('GET', '/my-exercises'),
   progress: () => call<{ progress: { kind: 'sentences' | 'words'; exercise_id: string }[] }>('GET', '/progress'),
   addProgress: (kind: 'sentences' | 'words', exerciseId: string) => call('POST', '/progress', { kind, exerciseId }),
 }

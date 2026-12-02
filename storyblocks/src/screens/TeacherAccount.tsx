@@ -6,6 +6,8 @@ import { api, ApiError, AVATARS, type ClassRow, type StudentRow } from '../lib/a
 import { useAccount } from '../lib/account'
 import { SENTENCES } from '../data/sentences'
 import { WORDS } from '../data/words'
+import { ExerciseEditor } from './ExerciseEditor'
+import type { CustomExercise } from '../lib/custom'
 
 const ERR: Record<string, string> = {
   wrong_credentials: 'Fel e-post eller lösenord.',
@@ -158,6 +160,7 @@ function ClassManager({ name, onLogout }: { name: string; onLogout: () => Promis
   const [pinCard, setPinCard] = useState<{ nickname: string; avatar: string; pin: string[]; code: string } | null>(null)
   const [confirm, setConfirm] = useState<{ text: string; run: () => Promise<void> } | null>(null)
   const [error, setError] = useState('')
+  const [exercises, setExercises] = useState<CustomExercise[]>([])
 
   const cls = classes.find((c) => c.id === active)
   const taken = new Set(students.map((s) => s.avatar))
@@ -174,7 +177,12 @@ function ClassManager({ name, onLogout }: { name: string; onLogout: () => Promis
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
-    if (active) void loadStudents(active).catch((e) => setError(errText(e)))
+    if (!active) return
+    void loadStudents(active).catch((e) => setError(errText(e)))
+    void api
+      .classExercises(active)
+      .then((r) => setExercises(r.exercises))
+      .catch((e) => setError(errText(e)))
   }, [active])
 
   const run = async (fn: () => Promise<void>) => {
@@ -387,6 +395,27 @@ function ClassManager({ name, onLogout }: { name: string; onLogout: () => Promis
               </Btn>
             </div>
           </form>
+
+          <div className="rounded-2xl border border-[#e6e8f0] p-4">
+            <h3 className="font-display text-lg font-bold">Egna övningar för {cls.name}</h3>
+            <p className="mb-4 text-ink-soft">Skriv meningar med klassens egna ord. Eleverna hittar dem under ”Från din lärare” i Bygg meningar.</p>
+            <ExerciseEditor
+              where={cls.name}
+              exercises={exercises}
+              onSave={(e) =>
+                run(async () => {
+                  await api.saveClassExercise(cls.id, e)
+                  setExercises((x) => [...x, e])
+                })
+              }
+              onDelete={(id) =>
+                run(async () => {
+                  await api.deleteClassExercise(cls.id, id)
+                  setExercises((x) => x.filter((e) => e.id !== id))
+                })
+              }
+            />
+          </div>
         </div>
       )}
 

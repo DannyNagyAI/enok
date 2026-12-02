@@ -6,6 +6,36 @@ import { Btn, Dialog, Icon, TopBar } from '../components/ui'
 import { LEVELS } from '../components/SentenceBuilder'
 import { go } from '../lib/router'
 import { TeacherAccount } from './TeacherAccount'
+import { ExerciseEditor } from './ExerciseEditor'
+import { loadCustom, saveCustom } from '../lib/custom'
+import { useAccount } from '../lib/account'
+
+/** Without a teacher login: exercises are kept on this computer for everyone who uses it. */
+function LocalExercises() {
+  const { me } = useAccount()
+  const [list, setList] = useState(loadCustom)
+  if (me?.role === 'teacher') return null
+  return (
+    <section className="rounded-3xl bg-white p-6 shadow-sm">
+      <h2 className="font-display text-2xl font-bold">Egna övningar</h2>
+      <p className="mb-4 text-ink-soft">Skriv meningar med klassens egna ord. De sparas på den här datorn och syns under ”Från din lärare” i Bygg meningar.</p>
+      <ExerciseEditor
+        where="den här datorn"
+        exercises={list}
+        onSave={(e) => {
+          const next = [...list, e]
+          saveCustom(next)
+          setList(next)
+        }}
+        onDelete={(id) => {
+          const next = list.filter((x) => x.id !== id)
+          saveCustom(next)
+          setList(next)
+        }}
+      />
+    </section>
+  )
+}
 import { getPlan, savePlan, type TeacherPlan } from '../lib/session'
 import { useSettings } from '../lib/settings'
 import { hasSwedishVoice, speechSupported } from '../lib/speech'
@@ -85,6 +115,7 @@ export function Teacher() {
       ) : (
         <main className="mx-auto max-w-5xl space-y-6 px-4 pb-16 font-body">
           <TeacherAccount />
+          <LocalExercises />
           <section className="rounded-3xl bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>

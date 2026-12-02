@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { SENTENCES, SENTENCE_MAP, SENTENCE_TYPES, TYPE_INFO, type SentenceType } from '../data/sentences'
+import { SENTENCES, SENTENCE_TYPES, TYPE_INFO, type SentenceType } from '../data/sentences'
+import { getSentenceExercise, loadCustom } from '../lib/custom'
 import { SentenceBuilder } from '../components/SentenceBuilder'
 import { Btn, Burst, Confetti, Dialog, Icon, IconBtn, Mascot, ProgressPath, TopBar, useSay } from '../components/ui'
 import { Sticker } from '../art/Scene'
@@ -102,6 +103,7 @@ export function SentenceHub() {
   const paused = getSession('sentences')
   const plan = getPlan()
   const seen = seenIds('sentences')
+  const custom = loadCustom()
 
   const start = (types: SentenceType[], label: string, level: SupportLevel = settings.supportLevel, n: 3 | 6 = count) => {
     const s: Session = { kind: 'sentences', ids: pickSentences(types, n), index: 0, results: [], level, label, startedAt: Date.now() }
@@ -155,6 +157,32 @@ export function SentenceHub() {
           </div>
         )}
 
+        {custom.length > 0 && (
+          <button
+            onClick={() => {
+              const ids = [...custom]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, count)
+                .map((c) => c.id)
+              saveSession({ kind: 'sentences', ids, index: 0, results: [], level: settings.supportLevel, label: 'Från din lärare', startedAt: Date.now() })
+              go('meningar/spela')
+            }}
+            className="btn-3d mb-6 flex w-full items-center gap-4 rounded-[28px] bg-gradient-to-r from-[#2b2f4a] to-[#454c7c] p-4 text-left text-white"
+          >
+            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-white/10">
+              <Sticker id="star" size={64} />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-display text-2xl font-bold">Från din lärare</span>
+              <span className="block text-white/80">
+                {custom.length} {custom.length === 1 ? 'mening' : 'meningar'} som din lärare har gjort åt dig
+              </span>
+            </span>
+            <span className="ml-auto grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#ffd24d] text-ink">
+              <Icon name="arrow" />
+            </span>
+          </button>
+        )}
         <div className="grid gap-5 md:grid-cols-2">
           {SENTENCE_TYPES.map((t, i) => {
             const info = TYPE_INFO[t]
@@ -191,7 +219,12 @@ export function SentenceSession() {
     go('meningar')
     return null
   }
-  const ex = SENTENCE_MAP[session.ids[session.index]]
+  const ex = getSentenceExercise(session.ids[session.index])
+  if (!ex) {
+    clearSession('sentences')
+    go('meningar')
+    return null
+  }
 
   const update = (s: Session) => {
     setSession(s)

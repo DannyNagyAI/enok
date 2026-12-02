@@ -451,6 +451,7 @@ export function Landing() {
             {[
               ['Igång på en lektion', 'Skapa en klass, lägg till elever och skriv ut inloggningskorten.'],
               ['Se vem som behöver vad', 'Översikt per elev: meningar, ord, böcker och senaste aktivitet.'],
+              ['Egna övningar på en minut', 'Skriv meningar med klassens egna ord – ”Kalle har en röd cykel.” Eleverna hittar dem under Från din lärare.'],
               ['Dagens uppdrag', 'Välj övningstyper, stödnivå och 3 eller 6 uppgifter för klassen.'],
               ['Böcker att skriva ut', 'Minibok eller A4-ark att klistra in i skrivboken.'],
             ].map(([t, d]) => (
@@ -463,7 +464,7 @@ export function Landing() {
             ))}
           </ul>
           <p className="mt-6 text-ink-soft">
-            {SENTENCES.length} meningsövningar och {WORDS.length} ordövningar i dag – fler kommer, och under piloten kan du önska innehåll.
+            {SENTENCES.length} meningsövningar och {WORDS.length} ordövningar i dag – och obegränsat med egna meningar som du skriver själv.
           </p>
         </Reveal>
         <Reveal delay={0.1}>

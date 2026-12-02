@@ -56,7 +56,8 @@ export async function flush() {
 /** On login: the server is the source of truth, but keep local edits that haven't synced yet. */
 export async function pullStudentData() {
   const pending = new Set(load<Op[]>('sync:pending', []).flatMap((o) => (o.t === 'book' ? [o.id] : [])))
-  const [{ books }, { progress }] = await Promise.all([api.books(), api.progress()])
+  const [{ books }, { progress }, { exercises }] = await Promise.all([api.books(), api.progress(), api.myExercises()])
+  save('custom:exercises', exercises)
   const local = load<Book[]>('books', []).filter((b) => pending.has(b.id))
   const merged = [...books.filter((b) => !pending.has(b.id)), ...local]
   save('books', merged)

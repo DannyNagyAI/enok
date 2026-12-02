@@ -283,3 +283,51 @@ describe('pilot sign-ups', () => {
     resetAllLimits()
   })
 })
+
+describe('teacher-made exercises', () => {
+  const t1 = client()
+  const t2 = client()
+  const kid = client()
+  const kidOther = client()
+  let classA = ''
+  let classB = ''
+  const ex = { id: 'cabc12345', sentence: 'Kalle har en röd cykel.', bg: 'city', stickers: ['boy'], extra: ['blå'], createdAt: 1 }
+
+  before(async () => {
+    resetAllLimits()
+    await t1.call('POST', '/teacher/signup', { email: 'eva@skola.se', password: 'langt-losenord-6', name: 'Eva' })
+    await t2.call('POST', '/teacher/signup', { email: 'fia@skola.se', password: 'langt-losenord-7', name: 'Fia' })
+    const a = await t1.call('POST', '/classes', { name: '3A' })
+    const b = await t2.call('POST', '/classes', { name: '3B' })
+    classA = a.json.class.id
+    classB = b.json.class.id
+    const s1 = await t1.call('POST', `/classes/${classA}/students`, { nickname: 'Kim', avatar: 'cat' })
+    const s2 = await t2.call('POST', `/classes/${classB}/students`, { nickname: 'Lo', avatar: 'cat' })
+    await kid.call('POST', '/student/login', { code: a.json.class.code, avatar: 'cat', pin: s1.json.pin })
+    await kidOther.call('POST', '/student/login', { code: b.json.class.code, avatar: 'cat', pin: s2.json.pin })
+  })
+
+  it('lets a teacher save exercises for their own class only', async () => {
+    assert.equal((await t1.call('PUT', `/classes/${classA}/exercises/${ex.id}`, ex)).status, 200)
+    assert.equal((await t2.call('PUT', `/classes/${classA}/exercises/${ex.id}`, ex)).status, 404)
+    assert.equal((await t2.call('GET', `/classes/${classA}/exercises`)).status, 404)
+    assert.equal((await t2.call('DELETE', `/classes/${classA}/exercises/${ex.id}`)).status, 404)
+  })
+
+  it('validates exercises', async () => {
+    assert.equal((await t1.call('PUT', `/classes/${classA}/exercises/cbad`, { ...ex, id: 'cbad' })).status, 400)
+    assert.equal((await t1.call('PUT', `/classes/${classA}/exercises/${ex.id}`, { ...ex, extra: ['a', 'b', 'c', 'd', 'e'] })).status, 400)
+  })
+
+  it('shows exercises only to students in that class', async () => {
+    assert.equal((await kid.call('GET', '/my-exercises')).json.exercises.length, 1)
+    assert.equal((await kidOther.call('GET', '/my-exercises')).json.exercises.length, 0)
+    assert.equal((await t1.call('GET', '/my-exercises')).status, 401)
+  })
+
+  it('deletes with the class', async () => {
+    await t1.call('DELETE', `/classes/${classA}`)
+    const r = await pool.query('select count(*)::int n from class_exercises')
+    assert.equal(r.rows[0].n, 0)
+  })
+})
