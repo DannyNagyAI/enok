@@ -605,7 +605,7 @@ export function Landing() {
       <footer className="border-t border-black/5 bg-[#fffdf8] px-4 py-8 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm text-ink-soft sm:flex-row">
           <Wordmark />
-          <span>Ett projekt från Enok · Play with words. Build worlds.</span>
+          <span>Ett projekt av Danne · Play with words. Build worlds.</span>
           <a href="#trygghet" className="hover:text-ink">
             Integritet och säkerhet
           </a>
