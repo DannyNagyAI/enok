@@ -66,6 +66,20 @@ Kom i gång som lärare: öppna **För lärare** längst ner på startsidan → 
 - Ångra, Börja om, Läs upp med karaoke-markering.
 - Flera korrekta svar accepteras. Fel ger aldrig rött – bara gula block och en vänlig ledtråd.
 
+## Kvalitetskontroll
+
+Allt körs automatiskt på GitHub vid varje push (`.github/workflows/storyblocks.yml`), och lokalt med `npm test`:
+
+| Kontroll | Kommando | Vad den säkrar |
+|---|---|---|
+| Typkontroll | `npx tsc -b && npm run typecheck:server` | App och server kompilerar utan typfel |
+| Facit och stigen | `npm run check` | Varje övning går att lösa med sina block; stigen pekar på riktiga övningar |
+| Säkerhetstester (API) | `npm run test:server` | 32 tester: behörighet, CSRF, låsning, GDPR-radering, validering |
+| Webbläsartester | `npm run test:e2e` | 92 tester på dator, mobil och iPad: alla skärmar utan fel eller sidledsscroll, alla övningsflöden, sagobok → PDF, stigen, landningssidan, att övningen får plats på skärmen |
+| Tillgänglighet | (ingår i `test:e2e`) | axe-granskning (WCAG 2.1 A/AA) av alla huvudskärmar – inga allvarliga fel |
+| Skolflöde | `npm run test:e2e:server` | Lärare → klass → elev → bildinloggning → egen övning → bok → utloggning raderar → inloggning återställer |
+| Beroenden | `npm audit` | Inga kända sårbarheter |
+
 ## NPF-principer i koden
 En uppgift i taget · korta instruktioner som läses upp · förutsägbar progression (stegstig, 3 eller 6 uppgifter) · ingen tidspress, inga liv, poäng, topplistor eller streaks · paus och fortsätt · valbar uppläsning, ljud och animationer · **Fokusläge** (neutral bakgrund, ingen rörelse) · respekterar `prefers-reduced-motion` · inga sidopaneler under övningar · mus, touch och tangentbord.
 

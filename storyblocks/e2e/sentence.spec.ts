@@ -9,7 +9,7 @@ test.describe('Sentence Builder', () => {
     await startRound(page, 'sentences', ['b1'])
     await tapWords(page, ['Dinosaurien', 'äter', 'en', 'banan', '.'])
     await confirmReview(page)
-    await expect(sheet(page)).toContainText('Dinosaurien äter en banan.')
+    await expect(sheet(page).filter({ hasText: 'Dinosaurien äter en banan.' }).first()).toBeVisible()
     await pressNext(page)
     await expect(page.getByText('Du byggde 1 mening!')).toBeVisible()
     expect(errors).toEqual([])
@@ -17,33 +17,33 @@ test.describe('Sentence Builder', () => {
 
   test('accepts more than one correct answer', async ({ page }) => {
     await startRound(page, 'sentences', ['b5'])
-    await tapWords(page, ['I', 'havet', 'simmar', 'fisken', '.'])
+    await tapWords(page, ['i', 'havet', 'simmar', 'Fisken', '.'])
     await confirmReview(page)
-    await expect(sheet(page)).toContainText('I havet simmar fisken.')
+    await expect(sheet(page).filter({ hasText: 'I havet simmar fisken.' }).first()).toBeVisible()
   })
 
   test('explains word order instead of just saying wrong (V2)', async ({ page }) => {
     await startRound(page, 'sentences', ['b9'])
     await tapWords(page, ['grodan', 'Plötsligt', 'hoppar', '.'])
     await confirmReview(page)
-    await expect(sheet(page)).toContainText('Nästan!')
-    await expect(sheet(page)).toContainText('ord nummer två')
+    await expect(sheet(page).filter({ hasText: 'Nästan!' }).first()).toBeVisible()
+    await expect(sheet(page).filter({ hasText: 'ord nummer två' }).first()).toBeVisible()
   })
 
   test('explains that small words go before their word', async ({ page }) => {
     await startRound(page, 'sentences', ['b1'])
     await tapWords(page, ['Dinosaurien', 'äter', 'banan', 'en', '.'])
     await confirmReview(page)
-    await expect(sheet(page)).toContainText('står före ordet de hör till')
+    await expect(sheet(page).filter({ hasText: 'står före ordet de hör till' }).first()).toBeVisible()
   })
 
   test('hint ladder: question, then glow, then place', async ({ page }) => {
     await startRound(page, 'sentences', ['b1'])
-    const hint = page.getByRole('button', { name: 'Ledtråd' }).first()
+    const hint = page.getByRole('button', { name: 'Ledtråd' }).filter({ visible: true }).first()
     await hint.click()
-    await expect(page.getByText('Vem eller vad handlar meningen om?').first()).toBeVisible()
+    await expect(page.getByText('Vem eller vad handlar meningen om?').filter({ visible: true }).first()).toBeVisible()
     await hint.click()
-    await expect(page.getByText('Det lysande ordet passar').first()).toBeVisible()
+    await expect(page.getByText('Det lysande ordet passar').filter({ visible: true }).first()).toBeVisible()
     await hint.click()
     await expect(page.locator('[data-slot="0"]')).toContainText('Dinosaurien')
   })
@@ -52,7 +52,7 @@ test.describe('Sentence Builder', () => {
     await startRound(page, 'sentences', ['b1'])
     await tapWords(page, ['Dinosaurien'])
     await expect(page.locator('[data-slot="0"]')).toContainText('Dinosaurien')
-    await page.getByRole('button', { name: 'Ångra' }).first().click()
+    await page.getByRole('button', { name: 'Ångra' }).filter({ visible: true }).first().click()
     await expect(page.locator('[data-slot="0"]')).not.toContainText('Dinosaurien')
   })
 
@@ -61,13 +61,13 @@ test.describe('Sentence Builder', () => {
     await tapWords(page, ['?'])
     await block(page, 'vad – tryck för stor eller liten bokstav').click()
     await confirmReview(page)
-    await expect(sheet(page)).toContainText('Vad heter du?')
+    await expect(sheet(page).filter({ hasText: 'Vad heter du?' }).first()).toBeVisible()
   })
 
   test('"Min egen mening": every combination is allowed', async ({ page }) => {
     await startRound(page, 'sentences', ['c2'])
     await tapWords(page, ['Astronauten', 'hoppar', 'på månen'])
-    await expect(sheet(page)).toContainText('Astronauten hoppar på månen.')
+    await expect(sheet(page).filter({ hasText: 'Astronauten hoppar på månen.' }).first()).toBeVisible()
   })
 
   test('switching help level keeps what the child has done', async ({ page }) => {
@@ -77,7 +77,7 @@ test.describe('Sentence Builder', () => {
     await expect(page.locator('#write')).toHaveValue(/Dinosaurien äter/)
     await page.locator('#write').fill('Dinosaurien äter en banan.')
     await page.getByRole('button', { name: 'Klar' }).click()
-    await expect(sheet(page)).toContainText('Dinosaurien äter en banan.')
+    await expect(sheet(page).filter({ hasText: 'Dinosaurien äter en banan.' }).first()).toBeVisible()
   })
 
   test('first-time ghost hand shows the way, once', async ({ page }) => {

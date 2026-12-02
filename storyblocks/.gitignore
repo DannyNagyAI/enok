@@ -27,3 +27,5 @@ dist-single
 # local secrets
 .env
 dist-landing
+test-results
+playwright-report

@@ -33,7 +33,7 @@ test.describe('every screen loads cleanly', () => {
     await startRound(page, 'sentences', ['b1'])
     await expect(page.getByRole('button', { name: 'Pausa' })).toBeVisible()
     await startRound(page, 'words', ['ws1'])
-    await expect(page.getByText('Pussla ihop ordet!').first()).toBeVisible()
+    await expect(page.getByText('Pussla ihop ordet!').filter({ visible: true }).first()).toBeVisible()
     expect(errors).toEqual([])
   })
 })

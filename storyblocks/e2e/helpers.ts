@@ -30,15 +30,21 @@ export async function tapWords(page: Page, words: string[]) {
 }
 
 /** The bottom feedback sheet. */
-export const sheet = (page: Page) => page.getByRole('status')
+// (dnd-kit also has a screen-reader live region with role=status – ours is the polite one)
+export const sheet = (page: Page) => page.locator('[role=status][aria-live=polite]')
 
 export async function confirmReview(page: Page) {
-  await expect(sheet(page)).toContainText('Låter meningen rätt?')
+  await expect(sheet(page).filter({ hasText: 'Låter meningen rätt?' }).first()).toBeVisible()
   await page.getByRole('button', { name: /Ja, kolla/ }).click()
 }
 
 /** "Nästa" pulses gently, so it never counts as "stable" for Playwright. */
-export const pressNext = (page: Page, name: RegExp = /Nästa|Klar!|En till/) => page.getByRole('button', { name }).last().click({ force: true })
+export async function pressNext(page: Page, name: RegExp = /Nästa|Klar!|En till/) {
+  const btn = page.getByRole('button', { name }).filter({ visible: true }).last()
+  await expect(btn).toBeInViewport() // the sheet slides in from below…
+  await page.waitForTimeout(450) // …and settles with a spring
+  await btn.click({ force: true })
+}
 
 /** Console errors, ignoring the expected "no server" probe in offline mode. */
 export function collectErrors(page: Page) {

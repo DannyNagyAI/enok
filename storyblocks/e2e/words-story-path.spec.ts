@@ -7,13 +7,13 @@ test.describe('Lek med ord', () => {
   test('spell a word from letters', async ({ page }) => {
     await startRound(page, 'words', ['ws1'])
     await tapWords(page, ['k', 'a', 't', 't'])
-    await expect(sheet(page)).toContainText('Katt')
+    await expect(sheet(page).filter({ hasText: 'Katt' }).first()).toBeVisible()
   })
 
   test('missing letter gives a gentle hint on a wrong letter', async ({ page }) => {
     await startRound(page, 'words', ['wm1'])
     await tapWords(page, ['i'])
-    await expect(page.getByText('Nästan!').first()).toBeVisible()
+    await expect(page.getByText('Nästan!').filter({ visible: true }).first()).toBeVisible()
   })
 
   test('match words to pictures by tapping', async ({ page }) => {
@@ -23,16 +23,16 @@ test.describe('Lek med ord', () => {
       ['hund', 'hund'],
       ['fisk', 'fisk'],
     ]) {
-      await page.locator(`[role=button][aria-label="${w}"]`).click()
-      await page.locator('button[aria-label="Bild"]').filter({ has: page.locator(`svg[aria-label="${pic}"]`) }).click()
+      await page.getByRole('button', { name: w, exact: true }).click()
+      await page.getByRole('button', { name: `Bild: ${pic}` }).click()
     }
-    await expect(sheet(page)).toBeVisible()
+    await expect(sheet(page).first()).toBeVisible()
   })
 
   test('rhyme: pick the word that sounds alike', async ({ page }) => {
     await startRound(page, 'words', ['wr1'])
     await page.getByRole('button', { name: 'hatt', exact: true }).click()
-    await expect(sheet(page)).toContainText('rimmar')
+    await expect(sheet(page).filter({ hasText: 'rimmar' }).first()).toBeVisible()
   })
 })
 
@@ -52,7 +52,7 @@ test.describe('Skapa en saga → Min bok', () => {
     await page.getByRole('button', { name: /Gör min bok/ }).click()
     await page.getByText('Resan till månen').click({ timeout: 10_000 })
     await page.getByRole('button', { name: /Spara min bok/ }).click()
-    await expect(page.getByRole('heading', { name: 'Resan till månen' }).or(page.getByText('Resan till månen').first())).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Resan till månen' }).or(page.getByText('Resan till månen').filter({ visible: true }).first())).toBeVisible()
     await page.getByRole('button', { name: 'Nästa sida' }).click()
     await expect(page.getByText('Det var en gång en raket.')).toBeVisible()
     await page.goto('/#/bocker')
@@ -114,7 +114,7 @@ test.describe('Äventyrsstigen', () => {
     await fresh(page)
     await page.goto('/#/stig')
     await page.locator('[aria-label="Tokiga meningar, låst"]').click()
-    await expect(page.getByText('Gör den lysande stenen först').first()).toBeVisible()
+    await expect(page.getByText('Gör den lysande stenen först').filter({ visible: true }).first()).toBeVisible()
     await expect(page).toHaveURL(/#\/stig/)
   })
 
@@ -123,7 +123,7 @@ test.describe('Äventyrsstigen', () => {
     await page.evaluate(() => localStorage.setItem('storyblocks:path:done', JSON.stringify(['w1s1'])))
     await page.goto('/#/')
     await page.reload()
-    await expect(page.getByText('Sten 2 av 18').first()).toBeVisible()
+    await expect(page.getByText('Sten 2 av 18').filter({ visible: true }).first()).toBeVisible()
     await expect(page.getByRole('button', { name: /Fortsätt/ }).first()).toBeVisible()
     void block
   })

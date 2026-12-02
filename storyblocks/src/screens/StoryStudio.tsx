@@ -4,6 +4,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { BG_MAP, type BgId } from '../art/backgrounds'
+import { shade } from '../art/paint'
 import { SceneSvg, Sticker, StickerArt, type Actor, type SceneSpec } from '../art/Scene'
 import { STICKER_MAP } from '../art/stickers'
 import { ADVENTURES, PUNCT, SMALL_WORDS, STARTERS, STORY_GUIDE, THEMES, THEME_MAP, type Theme } from '../data/themes'
@@ -107,7 +108,7 @@ function ThemePicker({ existing, onResume, onStart }: { existing: StoryDraft | n
                         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 font-display text-sm font-semibold text-ink shadow">⭐ Äventyr</span>
                       )}
                     </div>
-                    <div className="px-2 pb-1 pt-3 font-display text-2xl font-bold" style={{ color: t.color }}>
+                    <div className="px-2 pb-1 pt-3 font-display text-2xl font-bold" style={{ color: shade(t.color, -0.42) }}>
                       {t.title}
                     </div>
                   </motion.button>
@@ -119,7 +120,7 @@ function ThemePicker({ existing, onResume, onStart }: { existing: StoryDraft | n
               <div className="paper-card w-full max-w-2xl overflow-hidden rounded-[32px]">
                 <SceneSvg scene={{ bg: theme.bgs[0], actors: [{ s: theme.icon, x: 400, y: 300, size: 300, anim: 'hop' }] }} alive className="block aspect-[16/8] w-full" />
                 <div className="p-5 text-center">
-                  <div className="font-display text-3xl font-bold" style={{ color: theme.color }}>
+                  <div className="font-display text-3xl font-bold" style={{ color: shade(theme.color, -0.42) }}>
                     {theme.title}
                   </div>
                   <div className="mt-1 text-xl italic text-ink-soft">{theme.intro}</div>

@@ -283,6 +283,7 @@ export function LevelPicker({ level, onChange }: { level: SupportLevel; onChange
           key={l.level}
           role="radio"
           aria-checked={level === l.level}
+          aria-label={`${l.label}: ${l.desc}`}
           title={l.desc}
           onClick={() => {
             sfx.tap()

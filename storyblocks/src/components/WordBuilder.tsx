@@ -17,6 +17,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import type { WordExercise } from '../data/words'
 import { VOWELS } from '../data/words'
 import { Sticker } from '../art/Scene'
+import { STICKER_MAP } from '../art/stickers'
 import { BlockLook } from './WordBlock'
 import { Btn, Burst, Confetti, FeedbackSheet, Icon, IconBtn, Mascot, NextPulse, praise } from './ui'
 import { shuffle } from '../lib/storage'
@@ -411,7 +412,7 @@ function MatchTarget({ sticker, matched, word, onClick, highlight }: { sticker: 
       onClick={onClick}
       animate={{ scale: isOver ? 1.06 : 1 }}
       className={`paper-card flex w-48 flex-col items-center gap-3 rounded-[30px] p-4 ${isOver || highlight ? 'shadow-[0_0_0_5px_#ffcf3f]' : ''}`}
-      aria-label={matched ? `${word} – klar` : 'Bild'}
+      aria-label={matched ? `${word} – klar` : `Bild: ${STICKER_MAP[sticker]?.label ?? sticker}`}
     >
       <Sticker id={sticker} size={130} />
       <div className={`grid h-[66px] w-full place-items-center rounded-2xl ${matched ? '' : 'dashed-slot bg-white/60'}`}>

@@ -20,7 +20,9 @@ async function studentLogin(page: Page, code: string, pin: string[]) {
   await page.getByRole('button', { name: /Fortsätt/ }).click()
   await page.getByRole('button', { name: /Alva/ }).click()
   for (const x of pin) await page.getByRole('button', { name: PIN_LABEL[x], exact: true }).click()
-  await expect(page.getByRole('button', { name: /Alva/ })).toBeVisible({ timeout: 10_000 })
+  // After 'Välkommen, Alva!' the app reloads on the home screen with the account chip
+  await expect(page.getByRole('heading', { name: /Play with words/ })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('button', { name: 'räv Alva' })).toBeVisible({ timeout: 10_000 })
 }
 
 test('school flow: accounts, sync and privacy on shared computers', async ({ page }) => {
@@ -54,6 +56,8 @@ test('school flow: accounts, sync and privacy on shared computers', async ({ pag
   await page.getByRole('button', { name: /Spara övning/ }).click()
   await expect(page.getByText('Sparad för 2B!')).toBeVisible()
   await page.getByRole('button', { name: 'Logga ut' }).click()
+  // logging out reloads the app on the home screen
+  await expect(page.getByRole('button', { name: /Logga in/ })).toBeVisible({ timeout: 10_000 })
 
   // Student logs in and plays the teacher's exercise
   await studentLogin(page, code, pin)
@@ -61,7 +65,7 @@ test('school flow: accounts, sync and privacy on shared computers', async ({ pag
   await page.getByRole('button', { name: /Från din lärare/ }).click()
   await tapWords(page, ['Jag', 'leker', 'med', 'Kalle', '.'])
   await confirmReview(page)
-  await expect(sheet(page)).toContainText('Jag leker med Kalle.')
+  await expect(sheet(page).filter({ hasText: 'Jag leker med Kalle.' }).first()).toBeVisible()
   await pressNext(page)
 
   // …and writes a book
@@ -75,12 +79,12 @@ test('school flow: accounts, sync and privacy on shared computers', async ({ pag
   await page.getByRole('button', { name: /Gör min bok/ }).click()
   await page.getByText('Resan till månen').click({ timeout: 10_000 })
   await page.getByRole('button', { name: /Spara min bok/ }).click()
-  await expect(page.getByText('Resan till månen').first()).toBeVisible()
+  await expect(page.getByText('Resan till månen').filter({ visible: true }).first()).toBeVisible()
   await page.waitForTimeout(1500) // let the sync queue flush
 
   // Logout wipes the student's data from this (shared) computer
   await page.goto('/#/')
-  await page.getByRole('button', { name: /Alva/ }).click()
+  await page.getByRole('button', { name: 'räv Alva' }).click()
   await page.getByRole('button', { name: 'Logga ut' }).click()
   await expect(page.getByRole('button', { name: /Logga in/ })).toBeVisible({ timeout: 10_000 })
   const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(':u:')).length)
