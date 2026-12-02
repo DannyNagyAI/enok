@@ -73,13 +73,13 @@ export function AuthorSecrets({ openId }: { openId?: string }) {
               transition={{ delay: i * 0.05 }}
               whileHover={calm ? undefined : { y: -6, rotate: i % 2 ? 1 : -1 }}
               onClick={() => (sfx.page(), go(`hemligheter/${a.id}`))}
-              className="overflow-hidden rounded-[30px] bg-white text-left shadow-[var(--shadow-card)]"
+              className="relative overflow-hidden rounded-[30px] bg-white text-left shadow-[var(--shadow-card)]"
             >
               <div className="grid h-40 place-items-center" style={{ background: a.color + '33' }}>
                 <Sticker id={a.sticker} size={120} />
               </div>
               <div className="p-5">
-                <div className="font-display text-ink-soft">{a.name}</div>
+                <div className="font-display text-ink-soft">{a.name}<span className="sr-only">: </span></div>
                 <div className="font-display text-2xl font-bold leading-tight">{a.secret}</div>
               </div>
             </motion.button>

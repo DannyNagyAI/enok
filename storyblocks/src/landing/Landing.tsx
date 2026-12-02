@@ -291,7 +291,7 @@ export function Landing() {
 
       {/* HERO – phone: headline → demo → copy; laptop: headline + copy left, demo right, all in the first screen */}
       <section className="world-bg relative overflow-hidden px-4 pb-12 pt-4 sm:px-6 sm:pt-6 md:pb-16 md:pt-8">
-        <div className="mx-auto grid max-w-6xl gap-5 [grid-template-areas:'a''c''b'] sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-12 lg:gap-y-6 lg:[grid-template-areas:'a_c''b_c']">
+        <div className="mx-auto grid max-w-6xl gap-y-10 [grid-template-areas:'a''c''b'] sm:gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-12 lg:gap-y-6 lg:[grid-template-areas:'a_c''b_c']">
           <div className="[grid-area:a] lg:self-end">
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 font-display text-[13px] font-semibold text-ink shadow-sm sm:mb-4 sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-[#168552]" /> Vi söker 10 pilotklasser till vårterminen 2027

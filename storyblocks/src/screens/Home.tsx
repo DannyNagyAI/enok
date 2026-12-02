@@ -213,16 +213,16 @@ export function Home() {
             >
               <div className="relative overflow-hidden rounded-[26px]">
                 <SceneSvg scene={c.scene} animated={!calm} idle={!calm} className="block aspect-[16/8] w-full" />
-                {c.overlay && <div className="absolute bottom-3 left-3 scale-90 origin-bottom-left">{c.overlay}</div>}
+                {c.overlay && <div aria-hidden="true" className="absolute bottom-3 left-3 scale-90 origin-bottom-left">{c.overlay}</div>}
                 {c.route === 'bocker' && books.length > 0 && (
                   <div className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 font-display font-semibold text-ink shadow">
-                    {books.length} {books.length === 1 ? 'bok' : 'böcker'}
+                    {books.length} {books.length === 1 ? 'bok' : 'böcker'}<span className="sr-only">. </span>
                   </div>
                 )}
               </div>
               <div className="flex items-center gap-3 px-3 pb-2 pt-4">
                 <div>
-                  <div className="font-display text-3xl font-bold text-ink">{c.title}</div>
+                  <div className="font-display text-3xl font-bold text-ink">{c.title}<span className="sr-only">. </span></div>
                   <div className="text-lg text-ink-soft">{c.desc}</div>
                 </div>
                 <div
@@ -247,13 +247,13 @@ export function Home() {
               <button
                 key={a.id}
                 onClick={() => go(`hemligheter/${a.id}`)}
-                className="btn-3d flex w-64 shrink-0 items-center gap-3 rounded-3xl bg-white p-3 text-left"
+                className="btn-3d relative flex w-64 shrink-0 items-center gap-3 rounded-3xl bg-white p-3 text-left"
               >
                 <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl" style={{ background: a.color + '33' }}>
                   <Sticker id={a.sticker} size={56} />
                 </div>
                 <div>
-                  <div className="font-display font-bold leading-tight">{a.name}</div>
+                  <div className="font-display font-bold leading-tight">{a.name}<span className="sr-only">: </span></div>
                   <div className="text-sm text-ink-soft">{a.secret}</div>
                 </div>
               </button>

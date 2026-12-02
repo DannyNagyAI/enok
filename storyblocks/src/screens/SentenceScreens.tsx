@@ -79,12 +79,13 @@ export function TypeCard({
       </div>
       <div className="relative min-w-0">
         {badge && (
-          <span className="mb-1 inline-block rounded-full bg-[#ffcf3f] px-2.5 py-0.5 font-display text-xs font-bold text-ink shadow-[0_2px_0_rgba(0,0,0,0.12)]">{badge}</span>
+          <span className="mb-1 inline-block rounded-full bg-[#ffcf3f] px-2.5 py-0.5 font-display text-xs font-bold text-ink shadow-[0_2px_0_rgba(0,0,0,0.12)]">{badge}<span className="sr-only">: </span></span>
         )}
-        <div className="font-display text-xl font-bold leading-tight text-ink sm:text-2xl">{title}</div>
+        <div className="font-display text-xl font-bold leading-tight text-ink sm:text-2xl">{title}<span className="sr-only">. </span></div>
         <div className="mt-0.5 text-base text-ink-soft sm:text-lg">{short}</div>
         {progress && progress.total > 0 && (
-          <div className="mt-2 flex items-center gap-1" aria-label={`${progress.done} av ${progress.total} gjorda`}>
+          <div className="mt-2 flex items-center gap-1">
+            <span className="sr-only"> ({progress.done} av {progress.total} gjorda)</span>
             {Array.from({ length: progress.total }, (_, k) => (
               <span key={k} className="h-2 w-2 rounded-full" style={{ background: k < progress.done ? color : '#e3e7f1' }} />
             ))}

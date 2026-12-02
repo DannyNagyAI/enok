@@ -96,7 +96,7 @@ function ThemePicker({ existing, onResume, onStart }: { existing: StoryDraft | n
                       sfx.pop()
                       setTheme(t)
                     }}
-                    className="overflow-hidden rounded-[30px] bg-white p-2.5 text-left shadow-[var(--shadow-card)]"
+                    className="relative overflow-hidden rounded-[30px] bg-white p-2.5 text-left shadow-[var(--shadow-card)]"
                   >
                     <div className="relative overflow-hidden rounded-[22px]">
                       <SceneSvg
@@ -105,7 +105,7 @@ function ThemePicker({ existing, onResume, onStart }: { existing: StoryDraft | n
                         className="block aspect-[16/10] w-full"
                       />
                       {ADVENTURES.includes(t.id) && (
-                        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 font-display text-sm font-semibold text-ink shadow">⭐ Äventyr</span>
+                        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 font-display text-sm font-semibold text-ink shadow">⭐ Äventyr<span className="sr-only">: </span></span>
                       )}
                     </div>
                     <div className="px-2 pb-1 pt-3 font-display text-2xl font-bold" style={{ color: shade(t.color, -0.42) }}>
