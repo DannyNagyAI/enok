@@ -1,4 +1,4 @@
-import { Children, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type FocusEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { foxPaint } from '../art/stickers'
 import { Paint } from '../art/paint'
@@ -117,6 +117,14 @@ function textOf(node: ReactNode): string {
  * Children who can't read yet hear what a button does: after resting the mouse on it
  * for a moment, or when it gets keyboard focus. (Touch taps just do the action.)
  */
+let usingKeyboard = false
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' || e.key.startsWith('Arrow')) usingKeyboard = true
+  }, true)
+  window.addEventListener('pointerdown', () => (usingKeyboard = false), true)
+}
+
 export function useSay(text?: string) {
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -127,8 +135,8 @@ export function useSay(text?: string) {
       timer.current = window.setTimeout(() => speak(text), 650)
     },
     onPointerLeave: () => clearTimeout(timer.current),
-    onFocus: (e: FocusEvent<HTMLElement>) => {
-      if (text && e.currentTarget.matches(':focus-visible')) speak(text)
+    onFocus: () => {
+      if (text && usingKeyboard) speak(text)
     },
   }
 }
@@ -218,11 +226,14 @@ export function Mascot({
   speakText?: boolean
 }) {
   const { calm, settings } = useSettings()
+  const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (text && speakText && settings.autoRead) speak(text)
+    // Screens keep one Saga for phones and one for computers; only the visible one talks.
+    const visible = !!box.current && box.current.getClientRects().length > 0
+    if (text && speakText && settings.autoRead && visible) speak(text)
   }, [text, speakText, settings.autoRead])
   return (
-    <div className={`flex ${side === 'top' ? 'flex-col-reverse items-center' : 'items-end'} gap-2 ${className}`}>
+    <div ref={box} className={`flex ${side === 'top' ? 'flex-col-reverse items-center' : 'items-end'} gap-2 ${className}`}>
       <motion.div
         key={mood}
         animate={calm ? {} : mood === 'happy' ? { y: [0, -18, 0, -10, 0], rotate: [0, -6, 6, 0] } : mood === 'think' ? { rotate: [0, -5, 5, 0] } : {}}
@@ -529,6 +540,7 @@ export function FeedbackSheet({
   children,
   speakIt = true,
   inline = false,
+  speakBody = true,
 }: {
   open: boolean
   tone: keyof typeof SHEET
@@ -537,12 +549,14 @@ export function FeedbackSheet({
   children?: ReactNode
   speakIt?: boolean
   inline?: boolean
+  /** false = say only the title, e.g. when the sentence itself is read right after */
+  speakBody?: boolean
 }) {
   const { settings, calm } = useSettings()
   const c = SHEET[tone]
   useEffect(() => {
-    if (open && speakIt && settings.autoRead) speak(`${title} ${typeof text === 'string' ? text : ''}`)
-  }, [open, title, text, speakIt, settings.autoRead])
+    if (open && speakIt && settings.autoRead) speak(speakBody && typeof text === 'string' ? `${title} ${text}` : title)
+  }, [open, title, text, speakIt, settings.autoRead, speakBody])
   return (
     <AnimatePresence>
       {open && (

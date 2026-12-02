@@ -35,6 +35,8 @@ export function hasSwedishVoice() {
   return !!voice
 }
 
+let last = { text: '', at: 0 }
+
 export function speak(text: string, opts: { rate?: number; onEnd?: () => void; force?: boolean } = {}) {
   if ((!enabled && !opts.force) || !speechSupported()) {
     opts.onEnd?.()
@@ -42,6 +44,12 @@ export function speak(text: string, opts: { rate?: number; onEnd?: () => void; f
   }
   const clean = text.replace(/\s+([.,!?])/g, '$1').trim()
   if (!clean) return
+  // The same words asked for again within a moment (e.g. two components reacting to one
+  // event) would restart the voice and sound stuttery – keep the one already playing.
+  const now = Date.now()
+  const again = clean === last.text && !opts.onEnd
+  if (again && (now - last.at < 400 || (now - last.at < 1500 && window.speechSynthesis.speaking))) return
+  last = { text: clean, at: now }
   window.speechSynthesis.cancel()
   const u = new SpeechSynthesisUtterance(clean)
   u.lang = 'sv-SE'

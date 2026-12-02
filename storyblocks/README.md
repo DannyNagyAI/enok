@@ -75,7 +75,7 @@ Allt körs automatiskt på GitHub vid varje push (`.github/workflows/storyblocks
 | Typkontroll | `npx tsc -b && npm run typecheck:server` | App och server kompilerar utan typfel |
 | Facit och stigen | `npm run check` | Varje övning går att lösa med sina block; stigen pekar på riktiga övningar |
 | Säkerhetstester (API) | `npm run test:server` | 32 tester: behörighet, CSRF, låsning, GDPR-radering, validering |
-| Webbläsartester | `npm run test:e2e` | 92 tester på dator, mobil och iPad: alla skärmar utan fel eller sidledsscroll, alla övningsflöden, sagobok → PDF, stigen, landningssidan, att övningen får plats på skärmen |
+| Webbläsartester | `npm run test:e2e` | 100 tester på dator, mobil och iPad: alla skärmar utan fel eller sidledsscroll, alla övningsflöden, sagobok → PDF, stigen, landningssidan, att övningen får plats på skärmen, att uppläsningen aldrig säger samma sak två gånger |
 | Tillgänglighet | (ingår i `test:e2e`) | axe-granskning (WCAG 2.1 A/AA) av alla huvudskärmar – inga allvarliga fel |
 | Skolflöde | `npm run test:e2e:server` | Lärare → klass → elev → bildinloggning → egen övning → bok → utloggning raderar → inloggning återställer |
 | Beroenden | `npm audit` | Inga kända sårbarheter |

@@ -935,7 +935,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
       </div>
 
       {demoTarget && <GhostHand show from={demoTarget.from} to={demoTarget.to} />}
-      <FeedbackSheet inline={E} open={done} tone="success" title={praiseText} text={sentence} speakIt>
+      <FeedbackSheet inline={E} open={done} tone="success" title={praiseText} text={sentence} speakBody={false}>
         <NextPulse>
           <Btn tone="green" size="lg" onClick={() => onNext(sentence)} autoFocus>
             {nextLabel ?? 'Nästa'} <Icon name="arrow" />
@@ -1212,7 +1212,7 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         )}
       </div>
 
-      <FeedbackSheet open={done} tone="success" title={praiseText} text={text.trim()}>
+      <FeedbackSheet open={done} tone="success" title={praiseText} text={text.trim()} speakBody={false}>
         <NextPulse>
           <Btn tone="green" size="lg" onClick={() => onNext(text.trim())} autoFocus>
             {nextLabel ?? 'Nästa'} <Icon name="arrow" />

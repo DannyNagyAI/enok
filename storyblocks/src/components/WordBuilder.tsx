@@ -190,7 +190,7 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
         setMood('happy')
         sfx.success()
         setMsg(praise())
-        setTimeout(() => speak(ex.word!), 300)
+        setTimeout(() => speak(ex.word!), 900)
       } else {
         sfx.hmm()
         setMood('think')
@@ -305,7 +305,7 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
           </div>
         </div>
       </LayoutGroup>
-      <FeedbackSheet open={done} tone="success" title={msg} text={capital(ex.word!)}>
+      <FeedbackSheet open={done} tone="success" speakBody={false} title={msg} text={capital(ex.word!)}>
         <NextPulse>
           <Btn tone="green" size="lg" onClick={() => onSolved(ex.word!)} autoFocus>
             Nästa <Icon name="arrow" />
@@ -389,7 +389,7 @@ function ChoiceBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string)
           )
         })}
       </div>
-      <FeedbackSheet open={done} tone="success" title={msg} text={capital(ex.word!)}>
+      <FeedbackSheet open={done} tone="success" speakBody={false} title={msg} text={capital(ex.word!)}>
         <NextPulse>
           <Btn tone="green" size="lg" onClick={() => onSolved(ex.word!)} autoFocus>
             Nästa <Icon name="arrow" />
@@ -522,7 +522,7 @@ function MatchBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string) 
           </div>
         )}
       </div>
-<FeedbackSheet open={done} tone="success" title={msg} text={pairs.map((p) => p.word).join(' · ')}>
+<FeedbackSheet open={done} tone="success" speakBody={false} title={msg} text={pairs.map((p) => p.word).join(' · ')}>
         <NextPulse>
           <Btn tone="green" size="lg" onClick={() => onSolved(pairs.map((p) => p.word).join(', '))} autoFocus>
             Nästa <Icon name="arrow" />
