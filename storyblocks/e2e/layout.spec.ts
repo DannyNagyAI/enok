@@ -28,3 +28,11 @@ test('word blocks are big enough to tap (≥ 44 px)', async ({ page }) => {
   const sizes = await page.evaluate(() => [...document.querySelectorAll('[data-bid] > div')].map((e) => e.getBoundingClientRect().height))
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44)
 })
+
+test('home: the path button (Börja/Fortsätt) is in the first screen', async ({ page }) => {
+  await fresh(page)
+  await page.goto('/#/')
+  await page.waitForTimeout(800)
+  const btn = page.getByRole('button', { name: /Börja|Fortsätt/ }).first()
+  await expect(btn).toBeInViewport({ ratio: 1 })
+})

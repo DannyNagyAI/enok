@@ -229,12 +229,12 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
   return (
     <DndContext sensors={sensors} collisionDetection={magnetic} onDragStart={(e) => (setActive(String(e.active.id)), sfx.pick())} onDragEnd={onEnd}>
       <LayoutGroup id={ex.id}>
-        <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-3 px-3 pb-44 sm:gap-5 sm:px-4 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44">
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-3 px-3 pb-44 sm:gap-5 sm:px-4 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32">
           <div className="flex w-full flex-row items-center justify-center gap-3 sm:gap-6">
             <Mascot text={done ? undefined : msg} mood={mood} size={72} className="sm:[&_.fox-face]:h-[110px] sm:[&_.fox-face]:w-[110px]" />
             <div className="relative">
               <motion.div
-                className="paper-card grid h-36 w-36 place-items-center rounded-[28px] sm:h-56 sm:w-56 sm:rounded-[36px]"
+                className="paper-card grid h-36 w-36 place-items-center rounded-[28px] sm:h-56 sm:w-56 sm:rounded-[36px] lg:h-64 lg:w-64"
                 animate={done && !calm ? { rotate: [0, -4, 4, 0], scale: [1, 1.06, 1] } : {}}
               >
                 {hidden ? (
@@ -351,11 +351,11 @@ function ChoiceBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string)
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44">
+    <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32">
       <div className="flex w-full flex-row items-center justify-center gap-3 sm:gap-6">
         <Mascot text={done ? undefined : msg} mood={mood} size={72} className="sm:[&_.fox-face]:h-[110px] sm:[&_.fox-face]:w-[110px]" />
         <div className="relative">
-          <div className="paper-card flex h-40 min-w-40 items-center justify-center gap-4 rounded-[28px] px-4 sm:h-56 sm:min-w-56 sm:rounded-[36px] sm:px-6">
+          <div className="paper-card flex h-40 min-w-40 items-center justify-center gap-4 rounded-[28px] px-4 sm:h-56 sm:min-w-56 sm:rounded-[36px] sm:px-6 lg:h-64">
             {ex.type === 'rhyme' ? (
               <>
                 <Sticker id={ex.rhymeWith!.sticker} size={150} />
@@ -411,11 +411,11 @@ function MatchTarget({ sticker, matched, word, onClick, highlight }: { sticker: 
       ref={setNodeRef}
       onClick={onClick}
       animate={{ scale: isOver ? 1.06 : 1 }}
-      className={`paper-card flex w-48 flex-col items-center gap-3 rounded-[30px] p-4 ${isOver || highlight ? 'shadow-[0_0_0_5px_#ffcf3f]' : ''}`}
+      className={`paper-card flex w-[30vw] max-w-48 flex-col items-center gap-2 rounded-[22px] p-2 sm:w-48 sm:gap-3 sm:rounded-[30px] sm:p-4 ${isOver || highlight ? 'shadow-[0_0_0_5px_#ffcf3f]' : ''}`}
       aria-label={matched ? `${word} – klar` : `Bild: ${STICKER_MAP[sticker]?.label ?? sticker}`}
     >
-      <Sticker id={sticker} size={130} />
-      <div className={`grid h-[66px] w-full place-items-center rounded-2xl ${matched ? '' : 'dashed-slot bg-white/60'}`}>
+      <Sticker id={sticker} size="min(130px, 22vw)" />
+      <div className={`grid h-[56px] w-full sm:h-[66px] place-items-center rounded-2xl ${matched ? '' : 'dashed-slot bg-white/60'}`}>
         {matched && (
           <motion.div initial={{ scale: 1.3 }} animate={{ scale: 1 }}>
             <BlockLook text={matched} cls="noun" state="ok" />
@@ -492,9 +492,9 @@ function MatchBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string) 
         if (e.over) tryMatch(String(e.active.id).slice(2), String(e.over.id).slice(4))
       }}
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44">
+      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32">
         <Mascot text={done ? undefined : msg} mood={done ? 'happy' : 'idle'} size={100} />
-        <div className="relative flex flex-wrap justify-center gap-5">
+        <div className="relative flex flex-nowrap justify-center gap-2 sm:flex-wrap sm:gap-5">
           {pics.map((s) => (
             <MatchTarget key={s} sticker={s} matched={matched[s]} word={matched[s] ?? ''} highlight={!!sel && !matched[s]} onClick={() => sel && !matched[s] && tryMatch(sel, s)} />
           ))}

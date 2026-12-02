@@ -166,16 +166,15 @@ export function Home() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 pb-10 md:px-8">
-        <section className="mb-6 flex flex-col items-center justify-between gap-4 md:flex-row">
+        <section className="mb-4 flex flex-col items-start justify-between gap-2 sm:mb-6 sm:items-center sm:gap-4 md:flex-row">
           <div>
-            <h1 className="font-display text-4xl font-bold leading-tight text-ink md:text-5xl">
-              Play with words.
-              <br />
+            <h1 className="font-display text-[26px] font-bold leading-tight text-ink sm:text-4xl md:text-5xl">
+              Play with words. <br className="hidden sm:inline" />
               <span className="text-[#ff8a1f]">Build worlds.</span>
             </h1>
           </div>
-          <div className="flex flex-col items-end gap-3">
-            <Mascot text={paused ? 'Hej igen! Vill du fortsätta där du var?' : stonesDone().length ? 'Hej igen! Ska vi fortsätta på stigen?' : 'Hej! Jag heter Saga. Ska vi börja på äventyrsstigen?'} size={130} />
+          <div className="flex flex-col items-start gap-3 sm:items-end">
+            <Mascot text={paused ? 'Hej igen! Vill du fortsätta där du var?' : stonesDone().length ? 'Hej igen! Ska vi fortsätta på stigen?' : 'Hej! Jag heter Saga. Ska vi börja på äventyrsstigen?'} size={64} className="sm:[&_.fox-face]:h-[130px] sm:[&_.fox-face]:w-[130px] [&_button]:mb-2" />
             {paused && (
               <button
                 onClick={() => (sfx.pop(), go(paused.kind === 'words' ? 'ord/spela' : 'meningar/spela'))}

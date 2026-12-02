@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { SENTENCES, SENTENCE_TYPES, TYPE_INFO, type SentenceType } from '../data/sentences'
 import { getSentenceExercise, loadCustom } from '../lib/custom'
+import { ALL_STONES } from '../data/path'
 import { SentenceBuilder } from '../components/SentenceBuilder'
 import { Btn, Burst, Confetti, Dialog, Icon, IconBtn, Mascot, ProgressPath, TopBar, useSay } from '../components/ui'
 import { Sticker } from '../art/Scene'
 import { BlockLook } from '../components/WordBlock'
 import { go } from '../lib/router'
-import { clearSession, finishRound, getPlan, getSession, markDone, pickSentences, saveSession, seenIds, type Session } from '../lib/session'
+import { clearSession, finishRound, getPlan, getSession, markDone, pickSentences, saveSession, seenIds, stonesDone, type Session } from '../lib/session'
 import { useSettings, type SupportLevel } from '../lib/settings'
 import { sfx } from '../lib/sound'
 import { speak, speakSequence } from '../lib/speech'
@@ -283,12 +284,20 @@ export function SessionDone({ session, again }: { session: Session; again: () =>
   return (
     <div className="min-h-full">
       <TopBar onBack={() => go('')} />
-      <main className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 pb-16 pt-4 text-center">
+      <main className="relative mx-auto flex min-h-[calc(100dvh-72px)] max-w-4xl flex-col items-center justify-center gap-6 px-4 pb-16 pt-4 text-center">
         <div className="relative">
           <Mascot text={isWords ? `Du byggde ${session.results.length} ord!` : `Du byggde ${session.results.length} ${session.results.length === 1 ? 'mening' : 'meningar'}!`} mood="happy" size={150} side="top" />
           <Burst show count={24} />
           <Confetti show />
         </div>
+        {session.stone && (
+          <div className="flex items-center gap-3 rounded-full bg-[#2b2f4a] py-2 pl-2 pr-5 font-display text-lg font-semibold text-white shadow-[var(--shadow-soft)]">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-b from-[#4fd18b] to-[#22a464]">
+              <Icon name="check" size={20} />
+            </span>
+            Sten {stonesDone().length} av {ALL_STONES.length} på stigen är klar!
+          </div>
+        )}
         <div className="paper-card w-full rounded-[32px] p-6">
           <div className="flex flex-col gap-4">
             {session.results.map((r, i) => (
