@@ -270,14 +270,14 @@ function Tray({ children }: { children: ReactNode }) {
 export const LEVELS: { level: SupportLevel; label: string; icon: string; desc: string }[] = [
   { level: 1, label: 'Pussel', icon: '🧩', desc: 'Alla ord finns som block' },
   { level: 2, label: 'Fyll i', icon: '✏️', desc: 'Några ord finns redan' },
-  { level: 3, label: 'Stödord', icon: '💡', desc: 'Skriv med hjälp av ord' },
+  { level: 3, label: 'Stödord', icon: '📚', desc: 'Skriv med hjälp av ord' },
   { level: 4, label: 'Själv', icon: '🚀', desc: 'Skriv helt själv' },
 ]
 
 export function LevelPicker({ level, onChange }: { level: SupportLevel; onChange: (l: SupportLevel) => void }) {
   return (
-    <div className="flex items-center rounded-2xl bg-white/80 p-1 shadow-[0_3px_0_rgba(0,0,0,0.1)]" role="radiogroup" aria-label="Hur mycket hjälp?">
-      <span className="px-2 font-display text-sm font-semibold text-ink-soft">Hjälp:</span>
+    <div className="flex items-center rounded-2xl bg-white/80 p-1 shadow-[0_3px_0_rgba(0,0,0,0.1)]" role="radiogroup" aria-label="Nivå">
+      <span className="px-2 font-display text-sm font-semibold text-ink-soft">Nivå:</span>
       {LEVELS.map((l) => (
         <button
           key={l.level}
@@ -294,7 +294,7 @@ export function LevelPicker({ level, onChange }: { level: SupportLevel; onChange
           }`}
         >
           <span aria-hidden>{l.icon}</span>
-          <span className="hidden lg:inline">{l.label}</span>
+          <span className={level === l.level ? 'inline' : 'hidden lg:inline'}>{l.label}</span>
         </button>
       ))}
     </div>
@@ -786,7 +786,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
     setMsg(ex.prompt)
   }
 
-  const readAll = () => karaoke.play(tokens.length ? tokens : tokenize(ex.prompt))
+  const readAll = () => tokens.length && karaoke.play(tokens)
 
   /* ---------- render ---------- */
   const activeBlk = activeId ? board.blocks[activeId] : null
@@ -829,7 +829,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
             )}
           </SceneCard>
           <div className={E ? 'hidden' : 'hidden flex-col items-end gap-3 lg:flex'}>
-            <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} done={done} />
+            <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} canRead={tokens.length > 0} done={done} />
           </div>
           <div className={`order-first flex items-end justify-between gap-2 ${E ? '' : 'lg:hidden'}`}>
             <Mascot text={sheetOpen ? undefined : msg} mood={mood} size={64} speakText={!quiet} className="[&_button]:mb-2" />
@@ -927,7 +927,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
         </AnimatePresence>
 
         <div className={`flex flex-wrap items-center justify-center gap-3 ${E ? '' : 'lg:hidden'}`}>
-          <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} done={done} row />
+          <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} canRead={tokens.length > 0} done={done} row />
         </div>
         <div className={E ? 'hidden' : 'flex justify-center'}>
           <LevelPicker level={level} onChange={onLevel} />
@@ -982,6 +982,7 @@ function ActionColumn({
   onRestart,
   onHint,
   canUndo,
+  canRead,
   done,
   row,
 }: {
@@ -990,12 +991,13 @@ function ActionColumn({
   onRestart: () => void
   onHint: () => void
   canUndo: boolean
+  canRead: boolean
   done: boolean
   row?: boolean
 }) {
   return (
     <div className={`flex ${row ? 'flex-row flex-wrap justify-center' : 'flex-col items-stretch'} gap-3`}>
-      <IconBtn icon="speaker" label="Läs upp" onClick={onRead} showLabel tone="blue" />
+      <IconBtn icon="speaker" label="Läs upp" onClick={onRead} showLabel tone="blue" disabled={!canRead} />
       {!done && <IconBtn icon="bulb" label="Ledtråd" onClick={onHint} showLabel tone="orange" />}
       {!done && <IconBtn icon="undo" label="Ångra" onClick={onUndo} showLabel disabled={!canUndo} />}
       {!done && <IconBtn icon="restart" label="Börja om" onClick={onRestart} showLabel />}

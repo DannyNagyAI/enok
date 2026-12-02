@@ -197,11 +197,11 @@ export function IconBtn({
         onClick?.()
       }}
       className={`btn-3d inline-flex items-center justify-center gap-2 rounded-2xl font-display font-semibold disabled:opacity-35 disabled:saturate-0 disabled:pointer-events-none ${
-        showLabel ? 'h-12 w-12 sm:w-auto sm:px-4' : 'w-12 h-12'
+        showLabel ? 'h-14 min-w-16 flex-col gap-0.5 px-2 sm:h-12 sm:w-auto sm:flex-row sm:gap-2 sm:px-4' : 'w-12 h-12'
       } ${active ? 'ring-4 ring-[#ffcf3f]' : ''} ${TONES[tone]} ${className}`}
     >
       <Icon name={icon} size={22} />
-      {showLabel && <span className="hidden text-base sm:inline">{label}</span>}
+      {showLabel && <span className="text-[11px] leading-none sm:text-base">{label}</span>}
     </button>
   )
 }
