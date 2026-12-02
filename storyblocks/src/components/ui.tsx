@@ -189,11 +189,11 @@ export function IconBtn({
         onClick?.()
       }}
       className={`btn-3d inline-flex items-center justify-center gap-2 rounded-2xl font-display font-semibold disabled:opacity-35 disabled:saturate-0 disabled:pointer-events-none ${
-        showLabel ? 'px-4 h-12' : 'w-12 h-12'
+        showLabel ? 'h-12 w-12 sm:w-auto sm:px-4' : 'w-12 h-12'
       } ${active ? 'ring-4 ring-[#ffcf3f]' : ''} ${TONES[tone]} ${className}`}
     >
       <Icon name={icon} size={22} />
-      {showLabel && <span className="text-base">{label}</span>}
+      {showLabel && <span className="hidden text-base sm:inline">{label}</span>}
     </button>
   )
 }
@@ -240,7 +240,7 @@ export function Mascot({
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 400, damping: 26 }}
             onClick={() => speak(text, { force: true })}
-            className={`relative mb-6 ${side === 'top' ? 'max-w-[250px]' : 'max-w-[260px]'} rounded-3xl bg-white px-4 py-3 text-left font-display text-lg leading-snug text-ink shadow-[var(--shadow-soft)] ${
+            className={`relative mb-6 ${side === 'top' ? 'max-w-[250px]' : 'max-w-[260px]'} rounded-3xl bg-white px-4 py-2.5 text-left font-display text-base leading-snug text-ink shadow-[var(--shadow-soft)] sm:py-3 sm:text-lg ${
               side === 'top' ? 'mb-0' : ''
             }`}
             title="Lyssna"
@@ -504,7 +504,7 @@ function FoxFace({ size, mood }: { size: number; mood: 'idle' | 'happy' | 'think
   const p = new Paint('fx' + rid)
   const body = foxPaint(mood === 'happy' ? 'happy' : mood === 'think' ? 'think' : blink ? 'blink' : 'idle')(p)
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label="Saga, räven" style={{ overflow: 'visible' }}>
+    <svg className="fox-face" viewBox="0 0 100 100" width={size} height={size} role="img" aria-label="Saga, räven" style={{ overflow: 'visible' }}>
       <defs>{p.defs}</defs>
       {body}
     </svg>
@@ -552,7 +552,7 @@ export function FeedbackSheet({
           animate={calm ? { opacity: 1 } : { y: 0 }}
           exit={calm ? { opacity: 0 } : { y: '110%' }}
           transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-          className="fixed inset-x-0 bottom-0 z-30"
+          className="fixed inset-x-0 bottom-0 z-[45]"
           style={{ background: c.bg, borderTop: `4px solid ${c.edge}`, boxShadow: '0 -14px 40px -18px rgba(30,40,90,0.35)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
         >
           <div className="mx-auto flex max-w-[1000px] flex-col items-stretch gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:py-5">
@@ -577,7 +577,7 @@ export function FeedbackSheet({
                 {text && <div className="mt-0.5 font-display text-lg leading-snug text-ink">{text}</div>}
               </button>
             </div>
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">{children}</div>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 max-sm:w-full max-sm:[&>*]:flex-1 max-sm:[&_button]:w-full">{children}</div>
           </div>
         </motion.div>
       )}

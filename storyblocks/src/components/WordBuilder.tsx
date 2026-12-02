@@ -83,7 +83,7 @@ function TileSlot({ i, children, filled }: { i: number; children?: ReactNode; fi
     <motion.div
       ref={setNodeRef}
       animate={{ scale: isOver ? 1.1 : 1 }}
-      className={`grid min-h-[86px] min-w-[80px] place-items-center rounded-[20px] ${filled ? '' : 'dashed-slot bg-white/60'} ${isOver ? 'bg-[#fff6cf] shadow-[0_0_0_4px_#ffcf3f]' : ''}`}
+      className={`grid min-h-[68px] min-w-[60px] place-items-center rounded-[18px] sm:min-h-[86px] sm:min-w-[80px] sm:rounded-[20px] ${filled ? '' : 'dashed-slot bg-white/60'} ${isOver ? 'bg-[#fff6cf] shadow-[0_0_0_4px_#ffcf3f]' : ''}`}
     >
       {children}
     </motion.div>
@@ -93,7 +93,7 @@ function TileSlot({ i, children, filled }: { i: number; children?: ReactNode; fi
 function TileTray({ children }: { children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id: 'tray' })
   return (
-    <div ref={setNodeRef} className={`flex min-h-[110px] flex-wrap items-center justify-center gap-4 rounded-[28px] p-4 ${isOver ? 'bg-white/70' : 'bg-white/35'}`}>
+    <div ref={setNodeRef} className={`flex min-h-[84px] flex-wrap items-center justify-center gap-2.5 rounded-[24px] p-3 sm:min-h-[110px] sm:gap-4 sm:rounded-[28px] sm:p-4 ${isOver ? 'bg-white/70' : 'bg-white/35'}`}>
       {children}
     </div>
   )
@@ -228,12 +228,12 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
   return (
     <DndContext sensors={sensors} collisionDetection={magnetic} onDragStart={(e) => (setActive(String(e.active.id)), sfx.pick())} onDragEnd={onEnd}>
       <LayoutGroup id={ex.id}>
-        <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-5 px-4 pb-44">
-          <div className="flex w-full flex-col items-center justify-center gap-6 md:flex-row">
-            <Mascot text={done ? undefined : msg} mood={mood} size={110} />
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-3 px-3 pb-44 sm:gap-5 sm:px-4 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44">
+          <div className="flex w-full flex-row items-center justify-center gap-3 sm:gap-6">
+            <Mascot text={done ? undefined : msg} mood={mood} size={72} className="sm:[&_.fox-face]:h-[110px] sm:[&_.fox-face]:w-[110px]" />
             <div className="relative">
               <motion.div
-                className="paper-card grid h-56 w-56 place-items-center rounded-[36px]"
+                className="paper-card grid h-36 w-36 place-items-center rounded-[28px] sm:h-56 sm:w-56 sm:rounded-[36px]"
                 animate={done && !calm ? { rotate: [0, -4, 4, 0], scale: [1, 1.06, 1] } : {}}
               >
                 {hidden ? (
@@ -241,7 +241,7 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
                     <Icon name="speaker" size={64} />
                   </button>
                 ) : (
-                  <Sticker id={ex.sticker!} size={180} />
+                  <Sticker id={ex.sticker!} size="80%" />
                 )}
               </motion.div>
               <Burst show={done} />
@@ -249,7 +249,7 @@ function SlotBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (word: string
             </div>
           </div>
 
-          <div className="paper-card flex flex-wrap items-center justify-center gap-3 rounded-[30px] px-6 py-5">
+          <div className="paper-card flex flex-wrap items-center justify-center gap-2 rounded-[24px] px-3 py-3 sm:gap-3 sm:rounded-[30px] sm:px-6 sm:py-5">
             {st.slots.map((id, i) => (
               <div key={i} className="flex items-center gap-3">
                 <TileSlot i={i} filled={!!id}>
@@ -350,11 +350,11 @@ function ChoiceBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string)
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44">
-      <div className="flex w-full flex-col items-center justify-center gap-6 md:flex-row">
-        <Mascot text={done ? undefined : msg} mood={mood} size={110} />
+    <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44">
+      <div className="flex w-full flex-row items-center justify-center gap-3 sm:gap-6">
+        <Mascot text={done ? undefined : msg} mood={mood} size={72} className="sm:[&_.fox-face]:h-[110px] sm:[&_.fox-face]:w-[110px]" />
         <div className="relative">
-          <div className="paper-card flex h-56 min-w-56 items-center justify-center gap-4 rounded-[36px] px-6">
+          <div className="paper-card flex h-40 min-w-40 items-center justify-center gap-4 rounded-[28px] px-4 sm:h-56 sm:min-w-56 sm:rounded-[36px] sm:px-6">
             {ex.type === 'rhyme' ? (
               <>
                 <Sticker id={ex.rhymeWith!.sticker} size={150} />
@@ -363,7 +363,7 @@ function ChoiceBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string)
                 </button>
               </>
             ) : (
-              <Sticker id={ex.sticker!} size={180} />
+              <Sticker id={ex.sticker!} size="min(180px, 30vw)" />
             )}
           </div>
           <Burst show={done} />
@@ -491,7 +491,7 @@ function MatchBoard({ ex, onSolved }: { ex: WordExercise; onSolved: (w: string) 
         if (e.over) tryMatch(String(e.active.id).slice(2), String(e.over.id).slice(4))
       }}
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44">
+      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pb-44 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44">
         <Mascot text={done ? undefined : msg} mood={done ? 'happy' : 'idle'} size={100} />
         <div className="relative flex flex-wrap justify-center gap-5">
           {pics.map((s) => (

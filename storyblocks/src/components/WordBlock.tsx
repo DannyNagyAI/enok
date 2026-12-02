@@ -32,7 +32,13 @@ export const BlockLook = forwardRef<HTMLDivElement, BlockLookProps & React.HTMLA
 ) {
   const c = neutral ? CLASS_STYLE.punct : CLASS_STYLE[cls]
   const isPunct = cls === 'punct'
-  const pad = size === 'xl' ? 'min-w-[72px] h-[78px] px-5 text-[40px]' : size === 'lg' ? 'min-w-[56px] h-[62px] px-4 text-[28px]' : 'min-w-[44px] h-[50px] px-3 text-[22px]'
+  // Sizes adapt: compact on phones, roomier on tablets, standard on computers.
+  const pad =
+    size === 'xl'
+      ? 'min-w-[56px] h-[62px] px-4 text-[31px] sm:min-w-[72px] sm:h-[78px] sm:px-5 sm:text-[40px]'
+      : size === 'lg'
+        ? 'min-w-[46px] h-[52px] px-3 text-[23px] sm:min-w-[56px] sm:h-[62px] sm:px-4 sm:text-[28px] md:h-[68px] md:text-[31px] lg:h-[62px] lg:text-[28px]'
+        : 'min-w-[40px] h-[46px] px-2.5 text-[20px] sm:min-w-[44px] sm:h-[50px] sm:px-3 sm:text-[22px]'
   const ring =
     state === 'ok'
       ? '0 0 0 4px #34c47c, '

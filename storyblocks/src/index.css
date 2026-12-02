@@ -152,3 +152,17 @@ button {
   100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1); }
 }
 .ghost-hand { opacity: 0; animation: ghost-move 2.6s ease-in-out 0s 3; }
+
+/* The exercise picture scales with the screen height so the picture, the sentence
+   line and the word tray all fit without scrolling – on phones, iPads and laptops. */
+.scene-fit {
+  width: 100%;
+  margin-inline: auto;
+  max-width: max(220px, min(640px, calc((100dvh - 500px) * 1.78)));
+}
+@media (min-width: 768px) {
+  .scene-fit { max-width: max(280px, min(780px, calc((100dvh - 560px) * 1.78))); }
+}
+@media (min-width: 1024px) {
+  .scene-fit { max-width: max(320px, min(640px, calc((100dvh - 440px) * 1.78))); }
+}

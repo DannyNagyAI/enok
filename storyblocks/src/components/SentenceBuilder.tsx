@@ -239,7 +239,7 @@ function Slot({ index, children, empty, label, wide, glow, next }: { index: numb
         ref={setNodeRef}
         animate={{ scale: isOver ? 1.08 : 1 }}
         data-slot={index}
-        className={`relative grid min-h-[70px] place-items-center rounded-[20px] ${empty ? `dashed-slot ${wide ? 'min-w-[150px]' : 'min-w-[86px]'}` : ''} ${
+        className={`relative grid min-h-[58px] place-items-center rounded-[18px] sm:min-h-[70px] sm:rounded-[20px] md:min-h-[76px] lg:min-h-[70px] ${empty ? `dashed-slot ${wide ? 'min-w-[110px] sm:min-w-[150px]' : 'min-w-[56px] sm:min-w-[86px]'}` : ''} ${
           isOver || glow ? 'bg-[#fff6cf] shadow-[0_0_0_4px_#ffcf3f,0_0_22px_4px_rgba(255,207,63,0.6)]' : next ? 'slot-next bg-white/95' : empty ? 'bg-white/60' : ''
         }`}
         style={{ padding: empty ? 0 : 4 }}
@@ -256,7 +256,7 @@ function Tray({ children }: { children: ReactNode }) {
   return (
     <div
       ref={setNodeRef}
-      className={`flex min-h-[96px] flex-wrap items-center justify-center gap-4 rounded-[28px] px-4 py-4 transition-colors ${isOver ? 'bg-white/70' : 'bg-white/35'}`}
+      className={`flex min-h-[76px] flex-wrap items-center justify-center gap-2.5 rounded-[24px] px-3 py-3 transition-colors sm:min-h-[96px] sm:gap-4 sm:rounded-[28px] sm:px-4 sm:py-4 ${isOver ? 'bg-white/70' : 'bg-white/35'}`}
     >
       {children}
     </div>
@@ -377,8 +377,8 @@ function useSceneFor(ex: SentenceExercise, board?: Board): SceneSpec {
 function SceneCard({ scene, alive, burst, children }: { scene: SceneSpec; alive: boolean; burst: boolean; children?: ReactNode }) {
   const { calm } = useSettings()
   return (
-    <div className="relative mx-auto w-full max-w-[640px]">
-      <div className="relative overflow-hidden rounded-[28px] border-[6px] border-white bg-white shadow-[var(--shadow-card)]">
+    <div className="scene-fit relative">
+      <div className="relative overflow-hidden rounded-[22px] border-[5px] sm:rounded-[28px] sm:border-[6px] border-white bg-white shadow-[var(--shadow-card)]">
         <SceneSvg scene={scene} alive={alive} animated={!calm} idle={!calm} className="block aspect-[16/9] w-full" />
         {children}
       </div>
@@ -803,9 +803,9 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const nextSlot = cfg.mode === 'fixed' && !done ? board.slots.findIndex((x) => x === null) : -1
   return (
     <DndContext sensors={sensors} collisionDetection={magnetic} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActiveId(null)}>
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 pb-44">
+      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-3 px-3 pb-44 sm:gap-4 sm:px-4 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44">
         {/* scene + mascot */}
-        <div className="relative grid grid-cols-1 items-end gap-4 lg:grid-cols-[260px_1fr_260px]">
+        <div className="relative grid grid-cols-1 items-end gap-2 sm:gap-4 lg:grid-cols-[260px_1fr_260px]">
           <div className="hidden lg:block">
             <Mascot text={sheetOpen ? undefined : msg} mood={mood} size={120} side="top" speakText={!quiet} />
           </div>
@@ -826,8 +826,8 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
           <div className="hidden flex-col items-end gap-3 lg:flex">
             <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} done={done} />
           </div>
-          <div className="flex items-end justify-between gap-2 lg:hidden">
-            <Mascot text={sheetOpen ? undefined : msg} mood={mood} size={84} speakText={!quiet} />
+          <div className="order-first flex items-end justify-between gap-2 lg:hidden">
+            <Mascot text={sheetOpen ? undefined : msg} mood={mood} size={64} speakText={!quiet} className="[&_button]:mb-2" />
           </div>
         </div>
 
@@ -851,7 +851,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
         <motion.div
           animate={done ? { scale: [1, 1.03, 1] } : { scale: 1 }}
           transition={{ duration: 0.5 }}
-          className={`paper-card relative mx-auto flex w-full max-w-[1000px] flex-wrap items-end justify-center gap-x-3 gap-y-4 rounded-[30px] px-5 py-5 transition-[box-shadow,background] duration-500`}
+          className={`paper-card relative mx-auto flex w-full max-w-[1000px] flex-wrap items-end justify-center gap-x-2 gap-y-3 rounded-[24px] px-3 py-3 sm:gap-x-3 sm:gap-y-4 sm:rounded-[30px] sm:px-5 sm:py-5 transition-[box-shadow,background] duration-500`}
           style={done ? { boxShadow: '0 0 0 5px #34c47c, 0 18px 40px -18px rgba(40,50,110,0.45)', background: 'linear-gradient(180deg,#f3fff7 0%,#e6faef 100%)' } : undefined}
         >
           <AnimatePresence>
@@ -1116,8 +1116,8 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const typedTokens = tokenize(text)
 
   return (
-    <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 pb-44">
-      <div className="relative grid grid-cols-1 items-end gap-4 lg:grid-cols-[260px_1fr_260px]">
+    <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-3 px-3 pb-44 sm:gap-4 sm:px-4 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44">
+      <div className="relative grid grid-cols-1 items-end gap-2 sm:gap-4 lg:grid-cols-[260px_1fr_260px]">
         <div className="hidden lg:block">
           <Mascot text={done ? undefined : msg} mood={mood} size={120} side="top" />
         </div>
@@ -1133,8 +1133,8 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
             </div>
           )}
         </div>
-        <div className="lg:hidden">
-          <Mascot text={done ? undefined : msg} mood={mood} size={84} />
+        <div className="order-first lg:hidden">
+          <Mascot text={done ? undefined : msg} mood={mood} size={64} className="[&_button]:mb-2" />
         </div>
       </div>
 
