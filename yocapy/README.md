@@ -12,9 +12,11 @@ de minifierade bundlarna (42 JS-chunks, cirka 1,6 MB, cirka 75 000 rader formate
 | `src/golden.test.ts` | Bevisar att rekonstruktionen beter sig **exakt** som originalet |
 | `reference/math-engine.original.mjs` | Originalchunken (`math-engine-DQP3D3k8.js`) oförändrad |
 | `i18n/en.json`, `i18n/sv.json` | Alla 1 038 UI-strängar per språk, 100 % paritet EN↔SV |
+| `src/improvements/` | Rättelser och nya funktioner, se "Förbättringar" |
+| `public/sw.js` | Service worker för offline-läge |
 
 ```bash
-node --experimental-strip-types --test src/golden.test.ts   # Node 22.6+
+node --experimental-strip-types --test src/golden.test.ts src/improvements/improvements.test.ts   # Node 22.6+, 17 tester
 ```
 
 ## Arkitektur
@@ -25,8 +27,9 @@ node --experimental-strip-types --test src/golden.test.ts   # Node 22.6+
 - **Ikoner:** Lucide (egna små chunks: `arrow-left`, `sprout`, `printer` …).
 - **Grafik:** All konst är inline-SVG i React-komponenter (`FarmItemArt`, `TownArt`, `StarterTreehouseArt`). Inga bild- eller ljudfiler.
 - **Ljud:** Web Audio API-oscillatorer. YoCapys "röst" är syntetiskt pladder (`autoChat`), inte TTS.
-- **Hosting:** Cloudflare framför (`server: cloudflare`, `__cf_bm`), SSR-deployment.
-- **Backend:** **Ingen.** Inga `fetch`/API-anrop, inga konton, ingen analytics. All state ligger i `localStorage`.
+- **Byggd och hostad på Lovable:** HTML:en laddar `/__l5e/events.*.js` med en kontexttoken som innehåller `project_id: lovp_3a4ycnym5k8b699be2cazdccmk` och `commit_sha: 7c4e9fbe…`. **Källkoden finns alltså i Lovable-projektet** och kan synkas till GitHub därifrån. Cloudflare ligger framför.
+- **Backend:** ingen egen. Appens kod gör inga API-anrop och har inga konton. All spelstate ligger i `localStorage`.
+- **Analys (från Lovable, inte appens kod):** se "Spårning" under Fynd.
 - **PWA:** `site.webmanifest` (standalone), men ingen service worker, så appen fungerar inte offline.
 - **Utskrift:** `/printables` (dörrhängare, diplom) via `window.print()`.
 
@@ -95,6 +98,29 @@ Moduler pratar med varandra via `window`-events: `yocapy:progress-change`,
 4. **Ingen offline-PWA** trots manifest. En service worker skulle göra appen spelbar offline.
 5. **Inga source maps publicerade.** Det är bra för IP-skydd, men felsökning i produktion blir svårare.
 6. **All progress ligger bara i en webbläsare.** Rensade webbplatsdata raderar allt, och det finns ingen export. En "spara/ladda kod" (base64 av nycklarna ovan) skulle skydda barnens framsteg utan konton.
+
+7. **Spårning motsäger FAQ:n.** FAQ:n (`faq.a2`) säger *"YoCapy does not track children's gameplay"*, men Lovables analysskript laddas på alla sidor. Uppmätt 2026-12-02: `lovable.page_viewed` (URL-sökväg), `lovable.web_vital` och ett `session_id` per besök skickas till `/__l5e/trackevents`. Testwebbläsaren flaggades som `automated: true`. Skriptet innehåller även händelsetyper för klick (`element_clicked`), engagemang och `session_replay`, så riktiga besökare kan skicka mer. För en barnapp (GDPR) bör analysen stängas av i Lovable-projektet, eller FAQ:n och en integritetstext uppdateras.
+
+## Förbättringar (`src/improvements/`, testade)
+
+Färdiga moduler att lägga in i originalkoden. 13 tester i `improvements.test.ts`.
+
+| Modul | Vad den gör |
+|---|---|
+| `answers.ts` | Ersätter `parseAnswer`, `checkTypedAnswer` och `makeChoices` med samma signaturer. `3+4=9` godkänns inte längre. Prototypnamn som `constructor` räknas inte som tal. Alltid exakt 4 svarsalternativ. I alla fall där originalet redan gav 4 alternativ blir resultatet identiskt (testat). |
+| `mastery.ts` | Adaptiv svårighet. Tre nivåer per lektion med kurerade pooler, upp efter 3 rätt i första försöket i rad, ner efter 2 fel av de senaste 3. Ett mastery-värde (viktat snitt av förstaförsöken) och `practiceOrder()` som ger svaga färdigheter först, sedan nya och sist repetition av det man inte spelat på länge. Sparas i `yocapy_mastery_v1`. |
+| `parent-report.ts` | Rapport för föräldrar och lärare på engelska och svenska: status per färdighet (Inte påbörjad / Övar / Säker), träffsäkerhet och förslag på nästa lektion. Till exempel *"Lisa är säker på tiokompisar."* |
+| `save-code.ts` | Sparkod `YOCAPY1-…` (deflate + base64url + checksumma). Bara kända `yocapy_*`-nycklar tas med. Kontrollerar stavfel och avklippta koder, har storleksgräns och ignorerar mellanslag från kopiering. En typisk kod är cirka 300 tecken. |
+| `public/sw.js` + `register-sw.ts` | Offline-läge. Förhämtar alla sidor och alla 42 JS/CSS-filer vid första besöket. **Verifierat mot riktiga yocapy.com via en lokal proxy:** utan nät laddar `/`, `/world`, `/farm`, `/town` och `/lesson/make-ten` med 0 JS-fel. |
+
+### Så kopplar du in dem i Lovable-koden
+
+1. Byt importen av svarstolkningen i lektionskomponenterna till `answers.ts`.
+2. Lektionssidan: `nextProblem(mastery, lessonId)` i stället för `randomX(prev)`, `recordResult(mastery, lessonId, firstTry)` efter varje svar och `markShown` när en uppgift visas.
+3. `/world`: lyft fram `practiceOrder(mastery)[0]` som "Nästa äventyr".
+4. FAQ- eller föräldrasida: rendera `buildParentReport(mastery, lang, diplomaName)`.
+5. Inställningar: knapparna "Spara kod" och "Ladda kod" (`exportSaveCode(localStorage)` / `importSaveCode(localStorage, code)` och sedan `location.reload()`).
+6. Lägg `sw.js` i `public/` och anropa `registerServiceWorker()` i rotkomponenten.
 
 ## Nästa steg för en fullständig rekonstruktion
 
