@@ -1,4 +1,5 @@
 import { load, remove, save, shuffle } from './storage'
+import { queueProgress } from './sync'
 import { SENTENCES, type SentenceType } from '../data/sentences'
 import { WORDS, type WordType } from '../data/words'
 import type { SupportLevel } from './settings'
@@ -57,6 +58,7 @@ export function seenIds(kind: 'sentences' | 'words'): Set<string> {
 export function markDone(kind: 'sentences' | 'words', id: string) {
   const seen = load<string[]>(`seen:${kind}`, [])
   if (!seen.includes(id)) save(`seen:${kind}`, [...seen, id])
+  queueProgress(kind, id)
   const key = `done:${kind}`
   const list = load<string[]>(key, [])
   if (!list.includes(id)) {

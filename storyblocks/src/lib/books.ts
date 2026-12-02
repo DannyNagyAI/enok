@@ -1,5 +1,6 @@
 import type { SceneSpec } from '../art/Scene'
 import { load, save, uid } from './storage'
+import { queueBook, queueDeleteBook } from './sync'
 
 export interface BookPage {
   scene: SceneSpec
@@ -38,8 +39,10 @@ export function getBook(id: string): Book | undefined {
 
 export function saveBook(book: Book) {
   const books = load<Book[]>('books', []).filter((b) => b.id !== book.id)
-  books.push({ ...book, updatedAt: Date.now() })
+  const saved = { ...book, updatedAt: Date.now() }
+  books.push(saved)
   save('books', books)
+  queueBook(saved)
 }
 
 export function deleteBook(id: string) {
@@ -47,6 +50,7 @@ export function deleteBook(id: string) {
     'books',
     load<Book[]>('books', []).filter((b) => b.id !== id),
   )
+  queueDeleteBook(id)
 }
 
 export function newBook(theme: string, pages: BookPage[]): Book {

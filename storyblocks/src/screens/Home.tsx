@@ -8,6 +8,7 @@ import { useSettings } from '../lib/settings'
 import { sfx } from '../lib/sound'
 import { getSession } from '../lib/session'
 import { loadBooks } from '../lib/books'
+import { AccountChip } from './Login'
 
 interface GameCard {
   title: string
@@ -107,7 +108,10 @@ export function Home() {
     <div className="min-h-full">
       <header className="flex items-center justify-between px-4 py-3 md:px-8">
         <Logo />
-        <SettingsButton />
+        <div className="flex items-center gap-2">
+          <AccountChip />
+          <SettingsButton />
+        </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 pb-10 md:px-8">
         <section className="mb-6 flex flex-col items-center justify-between gap-4 md:flex-row">

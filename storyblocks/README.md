@@ -5,12 +5,38 @@ Kärnan är **Sentence Builder**: barnet ser en illustration och pusslar ihop en
 
 ## Kom igång
 
+Appen fungerar i två lägen:
+
+- **Utan server (demo/offline):** allt sparas i webbläsaren, ingen inloggning.
+- **Med server:** lärarkonton, klasser, elevinloggning med bildkod, synk av böcker och framsteg, lärarens översikt, export och radering (GDPR).
+
+### Snabbast: Docker (app + databas)
+
+```bash
+docker compose up --build        # öppna http://localhost:8787
+```
+
+### Utan Docker (Node 22 + PostgreSQL 16)
+
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # statisk build i dist/ (fungerar från valfri sökväg)
-npm run check    # kontrollerar att alla facit går att lösa med sina block
+createdb storyblocks             # eller skapa databasen på annat sätt
+cp .env.example .env             # ange DATABASE_URL m.m.
+npm run dev:all                  # app på http://localhost:5173 + API på :8787
 ```
+
+Övriga kommandon:
+
+```bash
+npm run dev            # bara frontend (offline-läge)
+npm run build          # bygger dist/
+npm start              # produktionsserver: API + byggd app på :8787
+npm run test:server    # 24 säkerhetstester (kräver testdatabasen storyblocks_test)
+npm run check          # kontrollerar att alla facit går att lösa med sina block
+npm run build:single   # en enda HTML-fil för demo utan server
+```
+
+Kom i gång som lärare: öppna **För lärare** längst ner på startsidan → skapa konto → skapa en klass → lägg till elever. Varje elev får ett inloggningskort med klasskod, figur och fyra bilder. Eleven loggar in via **Logga in** på startsidan.
 
 ## Vad som finns
 
@@ -44,16 +70,17 @@ En uppgift i taget · korta instruktioner som läses upp · förutsägbar progre
 React 19 + TypeScript + Tailwind CSS 4 + Vite · dnd-kit · Motion · jsPDF · Web Speech API (sv-SE) · WebAudio-syntetiserade ljud (inga ljudfiler) · alla illustrationer är egna SVG-komponenter (`src/art`) · lokala typsnitt (Fredoka, Nunito) – fungerar offline efter första laddning.
 
 ```
+server/         API (Hono + PostgreSQL): app.ts (endpoints), security.ts, db.ts, migrations/, tests/
 src/
   art/          stickers (50), bakgrunder (14), Scene-renderare med "kom till liv"-animationer
   components/   SentenceBuilder, WordBuilder, WordBlock, ui
   data/         sentences, words, themes, authors – handskrivna, granskningsbara facit
-  lib/          speech, sound, storage, session, books, pdf, words (ordklass/tokenisering)
-  screens/      Home, Sentence-/WordScreens, StoryStudio, Books, Authors, Teacher, Gallery (#/galleri)
+  lib/          speech, sound, storage, session, books, pdf, words, api, account, sync (offline-först)
+  screens/      Home, Sentence-/WordScreens, StoryStudio, Books, Authors, Teacher, TeacherAccount, Login, Gallery
 ```
 
 ## Data & integritet
-Ingen inloggning, betalvägg eller insamling av personuppgifter. Allt (inställningar, framsteg, böcker) sparas i `localStorage` på enheten. Ingen generativ AI används – alla facit är strukturerad data som kontrolleras av `npm run check`.
+Utan server lämnar ingen data webbläsaren. Med server sparas bara det som behövs: elever har smeknamn och figur (ingen e-post eller efternamn), lösenord och bildkoder lagras hashade, och varje elevs data kan exporteras och raderas. Se **[SECURITY.md](SECURITY.md)** för skydd, tester och checklista före skarp drift. Ingen generativ AI används – alla facit är strukturerad data som kontrolleras av `npm run check`.
 
 ## Att göra före publicering
 - **Faktagranska Författarhemligheter** (`src/data/authors.ts`, alla `reviewed: false`). Texterna bygger på välkända uppgifter och innehåller inga citat, men ska granskas av redaktör.

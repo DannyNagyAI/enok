@@ -8,4 +8,6 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss(), viteSingleFile()],
   build: { outDir: 'dist-single', assetsInlineLimit: 100_000_000 },
+  // The single-file demo never talks to a server.
+  define: { 'import.meta.env.VITE_OFFLINE_ONLY': JSON.stringify('true') },
 })

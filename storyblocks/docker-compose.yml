@@ -1,0 +1,38 @@
+# Run everything locally with one command:  docker compose up --build
+# Then open http://localhost:8787
+#
+# This file is for LOCAL use. In production: HTTPS in front, real secrets,
+# COOKIE_SECURE=true, ALLOW_TEACHER_SIGNUP=false, backups (see SECURITY.md).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: storyblocks
+      POSTGRES_USER: storyblocks
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-only-change-me}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U storyblocks']
+      interval: 3s
+      retries: 20
+    # Not published to the host: only the app can reach the database.
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://storyblocks:${DB_PASSWORD:-local-only-change-me}@db:5432/storyblocks
+      NODE_ENV: production
+      COOKIE_SECURE: 'false' # local http only – must be true behind HTTPS
+      ALLOW_TEACHER_SIGNUP: 'true'
+    ports:
+      - '127.0.0.1:8787:8787'
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  dbdata:

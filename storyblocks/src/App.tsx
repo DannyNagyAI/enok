@@ -9,6 +9,8 @@ import { Bookshelf, BookReader } from './screens/Books'
 import { AuthorSecrets } from './screens/Authors'
 import { Teacher } from './screens/Teacher'
 import { Gallery } from './screens/Gallery'
+import { StudentLogin } from './screens/Login'
+import { AccountProvider } from './lib/account'
 
 function Routes({ r }: { r: string[] }) {
   const [a, b] = r
@@ -27,6 +29,8 @@ function Routes({ r }: { r: string[] }) {
       return <AuthorSecrets openId={b} />
     case 'larare':
       return <Teacher />
+    case 'logga-in':
+      return <StudentLogin />
     case 'galleri':
       return <Gallery />
     default:
@@ -66,8 +70,10 @@ function Shell() {
 
 export default function App() {
   return (
-    <SettingsProvider>
-      <Shell />
-    </SettingsProvider>
+    <AccountProvider>
+      <SettingsProvider>
+        <Shell />
+      </SettingsProvider>
+    </AccountProvider>
   )
 }

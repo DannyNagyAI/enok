@@ -5,6 +5,7 @@ import { AUTHORS } from '../data/authors'
 import { Btn, Dialog, Icon, TopBar } from '../components/ui'
 import { LEVELS } from '../components/SentenceBuilder'
 import { go } from '../lib/router'
+import { TeacherAccount } from './TeacherAccount'
 import { getPlan, savePlan, type TeacherPlan } from '../lib/session'
 import { useSettings } from '../lib/settings'
 import { hasSwedishVoice, speechSupported } from '../lib/speech'
@@ -83,6 +84,7 @@ export function Teacher() {
         <Gate onOpen={() => setOpen(true)} />
       ) : (
         <main className="mx-auto max-w-5xl space-y-6 px-4 pb-16 font-body">
+          <TeacherAccount />
           <section className="rounded-3xl bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -225,7 +227,7 @@ export function Teacher() {
           <section className="rounded-3xl bg-white p-6 shadow-sm">
             <h2 className="font-display text-2xl font-bold">Integritet</h2>
             <p className="mt-1 text-ink-soft">
-              Ingen inloggning och ingen insamling av personuppgifter. Inställningar, framsteg och elevernas böcker sparas endast lokalt i webbläsaren på den här datorn.
+              Utan server: ingen inloggning, allt sparas bara i webbläsaren på den här datorn. Med server: elever har bara smeknamn och figur (ingen e-post), lösenord och bildkoder lagras hashade, och du kan exportera eller radera varje elevs data.
             </p>
             <Btn tone="pink" size="sm" className="mt-3" onClick={() => setWipe(true)}>
               <Icon name="trash" size={18} /> Radera all lokal data

@@ -1,6 +1,25 @@
-// Small, defensive localStorage wrapper. No personal data is stored –
-// only settings, progress and the child's own books on this device.
-const PREFIX = 'storyblocks:'
+// Small, defensive localStorage wrapper.
+// Without an account everything lives on this device only. When a student logs in,
+// their data is kept under its own scope and wiped from the device on logout
+// (important on shared classroom computers).
+const BASE = 'storyblocks:'
+let PREFIX = BASE
+
+export function setScope(scope: string | null) {
+  PREFIX = scope ? `${BASE}${scope}:` : BASE
+}
+
+/** Remove everything stored for one scope (used on logout). */
+export function clearScope(scope: string) {
+  try {
+    const p = `${BASE}${scope}:`
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(p))
+      .forEach((k) => localStorage.removeItem(k))
+  } catch {
+    /* ignore */
+  }
+}
 
 export function load<T>(key: string, fallback: T): T {
   try {
