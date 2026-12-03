@@ -389,6 +389,16 @@ export function Landing() {
                   </li>
                 ))}
               </ul>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl bg-white/10 p-4">
+                  <div className="font-display text-lg font-bold">🔍 Bildgåtan</div>
+                  <p className="mt-1 text-[15px] text-white/75">Saga visar en bild som rör sig. Barnet skriver meningen som gör likadant – läsförståelse baklänges.</p>
+                </div>
+                <div className="rounded-2xl bg-white/10 p-4">
+                  <div className="font-display text-lg font-bold">🎬 Ordfilm</div>
+                  <p className="mt-1 text-[15px] text-white/75">Början, mitten och slut blir en liten film med ridå och uppläsning – och sedan en bok att skriva ut.</p>
+                </div>
+              </div>
               <p className="mt-6 max-w-xl text-[15px] text-white/60">Allt är förutsägbart: varje ord har en tydlig effekt, utan AI som hittar på. Även tokiga meningar blir rätt – &quot;Tårtan dansar på draken&quot; gör precis det.</p>
             </div>
             <div className="paper-card rounded-[32px] p-3 text-ink sm:p-4" data-testid="landing-ordmagi">

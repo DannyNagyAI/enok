@@ -18,6 +18,8 @@ const SCREENS: [string, (p: import('@playwright/test').Page) => Promise<void>][]
   ['författarhemligheter', async (p) => void (await p.goto('/#/hemligheter'))],
   ['för lärare', async (p) => void (await p.goto('/#/larare'))],
   ['ordmagi', async (p) => void (await p.goto('/#/ordmagi'))],
+  ['bildgåta', async (p) => (await p.evaluate(() => localStorage.setItem('storyblocks:ordmagi:mode', '"gata"')), void (await p.goto('/#/ordmagi')))],
+  ['ordfilm', async (p) => (await p.evaluate(() => localStorage.setItem('storyblocks:ordmagi:mode', '"film"')), void (await p.goto('/#/ordmagi')))],
 ]
 
 for (const [name, open] of SCREENS) {

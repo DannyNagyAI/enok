@@ -44,6 +44,7 @@ const paths: Record<string, ReactNode> = {
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" />,
   trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" />,
   plus: <path d="M12 5v14M5 12h14" fill="none" />,
+  play: <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />,
   minus: <path d="M5 12h14" fill="none" />,
   rotl: <path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5" fill="none" />,
   rotr: <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" fill="none" />,

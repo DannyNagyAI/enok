@@ -20,6 +20,8 @@ import {
   explain,
   layout,
   missionDone,
+  riddleChecks,
+  sameState,
   noun,
   sentence,
   setPlace,
@@ -189,8 +191,9 @@ function Actor({
   )
 }
 
-export function WorldScene({ state, className = '' }: { state: WorldState; className?: string }) {
-  const { calm } = useSettings()
+export function WorldScene({ state, className = '', still = false, label, testWords }: { state: WorldState; className?: string; still?: boolean; label?: string; testWords?: boolean }) {
+  const settings = useSettings()
+  const calm = settings.calm || still
   const rid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const pre = 'ww' + rid
   const l = layout(state)
@@ -206,7 +209,14 @@ export function WorldScene({ state, className = '' }: { state: WorldState; class
   )
   const place = l.place && state.place ? <Actor key="place" testId="place" id={state.place} at={l.place} pre={pre + 'p'} calm={calm} /> : null
   return (
-    <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label={sentence(state)} className={className}>
+    <svg
+      viewBox="0 0 800 500"
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-label={label ?? sentence(state)}
+      className={className}
+      data-words={testWords ? JSON.stringify(tokens(state).filter((t) => t.role !== 'article' && t.role !== 'end').map((t) => [t.role, t.text.toLowerCase()])) : undefined}
+    >
       <defs>
         <filter id={`${pre}fx`} x="-30%" y="-30%" width="160%" height="160%">
           {tint ? (
@@ -295,24 +305,42 @@ export function WordWorld({
   onSolved,
   embedded = false,
   start = START,
+  riddle,
+  onChange,
 }: {
   mission?: Mission | null
   onSolved?: () => void
   embedded?: boolean
   start?: WorldState
+  /** Bildgåtan: the picture to copy with words */
+  riddle?: WorldState
+  onChange?: (s: WorldState) => void
 }) {
   const [state, setState] = useState<WorldState>(start)
   const [tab, setTab] = useState<Tab>('gor')
-  const [say, setSay] = useState<string>(mission ? 'Tryck på orden nedanför – och se vad som händer!' : 'Byt ett ord – och se vad som händer!')
+  const [say, setSay] = useState<string>(riddle ? 'Titta på gåtan. Bygg en mening så att din bild blir likadan!' : mission ? 'Tryck på orden nedanför – och se vad som händer!' : 'Byt ett ord – och se vad som händer!')
   const [reading, setReading] = useState(-1)
   const [talked, setTalked] = useState(false)
   const { settings } = useSettings()
   useEffect(() => {
     if (mission && settings.autoRead) speak(`Uppdrag. ${mission.text}`)
+    else if (riddle && settings.autoRead) speak('Vad händer på bilden? Gör din bild likadan.')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const solved = useRef(false)
   const toks = useMemo(() => tokens(state), [state])
+
+  useEffect(() => {
+    onChange?.(state)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state])
+
+  useEffect(() => {
+    if (!riddle || solved.current || !sameState(riddle, state)) return
+    solved.current = true
+    const t = window.setTimeout(() => onSolved?.(), 900)
+    return () => window.clearTimeout(t)
+  }, [riddle, state, onSolved])
 
   useEffect(() => {
     if (!mission || solved.current || !missionDone(mission, state)) return
@@ -343,8 +371,12 @@ export function WordWorld({
     else if (t.role === 'verb') setTab('gor')
   }
 
-  const checks = mission ? checkMission(mission, state) : []
-  const sceneCap = embedded ? '[--scene-cap:560px] [--scene-chrome:380px]' : '[--scene-cap:720px] [--scene-chrome:470px] lg:[--scene-chrome:420px]'
+  const checks = riddle ? riddleChecks(riddle, state) : mission ? checkMission(mission, state) : []
+  const sceneCap = embedded
+    ? '[--scene-cap:560px] [--scene-chrome:380px]'
+    : riddle
+      ? '[--scene-cap:1000px] [--scene-chrome:180px]'
+      : '[--scene-cap:720px] [--scene-chrome:470px] lg:[--scene-chrome:420px]'
 
   return (
     <div className={`grid gap-3 sm:gap-4 ${embedded ? '' : 'lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start'}`}>
@@ -368,8 +400,39 @@ export function WordWorld({
             ))}
           </div>
         )}
+        {riddle && (
+          <div className="flex flex-wrap items-center gap-2 rounded-[22px] bg-white/85 px-3 py-2 shadow-[0_3px_0_rgba(0,0,0,0.08)]" data-testid="ww-riddle">
+            <span className="mr-1 flex items-center gap-2 font-display text-lg font-bold text-ink sm:text-xl">
+              <span className="rounded-full bg-[#ff9fbd] px-2.5 py-0.5 text-sm">Bildgåta</span>
+              Gör din bild likadan!
+            </span>
+            {checks.map((c, i) => (
+              <span
+                key={i}
+                className={`flex items-center gap-1 rounded-full px-3 py-1 font-display text-sm font-semibold ${c.ok ? 'bg-[#dff7e9] text-[#11683f]' : 'bg-[#f1f3f9] text-ink-soft'}`}
+              >
+                {c.ok ? <Icon name="check" size={14} /> : <span className="h-2.5 w-2.5 rounded-full" style={{ background: CLASS_STYLE[c.kind === 'subject' || c.kind === 'place' ? 'noun' : c.kind === 'adj' ? 'adj' : c.kind === 'verb' ? 'verb' : c.kind === 'prep' ? 'small' : 'phrase'].edge }} />}
+                {c.label}
+                <span className="sr-only">{c.ok ? ' klar' : ' inte än'}</span>
+              </span>
+            ))}
+          </div>
+        )}
         <div className={`scene-fit ${sceneCap} relative overflow-hidden rounded-[28px] border-[5px] border-white bg-white shadow-[var(--shadow-card)] ${embedded ? '' : 'max-lg:sticky max-lg:top-2 max-lg:z-30'}`}>
-          <WorldScene state={state} className="block aspect-[16/10] w-full rounded-[22px]" />
+          {riddle ? (
+            <div className="grid grid-cols-2 gap-1.5">
+              <figure className="relative">
+                <WorldScene state={riddle} label="Gåtan: en bild som du ska beskriva med ord" testWords className="block aspect-[16/10] w-full rounded-l-[22px]" />
+                <figcaption className="absolute left-2 top-2 rounded-full bg-[#ff9fbd] px-2.5 py-0.5 font-display text-xs font-bold text-ink shadow sm:text-sm">Gåtan</figcaption>
+              </figure>
+              <figure className="relative">
+                <WorldScene state={state} className="block aspect-[16/10] w-full rounded-r-[22px]" />
+                <figcaption className="absolute left-2 top-2 rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-ink shadow sm:text-sm">Din bild</figcaption>
+              </figure>
+            </div>
+          ) : (
+            <WorldScene state={state} className="block aspect-[16/10] w-full rounded-[22px]" />
+          )}
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.button
               key={say}

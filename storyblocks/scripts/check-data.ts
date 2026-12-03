@@ -82,7 +82,21 @@ for (const st of ALL_STONES) {
   if (s1 !== 'Det stora slottet sover.') fail('ordmagi', `fel grammatik: ${s1}`)
   const s2 = sentence(toggleAdj({ ...START, subject: 'dragon' }, 'röda'))
   if (s2 !== 'Den röda draken sover.') fail('ordmagi', `fel grammatik: ${s2}`)
+  // Bildgåtan: every generated riddle is a real, grammatical sentence and fits in the picture
+  const ww = await import('../src/lib/wordworld.ts')
+  let seed = 7
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  for (let i = 0; i < 400; i++) {
+    const level = 1 + (i % 4)
+    const r = ww.makeRiddle(level, rand)
+    if (ww.sameState(r, START)) fail('gåta', 'samma som startbilden')
+    if (level >= 3 && (!r.place || r.place === r.subject)) fail('gåta', `ogiltig plats: ${ww.sentence(r)}`)
+    const l = ww.layout(r)
+    for (const p of [l.subject, l.place].filter(Boolean) as { x: number; y: number; size: number }[])
+      if (p.y - p.size < -40 || p.x < -20 || p.x > 820) fail('gåta', `hamnar utanför bilden: ${ww.sentence(r)}`)
+  }
   console.log(`Ordmagi: ${SUBJECTS.length} figurer, ${MISSIONS.length} uppdrag kontrollerade`)
+  console.log('Bildgåtan: 400 slumpade gåtor kontrollerade')
 }
 
 console.log(`${ALL_STONES.length} stenar på stigen. ${SENTENCES.length} meningsövningar, ${WORDS.length} ordövningar – ${bad ? bad + ' fel' : 'alla OK'}`)

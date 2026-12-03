@@ -329,3 +329,75 @@ export function checkMission(m: Mission, s: WorldState): PartCheck[] {
 }
 
 export const missionDone = (m: Mission, s: WorldState) => checkMission(m, s).every((p) => p.ok)
+
+/* ------------------------------------------------------------------ */
+/*  Bildgåtan – the picture is the question, the sentence the answer    */
+/* ------------------------------------------------------------------ */
+
+const pickOne = <T,>(list: readonly T[], rand: () => number) => list[Math.floor(rand() * list.length)]
+
+/** Level 1: who + does what. 2: + how. 3: + where. 4: + which world. */
+export function riddleLevel(solved: number) {
+  return Math.min(4, 1 + Math.floor(solved / 3))
+}
+
+// Pairs that are easy to tell apart in a picture (the mood/colour words are all visible).
+const RIDDLE_VERBS = ['sover', 'hoppar', 'dansar', 'flyger', 'snurrar', 'sjunger', 'springer']
+const RIDDLE_PREPS = ['på', 'under', 'över', 'bredvid']
+const RIDDLE_ADJS = ['stora', 'lilla', 'glada', 'arga', 'magiska', 'röda', 'blå', 'gröna', 'gula', 'rosa']
+const RIDDLE_WORLDS: BgId[] = ['space', 'sea', 'forest', 'moon', 'snow', 'beach', 'magic', 'night']
+
+export function makeRiddle(level: number, rand: () => number = Math.random, avoid?: WorldState): WorldState {
+  for (let tries = 0; tries < 20; tries++) {
+    const subject = pickOne(SUBJECTS, rand)
+    const s: WorldState = { subject, adjs: [], verb: pickOne(RIDDLE_VERBS, rand), prep: null, place: null, world: null }
+    if (level >= 2) s.adjs = [pickOne(RIDDLE_ADJS, rand)]
+    if (level >= 3) {
+      s.prep = pickOne(RIDDLE_PREPS, rand)
+      s.place = pickOne(
+        PLACES.filter((p) => p !== subject),
+        rand,
+      )
+    }
+    if (level >= 4) s.world = pickOne(RIDDLE_WORLDS, rand)
+    // Never the starting picture, and never the same riddle twice in a row
+    if (sameState(s, START) || (avoid && sameState(s, avoid))) continue
+    return s
+  }
+  return { ...START, verb: 'hoppar' }
+}
+
+export function sameState(a: WorldState, b: WorldState) {
+  return (
+    a.subject === b.subject &&
+    a.verb === b.verb &&
+    a.prep === b.prep &&
+    a.place === b.place &&
+    a.world === b.world &&
+    [...a.adjs].sort().join() === [...b.adjs].sort().join()
+  )
+}
+
+/** Exact comparison, one tick per word class. Extra words count too – the pictures must match. */
+export function riddleChecks(target: WorldState, s: WorldState): PartCheck[] {
+  const out: PartCheck[] = [
+    { kind: 'subject', label: PART_LABEL.subject, ok: s.subject === target.subject },
+    { kind: 'verb', label: PART_LABEL.verb, ok: s.verb === target.verb },
+  ]
+  if (target.adjs.length || s.adjs.length) out.splice(1, 0, { kind: 'adj', label: PART_LABEL.adj, ok: [...s.adjs].sort().join() === [...target.adjs].sort().join() })
+  if (target.place || s.place) out.push({ kind: 'prep', label: PART_LABEL.prep, ok: s.prep === target.prep && s.place === target.place })
+  if (target.world || s.world) out.push({ kind: 'world', label: PART_LABEL.world, ok: s.world === target.world })
+  return out
+}
+
+/* ------------------------------------------------------------------ */
+/*  Ordfilm → book: the same picture as a book page                     */
+/* ------------------------------------------------------------------ */
+
+export function toBookScene(s: WorldState): { bg: BgId; actors: { s: string; x: number; y: number; size: number; rot?: number }[] } {
+  const l = layout(s)
+  const actor = (id: string, p: Placed) => ({ s: id, x: Math.round(p.x), y: Math.round(p.y - p.size / 2), size: Math.round(p.size), ...(s.verb === 'sover' && id === s.subject ? { rot: -10 } : {}) })
+  const subj = actor(s.subject, l.subject)
+  const place = l.place && s.place ? actor(s.place, l.place) : null
+  return { bg: s.world ?? 'meadow', actors: place ? (l.behind ? [subj, place] : [place, subj]) : [subj] }
+}

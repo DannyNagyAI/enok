@@ -25,7 +25,7 @@ interface GameCard {
 const CARDS: GameCard[] = [
   {
     title: 'Ordmagi',
-    desc: 'Bygg en mening – och se den hända!',
+    desc: 'Bygg en mening och se den hända. Lös bildgåtor och gör egna filmer!',
     route: 'ordmagi',
     color: '#8448cc',
     scene: {
@@ -115,7 +115,7 @@ const CARDS: GameCard[] = [
 
 function useCardSay() {
   const sayers = {
-    ordmagi: useSay('Ordmagi. Bygg en mening – och se den hända!'),
+    ordmagi: useSay('Ordmagi. Bygg en mening och se den hända. Lös bildgåtor och gör egna filmer!'),
     meningar: useSay('Bygg meningar. Pussla, bygg och utveckla meningar.'),
     ord: useSay('Lek med ord. Träna stavning, bokstäver och ord.'),
     saga: useSay('Skapa en saga. Bygg egna berättelser med bilder och ord.'),
