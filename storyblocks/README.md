@@ -104,3 +104,11 @@ Utan server lämnar ingen data webbläsaren. Med server sparas bara det som beh�
 - **Faktagranska Författarhemligheter** (`src/data/authors.ts`, alla `reviewed: false`). Texterna bygger på välkända uppgifter och innehåller inga citat, men ska granskas av redaktör.
 - **Pedagogisk granskning av Lgr22-kopplingen** – den är markerad som preliminär i lärarvyn.
 - Uppläsningskvaliteten beror på enhetens svenska röst (Chromebooks har normalt "Google svenska").
+
+## Gratis och öppen källkod
+Storyblocks är **gratis för alla** – skolor, lärare och familjer. Ingen reklam, ingen provperiod, inga dolda avgifter.
+
+- **Kod:** [GNU AGPL v3.0 eller senare](../LICENSE). Du får använda, ändra och köra Storyblocks fritt – även på skolans egen server. Den som erbjuder en ändrad version till andra måste också dela sin kod.
+- **Innehåll** (övningar i `src/data/`, illustrationer i `src/art/`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.sv). Dela och bygg vidare – ange källan och dela vidare på samma villkor.
+
+Vill du bidra? Läs [CONTRIBUTING.md](CONTRIBUTING.md).

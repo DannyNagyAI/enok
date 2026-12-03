@@ -14,6 +14,7 @@ import { WORDS } from '../data/words'
 import { tokenize, wordClass } from '../lib/words'
 
 /** Where the "open the app" links go. Set at build time for hosted demos. */
+const REPO_URL = 'https://github.com/DannyNagyAI/enok'
 const APP_URL = (import.meta.env.VITE_APP_URL as string | undefined) ?? './index.html'
 const DEMO = ['b2', 'k1', 'b8', 'b1']
 
@@ -258,11 +259,12 @@ const npf: { icon: string; title: string; text: string }[] = [
 ]
 
 const faq: { q: string; a: string }[] = [
-  { q: 'Vad kostar det?', a: 'Inget under piloten. Efter piloten tar vi fram en licens för skolor och kommuner – pilotklasserna får förtur och ett erbjudande.' },
+  { q: 'Vad kostar det?', a: 'Ingenting. Storyblocks är gratis för alla skolor, lärare och familjer – utan reklam, utan provperiod och utan dolda avgifter.' },
+  { q: 'Varför är det gratis?', a: 'För att alla barn ska få hjälp att skriva, oavsett vilken skola de går i. Koden är öppen (AGPL-licens), så vem som helst kan granska hur appen fungerar och hur data hanteras – och skolor kan köra den själva om de vill.' },
   { q: 'Behöver eleverna konton eller e-post?', a: 'Nej. Eleverna loggar in med klasskod, sin egen figur och fyra bilder. Det går också att använda Storyblocks helt utan konto.' },
   { q: 'Vilka enheter fungerar?', a: 'Chromebook, iPad och vanliga datorer i webbläsaren. Inget att installera. Med mus, pekskärm eller tangentbord.' },
   { q: 'Vad händer med elevernas texter?', a: 'Vi sparar så lite som möjligt: smeknamn, figur, böcker och vilka övningar som är gjorda. Läraren kan exportera och radera varje elevs data. Ingen reklam, ingen spårning.' },
-  { q: 'Hänger det ihop med Lgr22?', a: 'Övningarna är kopplade till centralt innehåll i svenska för åk 1–3: meningsbyggnad, stor bokstav och skiljetecken, stavning och berättande texter. Kopplingen granskas pedagogiskt tillsammans med pilotskolorna.' },
+  { q: 'Hänger det ihop med Lgr22?', a: 'Övningarna är kopplade till centralt innehåll i svenska för åk 1–3: meningsbyggnad, stor bokstav och skiljetecken, stavning och berättande texter. Kopplingen granskas pedagogiskt tillsammans med testklasserna.' },
   { q: 'Passar det bara elever med NPF?', a: 'Nej. Vi designar för de elever som behöver mest stöd – och gör det så roligt att hela klassen vill vara med.' },
 ]
 
@@ -376,8 +378,8 @@ export function Landing() {
               Trygghet
             </a>
           </nav>
-          <a href="#pilot" className="btn-3d ml-auto rounded-xl bg-[#2b2f4a] px-4 py-2 font-display font-semibold text-white md:ml-0">
-            Bli pilotklass
+          <a href={APP_URL} className="btn-3d ml-auto rounded-xl bg-[#2b2f4a] px-4 py-2 font-display font-semibold text-white md:ml-0">
+            Börja gratis
           </a>
         </div>
       </header>
@@ -387,7 +389,7 @@ export function Landing() {
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-y-10 [grid-template-areas:'a''c''b'] sm:gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-12 lg:gap-y-6 lg:[grid-template-areas:'a_c''b_c']">
           <div className="[grid-area:a] lg:self-end">
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 font-display text-[13px] font-semibold text-ink shadow-sm sm:mb-4 sm:text-sm">
-              <span className="h-2 w-2 rounded-full bg-[#168552]" /> Vi söker 10 pilotklasser till vårterminen 2027
+              <span className="h-2 w-2 rounded-full bg-[#168552]" /> Gratis för alla skolor · Öppen källkod
             </motion.div>
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
@@ -404,11 +406,11 @@ export function Landing() {
               En svensk skrivapp för F–3. Barnen pusslar ihop meningar med magnetiska ordblock, får hjälp i små steg och gör egna sagoböcker. Byggd för elever med NPF och skrivsvårigheter.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mt-6 flex flex-wrap gap-3">
-              <a href="#pilot" className="btn-3d rounded-2xl bg-gradient-to-b from-[#454c7c] to-[#2b2f4a] px-6 py-3.5 font-display text-lg font-semibold text-white sm:px-7 sm:py-4 sm:text-xl">
-                Bli pilotklass
+              <a href={APP_URL} className="btn-3d rounded-2xl bg-gradient-to-b from-[#454c7c] to-[#2b2f4a] px-6 py-3.5 font-display text-lg font-semibold text-white sm:px-7 sm:py-4 sm:text-xl">
+                Börja gratis
               </a>
-              <a href={APP_URL} className="btn-3d rounded-2xl bg-white px-6 py-3.5 font-display text-lg font-semibold text-ink sm:px-7 sm:py-4 sm:text-xl">
-                Öppna hela appen
+              <a href="#pilot" className="btn-3d rounded-2xl bg-white px-6 py-3.5 font-display text-lg font-semibold text-ink sm:px-7 sm:py-4 sm:text-xl">
+                Bli testklass
               </a>
             </motion.div>
             <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold text-ink-soft">
@@ -678,7 +680,7 @@ export function Landing() {
           {[
             ['Minsta möjliga data', 'Smeknamn och figur. Ingen e-post, inget efternamn, inget personnummer.'],
             ['Export och radering', 'Läraren kan exportera och radera varje elevs data med ett klick.'],
-            ['Ingen reklam eller spårning', 'Inga annonser, inga analysverktyg från tredje part.'],
+            ['Ingen reklam eller spårning', 'Inga annonser, inga analysverktyg från tredje part. Gratis för alltid.'],
             ['Ingen AI som hittar på', 'Alla facit är skrivna och granskade av människor.'],
           ].map(([t, d], i) => (
             <Reveal key={t} delay={i * 0.06}>
@@ -692,23 +694,28 @@ export function Landing() {
             </Reveal>
           ))}
         </div>
-        <p className="mt-6 text-ink-soft">Byggd för drift inom EU. Lösenord och bildkoder lagras krypterat (hashat), och sessioner kan inte läsas av andra webbplatser.</p>
+        <p className="mt-6 text-ink-soft">Byggd för drift inom EU. Lösenord och bildkoder lagras krypterat (hashat), och sessioner kan inte läsas av andra webbplatser. All kod är{' '}
+          <a href={REPO_URL} className="font-semibold text-ink underline underline-offset-2">
+            öppen och går att granska
+          </a>
+          .
+        </p>
       </Section>
 
       {/* PILOT */}
       <section id="pilot" className="scroll-mt-16 bg-[#2b2f4a] px-4 py-16 sm:px-6 md:py-24">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[1fr_1.15fr]">
           <Reveal>
-            <H2 light>Bli en av 10 pilotklasser</H2>
-            <p className="mt-4 text-[19px] leading-relaxed text-white/75">Vårterminen 2027. Vi vill bygga Storyblocks tillsammans med lärare och specialpedagoger som möter barnen varje dag.</p>
+            <H2 light>Var med och forma Storyblocks</H2>
+            <p className="mt-4 text-[19px] leading-relaxed text-white/75">Storyblocks är gratis för alla – för alltid. Till vårterminen 2027 söker vi 10 testklasser som vill bygga den tillsammans med oss: lärare och specialpedagoger som möter barnen varje dag.</p>
             <div className="mt-8 grid gap-6 sm:grid-cols-2">
               <div>
                 <div className="font-display text-lg font-bold text-[#ffd24d]">Ni får</div>
                 <ul className="mt-2 grid gap-2 text-white/85">
-                  <li>Storyblocks gratis hela terminen</li>
                   <li>Hjälp att komma igång</li>
                   <li>Direktkontakt med oss som bygger</li>
                   <li>Påverka vad vi bygger härnäst</li>
+                  <li>Era önskemål först i kön</li>
                 </ul>
               </div>
               <div>
@@ -747,10 +754,10 @@ export function Landing() {
         </div>
         <div className="mt-12 flex flex-col items-center gap-4 text-center">
           <Sticker id="book" size={90} />
-          <p className="font-display text-2xl font-bold">Vill du se mer först?</p>
+          <p className="font-display text-2xl font-bold">Redo att prova? Det är gratis.</p>
           <a href={APP_URL}>
             <Btn tone="white" size="lg" tabIndex={-1}>
-              Öppna hela appen <Icon name="arrow" />
+              Börja gratis <Icon name="arrow" />
             </Btn>
           </a>
         </div>
@@ -760,6 +767,9 @@ export function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm text-ink-soft sm:flex-row">
           <Wordmark />
           <span>Ett projekt av Danne · Play with words. Build worlds.</span>
+          <a href={REPO_URL} className="hover:text-ink">
+            Gratis · Öppen källkod
+          </a>
           <a href="#trygghet" className="hover:text-ink">
             Integritet och säkerhet
           </a>
