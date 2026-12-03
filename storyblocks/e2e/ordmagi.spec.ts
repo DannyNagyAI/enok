@@ -95,6 +95,25 @@ test('the landing page has a playable Ordmagi', async ({ page }, info) => {
   await demo.getByRole('tab', { name: 'Hur?' }).click()
   await demo.getByRole('button', { name: 'stora', exact: true }).click()
   await expect(demo.getByTestId('ww-sentence')).toContainText('stora')
+
+  // Bildgåtan can be solved right on the landing page
+  await page.getByRole('button', { name: /Bildgåtan/ }).click()
+  const riddle = demo.getByRole('img', { name: /^Gåtan/ }).first()
+  const answer = JSON.parse((await riddle.getAttribute('data-words')) ?? '[]') as [string, string][]
+  const tabFor: Record<string, string> = { subject: 'Vem?', adj: 'Hur?', verb: 'Gör vad?', prep: 'Var?', place: 'Var?', world: 'Värld?' }
+  for (const [role, word] of answer) {
+    await demo.getByRole('tab', { name: tabFor[role] }).click()
+    const btn = demo.getByRole('button', { name: word, exact: true })
+    if ((await btn.getAttribute('aria-pressed')) !== 'true') await btn.click()
+  }
+  await expect(demo.getByRole('status')).toContainText('Bilderna är likadana')
+  await demo.getByRole('button', { name: /En gåta till/ }).click()
+  await expect(demo.getByRole('status')).toHaveCount(0)
+
+  // …and a ready-made Ordfilm can be played
+  await demo.getByRole('radio', { name: /Ordfilm/ }).click()
+  await demo.getByRole('button', { name: /Spela filmen/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Ordfilm' }).getByText('Min ordfilm')).toBeVisible()
 })
 
 test('Bildgåtan: copying the picture with words solves the riddle', async ({ page }) => {

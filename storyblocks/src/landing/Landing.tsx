@@ -2,7 +2,10 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { SceneSvg, Sticker, type SceneSpec } from '../art/Scene'
 import { SentenceBuilder } from '../components/SentenceBuilder'
-import { WordWorld } from '../components/WordWorld'
+import { WordWorld, WorldScene } from '../components/WordWorld'
+import { FilmPlayer } from '../components/WordFilm'
+import { makeRiddle, sentence, type WorldState } from '../lib/wordworld'
+import { sfx } from '../lib/sound'
 import { BlockLook } from '../components/WordBlock'
 import { Btn, Icon } from '../components/ui'
 import { SENTENCE_MAP } from '../data/sentences'
@@ -263,7 +266,93 @@ const faq: { q: string; a: string }[] = [
   { q: 'Passar det bara elever med NPF?', a: 'Nej. Vi designar för de elever som behöver mest stöd – och gör det så roligt att hela klassen vill vara med.' },
 ]
 
+type DemoMode = 'fri' | 'gata' | 'film'
+
+const DEMO_FILM: WorldState[] = [
+  { subject: 'dragon', adjs: ['lilla'], verb: 'sover', prep: null, place: null, world: 'forest' },
+  { subject: 'dragon', adjs: ['lilla'], verb: 'flyger', prep: 'över', place: 'castle', world: 'forest' },
+  { subject: 'dragon', adjs: ['glada'], verb: 'dansar', prep: 'på', place: 'moon', world: 'space' },
+]
+
+function OrdmagiDemo({ mode, setMode }: { mode: DemoMode; setMode: (m: DemoMode) => void }) {
+  const [riddle, setRiddle] = useState<WorldState>(() => makeRiddle(1))
+  const [round, setRound] = useState(0)
+  const [solved, setSolved] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const tabs: [DemoMode, string][] = [
+    ['fri', '✨ Fri lek'],
+    ['gata', '🔍 Bildgåta'],
+    ['film', '🎬 Ordfilm'],
+  ]
+  const nextRiddle = () => {
+    sfx.tap()
+    setSolved(false)
+    setRiddle((r) => makeRiddle(1, Math.random, r))
+    setRound((n) => n + 1)
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#e9eefb] p-1" role="radiogroup" aria-label="Testa Ordmagi">
+        {tabs.map(([id, label]) => (
+          <button
+            key={id}
+            role="radio"
+            aria-checked={mode === id}
+            onClick={() => mode !== id && (sfx.tap(), setMode(id))}
+            className={`rounded-xl px-2 py-2 font-display text-[15px] font-semibold ${mode === id ? 'bg-white text-ink shadow-[0_3px_0_rgba(0,0,0,0.1)]' : 'text-ink-soft hover:bg-white/60'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {mode === 'fri' && <WordWorld embedded />}
+      {mode === 'gata' && (
+        <>
+          <WordWorld key={`g${round}`} embedded riddle={riddle} onSolved={() => (sfx.fanfare(), setSolved(true))} />
+          {solved && (
+            <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#dff7e8] px-4 py-3 font-display font-semibold">
+              <span>🎉 Rätt! Bilderna är likadana.</span>
+              <Btn tone="green" size="sm" onClick={nextRiddle}>
+                En gåta till <Icon name="arrow" />
+              </Btn>
+            </div>
+          )}
+        </>
+      )}
+      {mode === 'film' && (
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-3 gap-2">
+            {DEMO_FILM.map((f, i) => (
+              <figure key={i} className="overflow-hidden rounded-2xl bg-white shadow-[0_3px_0_rgba(0,0,0,0.08)]">
+                <WorldScene state={f} still label={sentence(f)} className="block aspect-[16/10] w-full" />
+                <figcaption className="px-2 py-1.5 text-[13px] leading-snug">
+                  <b className="font-display">{['Början', 'Mitten', 'Slut'][i]}:</b> {sentence(f)}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="text-[15px] text-ink-soft">Tre meningar – och barnet har gjort en film. Varje scen byts med ett enda ord.</p>
+          <div>
+            <Btn tone="green" onClick={() => (sfx.tap(), setPlaying(true))}>
+              <Icon name="play" /> Spela filmen
+            </Btn>
+          </div>
+          {playing && <FilmPlayer frames={DEMO_FILM} onClose={() => setPlaying(false)} />}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function Landing() {
+  const [demo, setDemo] = useState<DemoMode>('fri')
+  const showDemo = (m: DemoMode) => {
+    sfx.tap()
+    setDemo(m)
+    const el = document.querySelector('[data-testid=landing-ordmagi]')
+    const top = el?.getBoundingClientRect().top ?? 100
+    if (el && (top < 64 || top > window.innerHeight * 0.6)) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   return (
     <div id="top" className="min-h-full bg-[#fffdf8] text-ink">
       {/* NAV */}
@@ -364,7 +453,7 @@ export function Landing() {
       {/* ORDMAGI – grammar you can see */}
       <section id="ordmagi" className="scroll-mt-16 bg-gradient-to-b from-[#2b2f4a] to-[#3d2f6b] px-4 py-16 text-white sm:px-6 md:py-24">
         <div className="mx-auto max-w-6xl">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start lg:gap-12">
             <div>
               <span className="inline-block rounded-full bg-[#ffcf3f] px-3 py-1 font-display text-sm font-bold text-ink">Nytt: Ordmagi</span>
               <div className="mt-4">
@@ -390,19 +479,19 @@ export function Landing() {
                 ))}
               </ul>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl bg-white/10 p-4">
-                  <div className="font-display text-lg font-bold">🔍 Bildgåtan</div>
+                <button onClick={() => showDemo('gata')} className="rounded-2xl bg-white/10 p-4 text-left transition hover:bg-white/20">
+                  <div className="font-display text-lg font-bold">🔍 Bildgåtan <span className="text-sm font-semibold text-[#ffcf3f]">Testa →</span></div>
                   <p className="mt-1 text-[15px] text-white/75">Saga visar en bild som rör sig. Barnet skriver meningen som gör likadant – läsförståelse baklänges.</p>
-                </div>
-                <div className="rounded-2xl bg-white/10 p-4">
-                  <div className="font-display text-lg font-bold">🎬 Ordfilm</div>
+                </button>
+                <button onClick={() => showDemo('film')} className="rounded-2xl bg-white/10 p-4 text-left transition hover:bg-white/20">
+                  <div className="font-display text-lg font-bold">🎬 Ordfilm <span className="text-sm font-semibold text-[#ffcf3f]">Se en →</span></div>
                   <p className="mt-1 text-[15px] text-white/75">Början, mitten och slut blir en liten film med ridå och uppläsning – och sedan en bok att skriva ut.</p>
-                </div>
+                </button>
               </div>
               <p className="mt-6 max-w-xl text-[15px] text-white/60">Allt är förutsägbart: varje ord har en tydlig effekt, utan AI som hittar på. Även tokiga meningar blir rätt – &quot;Tårtan dansar på draken&quot; gör precis det.</p>
             </div>
-            <div className="paper-card rounded-[32px] p-3 text-ink sm:p-4" data-testid="landing-ordmagi">
-              <WordWorld embedded />
+            <div className="paper-card scroll-mt-20 rounded-[32px] p-3 text-ink sm:p-4" data-testid="landing-ordmagi">
+              <OrdmagiDemo mode={demo} setMode={setDemo} />
             </div>
           </div>
         </div>

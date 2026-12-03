@@ -35,12 +35,15 @@ for (const [name, open] of SCREENS) {
   })
 }
 
-test('accessibility: landing page', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'run once')
-  await page.goto('/landing.html')
-  await page.waitForTimeout(1200)
-  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
-  const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-  const report = bad.map((v) => `${v.id} (${v.impact}): ${v.help} → ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)
-  expect(report, report.join('\n')).toEqual([])
-})
+for (const tab of [null, 'Bildgåta', 'Ordfilm'] as const) {
+  test(`accessibility: landing page${tab ? ` (${tab})` : ''}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'run once')
+    await page.goto('/landing.html')
+    if (tab) await page.getByTestId('landing-ordmagi').getByRole('radio', { name: new RegExp(tab) }).click()
+    await page.waitForTimeout(1200)
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    const report = bad.map((v) => `${v.id} (${v.impact}): ${v.help} → ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)
+    expect(report, report.join('\n')).toEqual([])
+  })
+}
