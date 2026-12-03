@@ -401,3 +401,84 @@ export function toBookScene(s: WorldState): { bg: BgId; actors: { s: string; x: 
   const place = l.place && s.place ? actor(s.place, l.place) : null
   return { bg: s.world ?? 'meadow', actors: place ? (l.behind ? [subj, place] : [place, subj]) : [subj] }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Showing the way – what is missing next, and a question about it     */
+/* ------------------------------------------------------------------ */
+
+export type Tab = 'vem' | 'hur' | 'gor' | 'var' | 'varld'
+
+export const TAB_OF: Record<PartKind, Tab> = { subject: 'vem', adj: 'hur', verb: 'gor', prep: 'var', place: 'var', world: 'varld' }
+
+export interface Need {
+  kind: PartKind
+  /** the word id to tap (adjective id, verb id, sticker id, prep or world id) */
+  id: string
+  /** true when something is too much and should be tapped away */
+  remove?: boolean
+}
+
+/** The next thing to fix, in reading order: who → how → does what → where → world.
+ *  `exact` (Bildgåtan) also asks the child to take away words that are too many. */
+export function nextNeed(goal: Mission['goal'], s: WorldState, exact = false): Need | null {
+  if (goal.subject && s.subject !== goal.subject) return { kind: 'subject', id: goal.subject }
+  for (const a of goal.adjs ?? []) if (!s.adjs.includes(a)) return { kind: 'adj', id: a }
+  if (exact) for (const a of s.adjs) if (!(goal.adjs ?? []).includes(a)) return { kind: 'adj', id: a, remove: true }
+  if (goal.verb && s.verb !== goal.verb) return { kind: 'verb', id: goal.verb }
+  if (goal.prep && s.prep !== goal.prep) return { kind: 'prep', id: goal.prep }
+  if (goal.place && s.place !== goal.place) return { kind: 'place', id: goal.place }
+  if (exact && !goal.place && s.place) return { kind: 'prep', id: s.prep ?? 'på', remove: true }
+  if (goal.world && s.world !== goal.world) return { kind: 'world', id: goal.world }
+  if (exact && !goal.world && s.world) return { kind: 'world', id: s.world, remove: true }
+  return null
+}
+
+export const goalOf = (t: WorldState): Mission['goal'] => ({
+  subject: t.subject,
+  adjs: t.adjs,
+  verb: t.verb,
+  ...(t.prep ? { prep: t.prep } : {}),
+  ...(t.place ? { place: t.place } : {}),
+  ...(t.world ? { world: t.world } : {}),
+})
+
+/** A guiding question – never the answer. */
+export function hintQuestion(n: Need, s: WorldState): string {
+  const who = noun(s.subject)
+  if (n.remove) {
+    if (n.kind === 'adj') return `Något är för mycket. Titta på hur ${who} ser ut – tryck bort ordet som inte stämmer.`
+    if (n.kind === 'world') return 'Titta på världen. Stämmer den? Tryck bort ordet som är för mycket.'
+    return `Titta var ${who} är. Tryck bort ordet som är för mycket.`
+  }
+  switch (n.kind) {
+    case 'subject':
+      return 'Vem handlar det om? Titta under Vem?'
+    case 'adj':
+      return `Hur ser den ut? Titta under Hur?`
+    case 'verb':
+      return `Vad gör ${who}? Titta under Gör vad?`
+    case 'prep':
+      return `Var är ${who}? På, under, bredvid …? Titta under Var?`
+    case 'place':
+      return `Vid vad är ${who}? Titta under Var?`
+    case 'world':
+      return 'Var händer allt? Titta under Värld?'
+  }
+}
+
+/** The single word that changed – Saga says just that word after the first time. */
+export function changedWord(before: WorldState, after: WorldState): { word: string; kind: PartKind } | null {
+  const added = after.adjs.find((a) => !before.adjs.includes(a))
+  if (added) return { word: ADJ_MAP[added].word, kind: 'adj' }
+  if (after.subject !== before.subject) return { word: noun(after.subject), kind: 'subject' }
+  if (after.verb !== before.verb) return { word: VERB_MAP[after.verb].word, kind: 'verb' }
+  if (after.prep !== before.prep && after.prep) return { word: `${after.prep} ${after.place ? noun(after.place) : ''}`.trim(), kind: 'prep' }
+  if (after.place !== before.place && after.place) return { word: noun(after.place), kind: 'place' }
+  if (after.world !== before.world && after.world) return { word: WORLD_MAP[after.world].phrase, kind: 'world' }
+  return null
+}
+
+/* Small pictures on the word blocks so children who do not read yet can play too */
+export const VERB_ICON: Record<string, string> = { sover: '💤', hoppar: '🦘', dansar: '💃', flyger: '🦅', springer: '🏃', snurrar: '🌀', simmar: '🏊', sjunger: '🎵' }
+export const ADJ_ICON: Record<string, string> = { stora: '🐘', lilla: '🐭', glada: '😊', arga: '😠', magiska: '✨', röda: '🔴', blå: '🔵', gröna: '🟢', gula: '🟡', rosa: '🌸' }
+export const WORLD_ICON: Record<string, string> = { space: '🚀', sea: '🌊', forest: '🌲', moon: '🌙', snow: '❄️', jungle: '🌴', beach: '🏖️', city: '🏙️', magic: '🏰', night: '🌃' }

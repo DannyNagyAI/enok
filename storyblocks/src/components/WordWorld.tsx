@@ -6,6 +6,7 @@ import { BlockLook, CLASS_STYLE } from './WordBlock'
 import { Icon, IconBtn, Mascot } from './ui'
 import { sfx } from '../lib/sound'
 import { speak } from '../lib/speech'
+import { load, save } from '../lib/storage'
 import { useSettings } from '../lib/settings'
 import {
   ADJS,
@@ -16,8 +17,16 @@ import {
   SUBJECTS,
   VERBS,
   WORLDS,
+  ADJ_ICON,
+  TAB_OF,
+  VERB_ICON,
+  WORLD_ICON,
+  changedWord,
   checkMission,
   explain,
+  goalOf,
+  hintQuestion,
+  nextNeed,
   layout,
   missionDone,
   riddleChecks,
@@ -32,6 +41,8 @@ import {
   tokens,
   type Mission,
   type Placed,
+  type Need,
+  type Tab,
   type Token,
   type WorldState,
 } from '../lib/wordworld'
@@ -260,8 +271,6 @@ export function WorldScene({ state, className = '', still = false, label, testWo
 /*  Word palette                                                        */
 /* ------------------------------------------------------------------ */
 
-type Tab = 'vem' | 'hur' | 'gor' | 'var' | 'varld'
-
 const TABS: { id: Tab; label: string; cls: keyof typeof CLASS_STYLE }[] = [
   { id: 'vem', label: 'Vem?', cls: 'noun' },
   { id: 'hur', label: 'Hur?', cls: 'adj' },
@@ -270,7 +279,41 @@ const TABS: { id: Tab; label: string; cls: keyof typeof CLASS_STYLE }[] = [
   { id: 'varld', label: 'Värld?', cls: 'phrase' },
 ]
 
-function Choice({ text, cls, on, onClick, sticker, label }: { text: string; cls: keyof typeof CLASS_STYLE; on: boolean; onClick: () => void; sticker?: string; label?: string }) {
+/** A tiny picture of where: a box and a red ball. */
+function PrepIcon({ prep }: { prep: string }) {
+  const box = { x: 9, y: 15, w: 12, h: 10 }
+  const ball: Record<string, [number, number]> = { på: [15, 11], under: [15, 25], över: [15, 4], bredvid: [4, 21], bakom: [20, 12], framför: [11, 23], i: [15, 20] }
+  const raised = prep === 'under'
+  const [bx, by] = ball[prep] ?? [15, 10]
+  const b = <circle cx={bx} cy={by} r={3.6} fill="#e8384f" stroke="#fff" strokeWidth={1.2} />
+  return (
+    <svg viewBox="0 0 30 30" width={26} height={26} aria-hidden>
+      {prep === 'bakom' && b}
+      <rect x={box.x} y={raised ? 7 : box.y} width={box.w} height={box.h} rx={2} fill="#7d86a8" />
+      {prep !== 'bakom' && b}
+    </svg>
+  )
+}
+
+function Choice({
+  text,
+  cls,
+  on,
+  onClick,
+  sticker,
+  label,
+  icon,
+  hint,
+}: {
+  text: string
+  cls: keyof typeof CLASS_STYLE
+  on: boolean
+  onClick: () => void
+  sticker?: string
+  label?: string
+  icon?: ReactNode
+  hint?: boolean
+}) {
   return (
     <motion.button
       whileTap={{ scale: 0.92 }}
@@ -279,12 +322,12 @@ function Choice({ text, cls, on, onClick, sticker, label }: { text: string; cls:
       aria-label={label ?? text}
       className="relative focus-visible:outline-none"
     >
-      <BlockLook text={text} cls={cls as never} size="md" state={on ? 'ok' : 'idle'} className={sticker ? 'pl-1.5' : ''}>
+      <BlockLook text={text} cls={cls as never} size="md" state={hint ? 'hint' : on ? 'ok' : 'idle'} className={sticker || icon ? '!pl-[42px]' : ''}>
         {null}
       </BlockLook>
-      {sticker && (
-        <span className="pointer-events-none absolute -left-2 -top-3 drop-shadow">
-          <Sticker id={sticker} size={34} />
+      {(icon || sticker) && (
+        <span aria-hidden className="pointer-events-none absolute left-1.5 top-[45%] grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[17px] leading-none shadow-sm">
+          {icon ?? <Sticker id={sticker!} size={30} />}
         </span>
       )}
       {on && (
@@ -320,7 +363,7 @@ export function WordWorld({
   const [tab, setTab] = useState<Tab>('gor')
   const [say, setSay] = useState<string>(riddle ? 'Titta på gåtan. Bygg en mening så att din bild blir likadan!' : mission ? 'Tryck på orden nedanför – och se vad som händer!' : 'Byt ett ord – och se vad som händer!')
   const [reading, setReading] = useState(-1)
-  const [talked, setTalked] = useState(false)
+  const [hint, setHint] = useState(0)
   const { settings } = useSettings()
   useEffect(() => {
     if (mission && settings.autoRead) speak(`Uppdrag. ${mission.text}`)
@@ -349,12 +392,58 @@ export function WordWorld({
     return () => window.clearTimeout(t)
   }, [mission, state, onSolved])
 
+  // What is missing next (Uppdrag and Bildgåtan) – its tab breathes so the child knows where to look
+  const need: Need | null = riddle ? nextNeed(goalOf(riddle), state, true) : mission ? nextNeed(mission.goal, state) : null
+  const needTab = need ? TAB_OF[need.kind] : null
+  useEffect(() => setHint(0), [state])
+
   const change = (next: WorldState) => {
     sfx.pop()
-    setTalked(true)
-    setSay(explain(state, next))
+    const long = explain(state, next)
+    setSay(long)
+    // Saga explains a word class once – after that she only says the word (less talk, less noise)
+    const cw = changedWord(state, next)
+    if (settings.autoRead) {
+      const seen = load<string[]>('ordmagi:explained', [])
+      if (!cw || !seen.includes(cw.kind)) {
+        speak(long)
+        if (cw) save('ordmagi:explained', [...seen, cw.kind])
+      } else speak(cw.word)
+    }
     setState(next)
   }
+
+  const apply = (n: Need) => {
+    if (n.kind === 'subject') return change(setSubject(state, n.id))
+    if (n.kind === 'adj') return change(toggleAdj(state, n.id))
+    if (n.kind === 'verb') return change({ ...state, verb: n.id })
+    if (n.kind === 'prep') return change(n.remove ? { ...state, prep: null, place: null } : setPrep(state, n.id))
+    if (n.kind === 'place') return change(setPlace(state, n.id))
+    if (n.kind === 'world') return change(setWorld(state, n.id as WorldState['world'] & string))
+  }
+
+  /** Ledtråd: 1) a question and the right tab, 2) the word glows, 3) Saga places it. */
+  const giveHint = () => {
+    if (!need) return
+    sfx.sparkle()
+    const step = hint + 1
+    if (step === 1) {
+      const q = hintQuestion(need, state)
+      setSay(q)
+      speak(q, { force: true })
+      if (!need.remove) setTab(TAB_OF[need.kind])
+      setHint(1)
+    } else if (step === 2) {
+      const q = need.remove ? 'Ordet som lyser är för mycket. Tryck på det i meningen!' : 'Titta – ordet som lyser!'
+      setTab(TAB_OF[need.kind])
+      setSay(q)
+      speak(q, { force: true })
+      setHint(2)
+    } else {
+      apply(need)
+    }
+  }
+  const glow = (kind: Need['kind'], id: string) => hint >= 2 && !!need && !need.remove && need.id === id && (need.kind === kind || (kind === 'place' && need.kind === 'place'))
 
   const read = () => {
     const n = toks.length
@@ -379,46 +468,40 @@ export function WordWorld({
       : '[--scene-cap:720px] [--scene-chrome:470px] lg:[--scene-chrome:420px]'
 
   return (
-    <div className={`grid gap-3 sm:gap-4 ${embedded ? '' : 'lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start'}`}>
-      <div className="flex min-w-0 flex-col gap-3">
-        {mission && (
-          <div className="flex flex-wrap items-center gap-2 rounded-[22px] bg-white/85 px-3 py-2 shadow-[0_3px_0_rgba(0,0,0,0.08)]">
-            <button onClick={() => speak(mission.text, { force: true })} className="mr-1 flex items-center gap-2 text-left font-display text-lg font-bold text-ink sm:text-xl" data-testid="ww-mission">
-              <span className="rounded-full bg-[#ffcf3f] px-2.5 py-0.5 text-sm">Uppdrag</span>
-              {mission.text}
-              <Icon name="speaker" size={18} className="text-sky-deep" />
-            </button>
-            {checks.map((c, i) => (
-              <span
-                key={i}
-                className={`flex items-center gap-1 rounded-full px-3 py-1 font-display text-sm font-semibold ${c.ok ? 'bg-[#dff7e9] text-[#11683f]' : 'bg-[#f1f3f9] text-ink-soft'}`}
-              >
-                {c.ok ? <Icon name="check" size={14} /> : <span className="h-2.5 w-2.5 rounded-full" style={{ background: CLASS_STYLE[c.kind === 'subject' || c.kind === 'place' ? 'noun' : c.kind === 'adj' ? 'adj' : c.kind === 'verb' ? 'verb' : c.kind === 'prep' ? 'small' : 'phrase'].edge }} />}
-                {c.label}
-                <span className="sr-only">{c.ok ? ' klar' : ' inte än'}</span>
+    <div className={`gap-3 sm:gap-4 ${embedded ? 'grid' : 'flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start'}`}>
+      <div className={`flex min-w-0 flex-col gap-3 ${embedded ? '' : 'max-lg:contents'}`}>
+        {(mission || riddle) && (
+          <div className="flex flex-wrap items-center gap-2 rounded-[22px] bg-white/85 px-3 py-2 shadow-[0_3px_0_rgba(0,0,0,0.08)]" data-testid={riddle ? 'ww-riddle' : undefined}>
+            {mission ? (
+              <button onClick={() => speak(mission.text, { force: true })} className="mr-1 flex items-center gap-2 text-left font-display text-lg font-bold text-ink sm:text-xl" data-testid="ww-mission">
+                <span className="rounded-full bg-[#ffcf3f] px-2.5 py-0.5 text-sm">Uppdrag</span>
+                {mission.text}
+                <Icon name="speaker" size={18} className="text-sky-deep" />
+              </button>
+            ) : (
+              <span className="mr-1 flex items-center gap-2 font-display text-lg font-bold text-ink sm:text-xl">
+                <span className="rounded-full bg-[#ff9fbd] px-2.5 py-0.5 text-sm">Bildgåta</span>
+                Gör din bild likadan!
               </span>
-            ))}
+            )}
+            <div className="flex flex-wrap items-center gap-1.5" aria-label="Det här behövs">
+              {checks.map((c, i) => (
+                <button
+                  key={i}
+                  onClick={() => (sfx.tap(), setTab(TAB_OF[c.kind]))}
+                  className={`flex items-center gap-1 rounded-full px-3 py-1 font-display text-sm font-semibold ${c.ok ? 'bg-[#dff7e9] text-[#11683f]' : 'bg-[#f1f3f9] text-ink-soft hover:bg-white'}`}
+                >
+                  {c.ok ? <Icon name="check" size={14} /> : <span className="h-2.5 w-2.5 rounded-full" style={{ background: CLASS_STYLE[c.kind === 'subject' || c.kind === 'place' ? 'noun' : c.kind === 'adj' ? 'adj' : c.kind === 'verb' ? 'verb' : c.kind === 'prep' ? 'small' : 'phrase'].edge }} />}
+                  {c.label}
+                  <span className="sr-only">{c.ok ? ' klar' : ' inte än'}</span>
+                </button>
+              ))}
+            </div>
+            {need && <IconBtn icon="bulb" label="Ledtråd" showLabel tone="orange" onClick={giveHint} className="ml-auto max-sm:h-11" />}
           </div>
         )}
-        {riddle && (
-          <div className="flex flex-wrap items-center gap-2 rounded-[22px] bg-white/85 px-3 py-2 shadow-[0_3px_0_rgba(0,0,0,0.08)]" data-testid="ww-riddle">
-            <span className="mr-1 flex items-center gap-2 font-display text-lg font-bold text-ink sm:text-xl">
-              <span className="rounded-full bg-[#ff9fbd] px-2.5 py-0.5 text-sm">Bildgåta</span>
-              Gör din bild likadan!
-            </span>
-            {checks.map((c, i) => (
-              <span
-                key={i}
-                className={`flex items-center gap-1 rounded-full px-3 py-1 font-display text-sm font-semibold ${c.ok ? 'bg-[#dff7e9] text-[#11683f]' : 'bg-[#f1f3f9] text-ink-soft'}`}
-              >
-                {c.ok ? <Icon name="check" size={14} /> : <span className="h-2.5 w-2.5 rounded-full" style={{ background: CLASS_STYLE[c.kind === 'subject' || c.kind === 'place' ? 'noun' : c.kind === 'adj' ? 'adj' : c.kind === 'verb' ? 'verb' : c.kind === 'prep' ? 'small' : 'phrase'].edge }} />}
-                {c.label}
-                <span className="sr-only">{c.ok ? ' klar' : ' inte än'}</span>
-              </span>
-            ))}
-          </div>
-        )}
-        <div className={`scene-fit ${sceneCap} relative overflow-hidden rounded-[28px] border-[5px] border-white bg-white shadow-[var(--shadow-card)] ${embedded ? '' : 'max-lg:sticky max-lg:top-2 max-lg:z-30'}`}>
+        <div className={`flex flex-col gap-2 ${embedded ? '' : 'max-lg:sticky max-lg:top-2 max-lg:z-30'}`}>
+        <div className={`scene-fit ${sceneCap} relative overflow-hidden rounded-[28px] border-[5px] border-white bg-white shadow-[var(--shadow-card)]`}>
           {riddle ? (
             <div className="grid grid-cols-2 gap-1.5">
               <figure className="relative">
@@ -447,7 +530,7 @@ export function WordWorld({
             </motion.button>
           </AnimatePresence>
         </div>
-        <div className="flex items-center gap-2 rounded-[24px] bg-white/70 px-2 py-3 sm:px-3">
+        <div className={`flex items-center gap-2 rounded-[24px] px-2 py-2.5 sm:px-3 sm:py-3 ${embedded ? 'bg-white/70' : 'bg-white/95 shadow-[0_3px_0_rgba(0,0,0,0.08)] lg:bg-white/70 lg:shadow-none'}`}>
           <IconBtn icon="speaker" label="Läs upp" onClick={read} tone="blue" className="shrink-0" />
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-1.5 gap-y-3 sm:gap-x-2" aria-label="Din mening" data-testid="ww-sentence">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -455,7 +538,11 @@ export function WordWorld({
               if (t.role === 'end') return null
               const endsHere = toks[i + 1]?.role === 'end'
               const removable = t.role === 'adj' || t.role === 'world' || t.role === 'prep' || t.role === 'place'
-              const look = <BlockLook text={t.text} cls={t.cls} size="md" state={reading === i ? 'reading' : 'idle'} />
+              const tooMuch =
+                hint >= 2 &&
+                !!need?.remove &&
+                ((need.kind === 'adj' && t.ref === need.id) || (need.kind === 'prep' && (t.role === 'prep' || t.role === 'place')) || (need.kind === 'world' && t.role === 'world'))
+              const look = <BlockLook text={t.text} cls={t.cls} size="md" state={reading === i ? 'reading' : tooMuch ? 'hint' : 'idle'} />
               const key = t.role + (t.ref ?? '') + (t.role === 'article' ? '' : t.text.toLowerCase())
               return (
                 <motion.span
@@ -486,10 +573,11 @@ export function WordWorld({
           </AnimatePresence>
           </div>
         </div>
+        </div>
       </div>
 
       <div className="flex min-w-0 flex-col gap-3">
-        <Mascot text={say} speakText={talked} size={embedded ? 52 : 64} className={`[&_button]:mb-1 ${embedded ? 'hidden' : 'hidden lg:flex'}`} />
+        <Mascot text={say} speakText={false} size={embedded ? 52 : 64} className={`[&_button]:mb-1 ${embedded ? 'hidden' : 'hidden lg:flex'}`} />
         <div className="rounded-[26px] bg-white/80 p-2 shadow-[0_3px_0_rgba(0,0,0,0.08)]">
           <div className="grid grid-cols-5 gap-1" role="tablist" aria-label="Ordgrupper">
             {TABS.map((t) => (
@@ -500,7 +588,8 @@ export function WordWorld({
                 onClick={() => (sfx.tap(), setTab(t.id))}
                 className={`flex flex-col items-center justify-center gap-1 whitespace-nowrap rounded-2xl px-1 py-1.5 font-display text-[13px] font-semibold leading-none transition-colors sm:text-[15px] ${
                   tab === t.id ? 'bg-white text-ink shadow-[0_3px_0_rgba(0,0,0,0.1)]' : 'text-ink-soft hover:bg-white/60'
-                }`}
+                } ${needTab === t.id && !need?.remove ? 'ww-pulse' : ''}`}
+                data-next={needTab === t.id ? 'true' : undefined}
               >
                 <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: CLASS_STYLE[t.cls].edge }} />
                 {t.label}
@@ -509,25 +598,25 @@ export function WordWorld({
           </div>
           <div role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label} className="flex min-h-[132px] flex-wrap content-start justify-center gap-x-2.5 gap-y-4 px-1 pb-2 pt-5">
             {tab === 'vem' &&
-              SUBJECTS.map((id) => <Choice key={id} text={noun(id)} cls="noun" sticker={id} on={state.subject === id} onClick={() => change(setSubject(state, id))} />)}
-            {tab === 'hur' && ADJS.map((a) => <Choice key={a.id} text={a.word} cls="adj" on={state.adjs.includes(a.id)} onClick={() => change(toggleAdj(state, a.id))} />)}
-            {tab === 'gor' && VERBS.map((v) => <Choice key={v.id} text={v.word} cls="verb" on={state.verb === v.id} onClick={() => v.id !== state.verb && change({ ...state, verb: v.id })} />)}
+              SUBJECTS.map((id) => <Choice key={id} text={noun(id)} cls="noun" sticker={id} hint={glow('subject', id)} on={state.subject === id} onClick={() => change(setSubject(state, id))} />)}
+            {tab === 'hur' && ADJS.map((a) => <Choice key={a.id} text={a.word} cls="adj" icon={ADJ_ICON[a.id]} hint={glow('adj', a.id)} on={state.adjs.includes(a.id)} onClick={() => change(toggleAdj(state, a.id))} />)}
+            {tab === 'gor' && VERBS.map((v) => <Choice key={v.id} text={v.word} cls="verb" icon={VERB_ICON[v.id]} hint={glow('verb', v.id)} on={state.verb === v.id} onClick={() => v.id !== state.verb && change({ ...state, verb: v.id })} />)}
             {tab === 'var' && (
               <>
                 <div className="flex w-full flex-wrap justify-center gap-2.5">
                   {PREPS.map((p) => (
-                    <Choice key={p.id} text={p.word} cls="small" on={state.prep === p.id} onClick={() => change(setPrep(state, p.id))} />
+                    <Choice key={p.id} text={p.word} cls="small" icon={<PrepIcon prep={p.id} />} hint={glow('prep', p.id)} on={state.prep === p.id} onClick={() => change(setPrep(state, p.id))} />
                   ))}
                 </div>
                 <div className="flex w-full flex-wrap justify-center gap-x-2.5 gap-y-4 pt-1">
                   {PLACES.map((id) => (
-                    <Choice key={id} text={noun(id)} cls="noun" sticker={id} on={state.place === id} onClick={() => change(setPlace(state, id))} />
+                    <Choice key={id} text={noun(id)} cls="noun" sticker={id} hint={glow('place', id)} on={state.place === id} onClick={() => change(setPlace(state, id))} />
                   ))}
                 </div>
               </>
             )}
             {tab === 'varld' &&
-              WORLDS.map((w) => <Choice key={w.id} text={w.phrase} cls="phrase" on={state.world === w.id} onClick={() => change(setWorld(state, w.id))} />)}
+              WORLDS.map((w) => <Choice key={w.id} text={w.phrase} cls="phrase" icon={WORLD_ICON[w.id]} hint={glow('world', w.id)} on={state.world === w.id} onClick={() => change(setWorld(state, w.id))} />)}
           </div>
         </div>
       </div>

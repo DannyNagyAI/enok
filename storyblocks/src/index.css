@@ -175,3 +175,10 @@ button {
   100% { opacity: 0; transform: translateY(-70px); }
 }
 .ww-float { opacity: 0; animation: ww-float 2.4s ease-out infinite; transform-box: fill-box; }
+
+/* Ordmagi: the word group that holds the next missing word breathes */
+@keyframes ww-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 207, 63, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(255, 207, 63, 0.85); }
+}
+.ww-pulse { animation: ww-pulse 1.8s ease-in-out infinite; }

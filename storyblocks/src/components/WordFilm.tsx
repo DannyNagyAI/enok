@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { WordWorld, WorldScene } from './WordWorld'
 import { BlockLook } from './WordBlock'
-import { Btn, Confetti, Icon, IconBtn } from './ui'
+import { Btn, Confetti, Dialog, Icon, IconBtn } from './ui'
 import { sfx } from '../lib/sound'
 import { speak, stopSpeaking } from '../lib/speech'
 import { useSettings } from '../lib/settings'
@@ -15,6 +15,7 @@ import { START, sentence, toBookScene, tokens, type WorldState } from '../lib/wo
    The child changes a word or two between scenes and sees the story move. */
 
 const PARTS = ['Början', 'Mitten', 'Slutet'] as const
+const PROMPTS = ['Vem handlar filmen om? Var är den?', 'Vad händer sen? Byt ett ord!', 'Hur slutar det? Byt ett ord till!']
 type Frames = (WorldState | null)[]
 
 /* ------------------------------------------------------------------ */
@@ -221,8 +222,17 @@ export function FilmMaker() {
     go(`bok/${book.id}`)
   }
 
+  const [confirmReset, setConfirmReset] = useState(false)
+  const { settings } = useSettings()
+  // Each part asks one clear question – read aloud when the child arrives at it
+  useEffect(() => {
+    if (settings.autoRead) speak(`${PARTS[index]}. ${PROMPTS[index]}`)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, version])
+
   const startOver = () => {
     sfx.tap()
+    setConfirmReset(false)
     const fresh: Frames = [START, null, null]
     save('ordmagi:film', fresh)
     setFrames(fresh)
@@ -230,52 +240,85 @@ export function FilmMaker() {
     setVersion((v) => v + 1)
   }
 
+  const last = index === PARTS.length - 1
+  const canPlay = index > 0 || !!frames[1]
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-stretch gap-2 sm:gap-3">
-        <div className="flex min-w-0 flex-1 items-stretch gap-2 sm:gap-3" role="list" aria-label="Filmens scener">
+      <div className="flex items-stretch gap-2 sm:gap-3" role="list" aria-label="Filmens scener">
         {PARTS.map((p, i) => {
           const f = frames[i]
           const can = !!f || !!frames[i - 1]
           return (
-            <div key={p} role="listitem" className="flex w-[30%] min-w-0 flex-1 sm:max-w-[220px]">
-            <button
-              disabled={!can}
-              onClick={() => open(i)}
-              aria-current={index === i ? 'step' : undefined}
-              className={`relative flex w-full min-w-0 flex-col overflow-hidden rounded-[20px] bg-white text-left shadow-[0_4px_0_rgba(0,0,0,0.1)] transition-all disabled:opacity-40 ${
-                index === i && f ? 'ring-4 ring-[#ffcf3f]' : ''
-              }`}
-            >
-              <span className="absolute left-2 top-2 z-10 rounded-full bg-[#2b2f4a] px-2 py-0.5 font-display text-[11px] font-bold text-white sm:text-xs">
-                {i + 1}. {p}
-                <span className="sr-only">: </span>
-              </span>
-              {f ? (
-                <span aria-hidden="true" className="block">
-                  <WorldScene state={f} still className="pointer-events-none block aspect-[16/10] w-full" />
+            <div key={p} role="listitem" className="flex min-w-0 flex-1 sm:max-w-[240px]">
+              <button
+                disabled={!can}
+                onClick={() => open(i)}
+                aria-current={index === i ? 'step' : undefined}
+                className={`relative flex w-full min-w-0 flex-col overflow-hidden rounded-[20px] bg-white text-left shadow-[0_4px_0_rgba(0,0,0,0.1)] transition-all disabled:opacity-40 ${
+                  index === i && f ? 'ring-4 ring-[#ffcf3f]' : ''
+                }`}
+              >
+                <span className="absolute left-2 top-2 z-10 rounded-full bg-[#2b2f4a] px-2 py-0.5 font-display text-[11px] font-bold text-white sm:text-xs">
+                  {i + 1}. {p}
+                  <span className="sr-only">: </span>
                 </span>
-              ) : (
-                <span className="grid aspect-[16/10] w-full place-items-center bg-[#f1f3f9] text-ink-soft">
-                  <Icon name="plus" size={30} />
-                </span>
-              )}
-              <span className="line-clamp-2 min-h-[2.6em] px-2 py-1.5 text-xs leading-snug text-ink-soft sm:text-sm">{f ? sentence(f) : 'Tryck för att lägga till'}</span>
-            </button>
+                {f ? (
+                  <span aria-hidden="true" className="block">
+                    <WorldScene state={f} still className="pointer-events-none block aspect-[16/10] w-full" />
+                  </span>
+                ) : (
+                  <span className="grid aspect-[16/10] w-full place-items-center bg-[#f1f3f9] text-ink-soft">
+                    <Icon name="plus" size={30} />
+                  </span>
+                )}
+                <span className="line-clamp-2 min-h-[2.6em] px-2 py-1.5 text-xs leading-snug text-ink-soft sm:text-sm">{f ? sentence(f) : 'Kommer sen'}</span>
+              </button>
             </div>
           )
         })}
-        </div>
-        <div className="flex w-full flex-col justify-center gap-2 sm:w-auto">
-          <Btn tone="orange" size="lg" onClick={() => (stopSpeaking(), setPlaying(true))} className="whitespace-nowrap">
-            <Icon name="play" /> Spela filmen
-          </Btn>
-          <button onClick={startOver} className="rounded-xl px-3 py-1.5 font-display text-sm font-semibold text-ink-soft hover:bg-white/60">
-            Börja om filmen
-          </button>
+      </div>
+
+      {/* One question, one next step */}
+      <div className="flex flex-wrap items-center gap-3 rounded-[22px] bg-white/85 px-3 py-2.5 shadow-[0_3px_0_rgba(0,0,0,0.08)]" data-testid="film-prompt">
+        <button onClick={() => speak(`${PARTS[index]}. ${PROMPTS[index]}`, { force: true })} className="flex min-w-0 flex-1 items-center gap-2 text-left font-display text-lg font-bold text-ink sm:text-xl">
+          <span className="shrink-0 rounded-full bg-[#ffcf3f] px-2.5 py-0.5 text-sm">
+            {index + 1}. {PARTS[index]}
+          </span>
+          <span className="min-w-0">{PROMPTS[index]}</span>
+          <Icon name="speaker" size={18} className="shrink-0 text-sky-deep" />
+        </button>
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
+          {!last && (
+            <Btn tone="green" onClick={() => open(index + 1)}>
+              Nästa: {PARTS[index + 1]} <Icon name="arrow" />
+            </Btn>
+          )}
+          {canPlay && (
+            <Btn tone={last ? 'green' : 'white'} onClick={() => (stopSpeaking(), setPlaying(true))} className="whitespace-nowrap">
+              <Icon name="play" /> Spela filmen
+            </Btn>
+          )}
         </div>
       </div>
+
       <WordWorld key={`film-${index}-${version}`} start={frames[index] ?? START} onChange={(s) => update(index, s)} />
+      <div className="flex justify-center">
+        <button onClick={() => (sfx.tap(), setConfirmReset(true))} className="rounded-xl px-3 py-1.5 font-display text-sm font-semibold text-ink-soft hover:bg-white/60">
+          Börja om filmen
+        </button>
+      </div>
+      <Dialog open={confirmReset} onClose={() => setConfirmReset(false)} title="Börja om filmen?">
+        <p className="text-lg text-ink-soft">Då försvinner scenerna du har gjort. Böcker du har sparat finns kvar.</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
+          <Btn tone="white" onClick={() => setConfirmReset(false)}>
+            Nej, behåll
+          </Btn>
+          <Btn tone="pink" onClick={startOver}>
+            Ja, börja om
+          </Btn>
+        </div>
+      </Dialog>
       {playing && <FilmPlayer frames={made} onClose={() => setPlaying(false)} onSave={saveAsBook} />}
     </div>
   )

@@ -84,7 +84,7 @@ export function WordWorldScreen() {
           <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
             Ordmagi <span className="text-[#8448cc]">– orden styr världen</span>
           </h1>
-          <div className="grid w-full grid-cols-4 gap-1 rounded-2xl bg-white/80 p-1 shadow-[0_3px_0_rgba(0,0,0,0.1)] sm:w-auto" role="radiogroup" aria-label="Spelsätt">
+          <div className="grid w-full grid-cols-4 gap-1 rounded-2xl bg-white/45 p-1 sm:w-auto" role="radiogroup" aria-label="Spelsätt">
             {MODES.map((m) => (
               <button
                 key={m.id}
@@ -92,7 +92,7 @@ export function WordWorldScreen() {
                 aria-checked={mode === m.id}
                 onClick={() => mode !== m.id && switchMode(m.id)}
                 className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 font-display text-[13px] font-semibold leading-none sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-base ${
-                  mode === m.id ? 'bg-[#ffcf3f] text-ink shadow-inner' : 'text-ink-soft hover:bg-white'
+                  mode === m.id ? 'bg-white text-ink shadow-[0_3px_0_rgba(0,0,0,0.1)]' : 'text-ink-soft/80 hover:bg-white/60'
                 }`}
               >
                 <span aria-hidden className="text-lg leading-none sm:text-base">

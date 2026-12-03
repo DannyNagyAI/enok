@@ -113,7 +113,9 @@ test('Bildgåtan: copying the picture with words solves the riddle', async ({ pa
   }
   const sheet = page.locator('[role=status][aria-live=polite]')
   await expect(sheet).toContainText('Bilderna är likadana!', { timeout: 5000 })
-  await sheet.getByRole('button', { name: /Nästa gåta/ }).click({ force: true })
+  const nextBtn = sheet.getByRole('button', { name: /Nästa gåta/ })
+  await expect(nextBtn).toBeInViewport()
+  await nextBtn.click()
   await expect(page.getByText('Gåta 2')).toBeVisible()
 })
 
@@ -125,7 +127,7 @@ test('Ordfilm: scenes become a film and the film becomes a book', async ({ page 
   await page.getByRole('radio', { name: 'Ordfilm' }).click()
   await pick(page, 'Vem?', 'draken')
   // The middle starts as a copy of the beginning – change one word and the story moves on
-  await page.getByRole('button', { name: /Mitten\s*:\s*Tryck för att lägga till/ }).click()
+  await page.getByRole('button', { name: /Nästa: Mitten/ }).click()
   await expect.poll(() => words(page)).toBe('Draken sover.')
   await pick(page, 'Gör vad?', 'flyger')
   await expect(page.getByRole('button', { name: /Mitten\s*:\s*Draken flyger\./ })).toBeVisible()
@@ -140,4 +142,38 @@ test('Ordfilm: scenes become a film and the film becomes a book', async ({ page 
   await film.getByRole('button', { name: /Spara som bok/ }).click()
   await expect(page).toHaveURL(/#\/bok\//)
   await expect(page.getByText('Draken sover.').first()).toBeVisible()
+})
+
+test('Ordmagi shows the way: the right word group breathes, and Ledtråd goes question → glow → place', async ({ page }) => {
+  await fresh(page)
+  await page.goto('/#/ordmagi')
+  await expect(page.getByTestId('ww-mission')).toContainText('Få katten att hoppa.')
+  // Start on another tab so we can see the hint move the child to the right one
+  await page.getByRole('tab', { name: 'Vem?' }).click()
+  await expect(page.getByRole('tab', { name: 'Gör vad?' })).toHaveAttribute('data-next', 'true')
+
+  const hint = page.getByRole('button', { name: 'Ledtråd' })
+  await hint.click()
+  await expect(page.getByText('Vad gör katten?').filter({ visible: true }).first()).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Gör vad?' })).toHaveAttribute('aria-selected', 'true')
+  await hint.click()
+  await expect(page.getByText('Titta – ordet som lyser!').filter({ visible: true }).first()).toBeVisible()
+  await hint.click()
+  await expect.poll(() => words(page)).toBe('Katten hoppar.')
+  await expect(page.locator('[role=status][aria-live=polite]')).toContainText('Du fick det att hända!', { timeout: 5000 })
+})
+
+test('Ordfilm asks before it throws the film away', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'run once')
+  await fresh(page)
+  await page.goto('/#/ordmagi')
+  await page.getByRole('radio', { name: 'Ordfilm' }).click()
+  await expect(page.getByTestId('film-prompt')).toContainText('Vem handlar filmen om?')
+  await pick(page, 'Vem?', 'draken')
+  await page.getByRole('button', { name: 'Börja om filmen' }).click()
+  await page.getByRole('button', { name: 'Nej, behåll' }).click()
+  await expect.poll(() => words(page)).toBe('Draken sover.')
+  await page.getByRole('button', { name: 'Börja om filmen' }).click()
+  await page.getByRole('button', { name: 'Ja, börja om' }).click()
+  await expect.poll(() => words(page)).toBe('Katten sover.')
 })
