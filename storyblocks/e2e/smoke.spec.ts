@@ -11,6 +11,7 @@ const ROUTES: [string, RegExp | string][] = [
   ['hemligheter', 'Författarhemligheter'],
   ['hemligheter/lindgren', 'Börja med ett tokigt namn'],
   ['larare', 'För lärare'],
+  ['ordmagi', /Ordmagi/],
 ]
 
 test.describe('every screen loads cleanly', () => {

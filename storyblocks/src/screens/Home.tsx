@@ -24,6 +24,27 @@ interface GameCard {
 
 const CARDS: GameCard[] = [
   {
+    title: 'Ordmagi',
+    desc: 'Bygg en mening – och se den hända!',
+    route: 'ordmagi',
+    color: '#8448cc',
+    scene: {
+      bg: 'magic',
+      actors: [
+        { s: 'castle', x: 590, y: 285, size: 190 },
+        { s: 'dragon', x: 340, y: 225, size: 150, rot: -6 },
+      ],
+    },
+    overlay: (
+      <div className="flex gap-2">
+        <BlockLook text="Draken" cls="noun" size="md" />
+        <BlockLook text="flyger" cls="verb" size="md" />
+        <BlockLook text="över" cls="small" size="md" />
+        <BlockLook text="slottet" cls="noun" size="md" />
+      </div>
+    ),
+  },
+  {
     title: 'Bygg meningar',
     desc: 'Pussla, bygg och utveckla meningar.',
     route: 'meningar',
@@ -94,6 +115,7 @@ const CARDS: GameCard[] = [
 
 function useCardSay() {
   const sayers = {
+    ordmagi: useSay('Ordmagi. Bygg en mening – och se den hända!'),
     meningar: useSay('Bygg meningar. Pussla, bygg och utveckla meningar.'),
     ord: useSay('Lek med ord. Träna stavning, bokstäver och ord.'),
     saga: useSay('Skapa en saga. Bygg egna berättelser med bilder och ord.'),
@@ -209,10 +231,13 @@ export function Home() {
                 sfx.pop()
                 go(c.route)
               }}
-              className="group relative overflow-hidden rounded-[34px] bg-white p-3 text-left shadow-[var(--shadow-card)]"
+              className={`group relative overflow-hidden rounded-[34px] bg-white p-3 text-left shadow-[var(--shadow-card)] ${c.route === 'ordmagi' ? 'md:col-span-2' : ''}`}
             >
               <div className="relative overflow-hidden rounded-[26px]">
-                <SceneSvg scene={c.scene} animated={!calm} idle={!calm} className="block aspect-[16/8] w-full" />
+                <SceneSvg scene={c.scene} animated={!calm} idle={!calm} className={`block w-full ${c.route === 'ordmagi' ? 'aspect-[16/8] md:aspect-[16/5]' : 'aspect-[16/8]'}`} />
+                {c.route === 'ordmagi' && (
+                  <span className="absolute left-3 top-3 rounded-full bg-[#ffcf3f] px-3 py-1 font-display text-sm font-bold text-ink shadow">Nytt!<span className="sr-only">. </span></span>
+                )}
                 {c.overlay && <div aria-hidden="true" className="absolute bottom-3 left-3 scale-90 origin-bottom-left">{c.overlay}</div>}
                 {c.route === 'bocker' && books.length > 0 && (
                   <div className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 font-display font-semibold text-ink shadow">

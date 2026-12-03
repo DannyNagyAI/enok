@@ -48,13 +48,14 @@ import { hasSwedishVoice, speechSupported } from '../lib/speech'
 const LGR22 = [
   { area: 'Läsa och skriva', item: 'Sambandet mellan ljud och bokstav', where: 'Lek med ord: Pussla ordet, Lyssna och bygg, Bokstaven som saknas' },
   { area: 'Läsa och skriva', item: 'Stor och liten bokstav, punkt, frågetecken och utropstecken', where: 'Bygg meningar: Stor bokstav & tecken, Bygg en mening' },
-  { area: 'Läsa och skriva', item: 'Meningsbyggnad: ordföljd (verbet på andra plats) och att binda ihop meningar med sambandsord', where: 'Bygg meningar: Slå ihop meningar, Bygg en mening (Plötsligt…, På natten…)' },
+  { area: 'Läsa och skriva', item: 'Meningsbyggnad: ordföljd (verbet på andra plats) och att binda ihop meningar med sambandsord', where: 'Bygg meningar: Slå ihop meningar, Bygg en mening (Plötsligt…, På natten…) · Ordmagi: Vem?, Gör vad?, Hur? och Var? bygger ihop en mening' },
   { area: 'Läsa och skriva', item: 'Stavning av vanliga ord', where: 'Lek med ord: Stavning, Pussla ordet · Skriv själv' },
   { area: 'Läsa och skriva', item: 'Strategier för att skriva olika typer av texter, t.ex. berättande och beskrivande', where: 'Skapa en saga (början–mitten–slut) · Beskriv bilden' },
   { area: 'Läsa och skriva', item: 'Skapande av texter där ord och bild samspelar', where: 'Skapa en saga · Min egen bok' },
   { area: 'Läsa och skriva', item: 'Skriva med digitala verktyg', where: 'Skriv själv · Skapa en saga (Skriv själv-läge)' },
   { area: 'Berättande texter', item: 'Berättande texters uppbyggnad med inledning, händelseförlopp och avslutning', where: 'Skapa en saga: Början, Mitten, Slutet' },
-  { area: 'Språkbruk', item: 'Ord och begrepp – ordförråd, sammansatta ord, rim', where: 'Lek med ord: Ord och bild, Sammansatta ord, Rim · Ordet som saknas' },
+  { area: 'Språkbruk', item: 'Ord och begrepp – ordförråd, sammansatta ord, rim', where: 'Lek med ord: Ord och bild, Sammansatta ord, Rim · Ordet som saknas · Ordmagi: verb, adjektiv och lägesord blir synliga i bilden' },
+  { area: 'Läsa och skriva', item: 'Lässtrategier – att förstå och tolka texter', where: 'Ordmagi: uppdragen (läs instruktionen, gör det texten säger)' },
   { area: 'Tala, lyssna och samtala', item: 'Lyssna och återberätta', where: 'Uppläsning av ord, meningar och böcker' },
 ]
 

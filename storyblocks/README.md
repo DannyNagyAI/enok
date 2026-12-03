@@ -46,7 +46,8 @@ Kom i gång som lärare: öppna **För lärare** längst ner på startsidan → 
 | Del | Innehåll |
 |---|---|
 | **Bygg meningar** | 38 övningar i 9 typer: bygg en mening (inkl. omvänd ordföljd – *Plötsligt hoppar grodan.*), slå ihop meningar, ordet som saknas, gör meningen längre, tokiga meningar, stor bokstav & tecken, min egen mening (välj ord – bilden byggs live), beskriv bilden, skriv själv |
-| **Fyra stödnivåer** | 🧩 Pussel · ✏️ Fyll i · 💡 Stödord + meningsstart · 🚀 Själv. Kan bytas mitt i en övning – det barnet redan lagt/skrivit följer med |
+| **Ordmagi** | *Orden styr världen.* Barnet bygger en mening och bilden gör exakt det meningen säger: verb blir rörelse (sover, hoppar, flyger …), adjektiv blir utseende (stora, lilla, röda, glada …), småord blir plats (på, under, bakom …), och *i rymden* byter värld. Rätt *den/det* läggs till automatiskt. 10 uppdrag ("Få den lilla musen att dansa") med bockar per ordklass – aldrig rött – plus fri lek. Helt deterministiskt: en liten ordlista, ingen AI |
+| **Fyra stödnivåer** | 🧩 Pussel · ✏️ Fyll i · 📚 Stödord + meningsstart · 🚀 Själv. Kan bytas mitt i en övning – det barnet redan lagt/skrivit följer med |
 | **Lek med ord** | 20 övningar: pussla ordet, bokstaven som saknas, ord och bild, sammansatta ord, lyssna och bygg, stavning, rim. Vokaler och konsonanter har egna färger |
 | **Skapa en saga** | 6 teman (3 markerade som äventyr), 3 eller 6 scener, en scen i taget. Bakgrunder, stickers som kan dras, flyttas, roteras, förstoras, vändas. Placerade stickers blir ordblock ("Från bilden"). Början/mitten/slut-guide |
 | **Min egen bok** | Bokanimation, titel, författare (valfritt), omslagsdesign, bläddringsbar läsare med uppläsning, redigera senare, lokal bokhylla |
@@ -73,9 +74,9 @@ Allt körs automatiskt på GitHub vid varje push (`.github/workflows/storyblocks
 | Kontroll | Kommando | Vad den säkrar |
 |---|---|---|
 | Typkontroll | `npx tsc -b && npm run typecheck:server` | App och server kompilerar utan typfel |
-| Facit och stigen | `npm run check` | Varje övning går att lösa med sina block; stigen pekar på riktiga övningar |
+| Facit, stigen och Ordmagi | `npm run check` | Varje övning går att lösa med sina block; stigen pekar på riktiga övningar; varje Ordmagi-ord har en bild, varje uppdrag går att klara och *den/det* blir rätt |
 | Säkerhetstester (API) | `npm run test:server` | 32 tester: behörighet, CSRF, låsning, GDPR-radering, validering |
-| Webbläsartester | `npm run test:e2e` | 100 tester på dator, mobil och iPad: alla skärmar utan fel eller sidledsscroll, alla övningsflöden, sagobok → PDF, stigen, landningssidan, att övningen får plats på skärmen, att uppläsningen aldrig säger samma sak två gånger |
+| Webbläsartester | `npm run test:e2e` | 115 tester på dator, mobil och iPad: alla skärmar utan fel eller sidledsscroll, alla övningsflöden, att Ordmagi-bilden följer meningen, sagobok → PDF, stigen, landningssidan, att övningen får plats på skärmen, att uppläsningen aldrig säger samma sak två gånger |
 | Tillgänglighet | (ingår i `test:e2e`) | axe-granskning (WCAG 2.1 A/AA) av alla huvudskärmar – inga allvarliga fel |
 | Skolflöde | `npm run test:e2e:server` | Lärare → klass → elev → bildinloggning → egen övning → bok → utloggning raderar → inloggning återställer |
 | Beroenden | `npm audit` | Inga kända sårbarheter |

@@ -62,5 +62,28 @@ for (const st of ALL_STONES) {
   const pool = st.kind === 'sentences' ? SENTENCES : WORDS
   for (const id of st.ids) if (!pool.some((x) => x.id === id)) fail(st.id, `unknown exercise ${id}`)
 }
+// Ordmagi: every word must exist as a picture, every mission must be reachable and not already solved.
+{
+  const { SUBJECTS, PLACES, MISSIONS, START, ADJ_MAP, VERB_MAP, WORLD_MAP, PREPS, missionDone, sentence, toggleAdj } = await import('../src/lib/wordworld.ts')
+  const { STICKER_MAP } = await import('../src/art/stickers.tsx')
+  for (const id of [...SUBJECTS, ...PLACES]) if (!STICKER_MAP[id]) fail('ordmagi', `figuren ${id} finns inte`)
+  for (const m of MISSIONS) {
+    const g = m.goal
+    if (missionDone(m, START)) fail(m.id, 'uppdraget är redan klart från start')
+    if (g.subject && !(SUBJECTS as readonly string[]).includes(g.subject)) fail(m.id, `${g.subject} går inte att välja som Vem`)
+    if (g.place && !(PLACES as readonly string[]).includes(g.place)) fail(m.id, `${g.place} går inte att välja som plats`)
+    if (g.verb && !VERB_MAP[g.verb]) fail(m.id, `verbet ${g.verb} saknas`)
+    if (g.prep && !PREPS.some((p) => p.id === g.prep)) fail(m.id, `${g.prep} saknas`)
+    if (g.world && !WORLD_MAP[g.world]) fail(m.id, `världen ${g.world} saknas`)
+    for (const a of g.adjs ?? []) if (!ADJ_MAP[a]) fail(m.id, `adjektivet ${a} saknas`)
+  }
+  // Grammar spot checks: den/det + adjective + definite noun
+  const s1 = sentence(toggleAdj({ ...START, subject: 'castle' }, 'stora'))
+  if (s1 !== 'Det stora slottet sover.') fail('ordmagi', `fel grammatik: ${s1}`)
+  const s2 = sentence(toggleAdj({ ...START, subject: 'dragon' }, 'röda'))
+  if (s2 !== 'Den röda draken sover.') fail('ordmagi', `fel grammatik: ${s2}`)
+  console.log(`Ordmagi: ${SUBJECTS.length} figurer, ${MISSIONS.length} uppdrag kontrollerade`)
+}
+
 console.log(`${ALL_STONES.length} stenar på stigen. ${SENTENCES.length} meningsövningar, ${WORDS.length} ordövningar – ${bad ? bad + ' fel' : 'alla OK'}`)
 process.exit(bad ? 1 : 0)

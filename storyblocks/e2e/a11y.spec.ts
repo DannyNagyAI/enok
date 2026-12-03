@@ -17,6 +17,7 @@ const SCREENS: [string, (p: import('@playwright/test').Page) => Promise<void>][]
   ['mina böcker', async (p) => void (await p.goto('/#/bocker'))],
   ['författarhemligheter', async (p) => void (await p.goto('/#/hemligheter'))],
   ['för lärare', async (p) => void (await p.goto('/#/larare'))],
+  ['ordmagi', async (p) => void (await p.goto('/#/ordmagi'))],
 ]
 
 for (const [name, open] of SCREENS) {

@@ -11,6 +11,7 @@ import { Teacher } from './screens/Teacher'
 import { Gallery } from './screens/Gallery'
 import { StudentLogin } from './screens/Login'
 import { PathScreen } from './screens/Path'
+import { WordWorldScreen } from './screens/WordWorldScreen'
 import { AccountProvider } from './lib/account'
 
 function Routes({ r }: { r: string[] }) {
@@ -34,6 +35,8 @@ function Routes({ r }: { r: string[] }) {
       return <StudentLogin />
     case 'stig':
       return <PathScreen />
+    case 'ordmagi':
+      return <WordWorldScreen />
     case 'galleri':
       return <Gallery />
     default:

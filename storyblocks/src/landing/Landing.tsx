@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { SceneSvg, Sticker, type SceneSpec } from '../art/Scene'
 import { SentenceBuilder } from '../components/SentenceBuilder'
+import { WordWorld } from '../components/WordWorld'
 import { BlockLook } from '../components/WordBlock'
 import { Btn, Icon } from '../components/ui'
 import { SENTENCE_MAP } from '../data/sentences'
@@ -273,6 +274,9 @@ export function Landing() {
             <a href="#sa-funkar-det" className="hover:text-ink">
               Så funkar det
             </a>
+            <a href="#ordmagi" className="hover:text-ink">
+              Ordmagi
+            </a>
             <a href="#npf" className="hover:text-ink">
               NPF
             </a>
@@ -356,6 +360,43 @@ export function Landing() {
           </p>
         </Reveal>
       </Section>
+
+      {/* ORDMAGI – grammar you can see */}
+      <section id="ordmagi" className="scroll-mt-16 bg-gradient-to-b from-[#2b2f4a] to-[#3d2f6b] px-4 py-16 text-white sm:px-6 md:py-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
+            <div>
+              <span className="inline-block rounded-full bg-[#ffcf3f] px-3 py-1 font-display text-sm font-bold text-ink">Nytt: Ordmagi</span>
+              <div className="mt-4">
+                <H2 light>Orden styr världen.</H2>
+              </div>
+              <p className="mt-4 max-w-xl text-[19px] leading-relaxed text-white/80">
+                Barnet bygger en mening – och bilden gör exakt det meningen säger. Byt <i>sover</i> mot <i>hoppar</i>, och katten hoppar. Lägg till <i>stora</i>, och den växer.
+                Ingen behöver förklara vad ett adjektiv är. Barnet ser det.
+              </p>
+              <ul className="mt-6 grid gap-3 text-[17px]">
+                {(
+                  [
+                    ['verb', 'Verb', 'vad någon gör – rörelsen'],
+                    ['adj', 'Adjektiv', 'hur något ser ut – storlek och färg'],
+                    ['small', 'Småord', 'var något är – på, under, bakom'],
+                    ['noun', 'Substantiv', 'vem det handlar om'],
+                  ] as const
+                ).map(([cls, name, what]) => (
+                  <li key={cls} className="flex items-center gap-3">
+                    <BlockLook text={name} cls={cls} size="md" className="!h-9 !min-w-0 !text-base" />
+                    <span className="text-white/85">= {what}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 max-w-xl text-[15px] text-white/60">Allt är förutsägbart: varje ord har en tydlig effekt, utan AI som hittar på. Även tokiga meningar blir rätt – &quot;Tårtan dansar på draken&quot; gör precis det.</p>
+            </div>
+            <div className="paper-card rounded-[32px] p-3 text-ink sm:p-4" data-testid="landing-ordmagi">
+              <WordWorld embedded />
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* HOW */}
       <Section id="sa-funkar-det" className="bg-[#f1f7ff]">
