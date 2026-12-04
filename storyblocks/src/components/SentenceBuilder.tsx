@@ -335,7 +335,8 @@ export interface BuilderProps {
   ex: SentenceExercise
   level: SupportLevel
   onLevel: (l: SupportLevel) => void
-  onNext: (sentence: string) => void
+  /** meta: how much help it took – for the teacher's Lärlogg */
+  onNext: (sentence: string, meta?: { hints: number; tries: number }) => void
   nextLabel?: string
   /** render inside another page (one column, inline feedback) */
   embedded?: boolean
@@ -428,6 +429,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
   const [quiet, setQuiet] = useState(false)
   const [hintSlot, setHintSlot] = useState<number | null>(null)
   const hintStep = useRef<{ i: number; step: number }>({ i: -1, step: 0 })
+  const used = useRef({ hints: 0, tries: 0 })
   const [dropped, setDropped] = useState<string | null>(null)
   const karaoke = useKaraoke()
   const scene = useSceneFor(ex, board)
@@ -657,6 +659,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
         setTryMsg('Bra! Kan du göra den ännu längre? Lägg till ett ord.')
         return
       }
+      used.current.tries++
       sfx.hmm()
       setMood('think')
       setReview(false)
@@ -705,6 +708,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
 
   const hint = () => {
     if (done) return
+    used.current.hints++
     sfx.sparkle()
     if (cfg.mode === 'choose') {
       const empty = board.slots.findIndex((s) => s === null)
@@ -937,7 +941,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
       {demoTarget && <GhostHand show from={demoTarget.from} to={demoTarget.to} />}
       <FeedbackSheet inline={E} open={done} tone="success" title={praiseText} text={sentence} speakBody={false}>
         <NextPulse>
-          <Btn tone="green" size="lg" onClick={() => onNext(sentence)} autoFocus>
+          <Btn tone="green" size="lg" onClick={() => onNext(sentence, used.current)} autoFocus>
             {nextLabel ?? 'Nästa'} <Icon name="arrow" />
           </Btn>
         </NextPulse>
@@ -1055,6 +1059,7 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const [fix, setFix] = useState<null | 'cap' | 'punct'>(null)
   const [praiseText, setPraiseText] = useState('')
   const ref = useRef<HTMLTextAreaElement>(null)
+  const tries = useRef(0)
   const karaoke = useKaraoke()
 
   useEffect(() => {
@@ -1089,6 +1094,7 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   }
 
   const finish = () => {
+    tries.current++
     const t = text.trim()
     const words = t.replace(/[.!?,]/g, ' ').split(/\s+/).filter(Boolean)
     if (words.length < 2) {
@@ -1216,7 +1222,7 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
 
       <FeedbackSheet open={done} tone="success" title={praiseText} text={text.trim()} speakBody={false}>
         <NextPulse>
-          <Btn tone="green" size="lg" onClick={() => onNext(text.trim())} autoFocus>
+          <Btn tone="green" size="lg" onClick={() => onNext(text.trim(), { hints: 0, tries: Math.max(0, tries.current - 1) })} autoFocus>
             {nextLabel ?? 'Nästa'} <Icon name="arrow" />
           </Btn>
         </NextPulse>

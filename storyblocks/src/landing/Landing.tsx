@@ -6,6 +6,8 @@ import { WordWorld, WorldScene } from '../components/WordWorld'
 import { FilmPlayer } from '../components/WordFilm'
 import { makeRiddle, sentence, type WorldState } from '../lib/wordworld'
 import { sfx } from '../lib/sound'
+import { WordLangContext, type Lang } from '../lib/wordworld-lang'
+import { LangPicker } from '../components/LangPicker'
 import { BlockLook } from '../components/WordBlock'
 import { Btn, Icon } from '../components/ui'
 import { SENTENCE_MAP } from '../data/sentences'
@@ -281,6 +283,8 @@ function OrdmagiDemo({ mode, setMode }: { mode: DemoMode; setMode: (m: DemoMode)
   const [round, setRound] = useState(0)
   const [solved, setSolved] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const [lang, setLang] = useState<Lang>('sv')
+  const parts = { sv: ['Början', 'Mitten', 'Slut'], nb: ['Starten', 'Midten', 'Slutten'], en: ['Beginning', 'Middle', 'End'] }[lang]
   const tabs: [DemoMode, string][] = [
     ['fri', '✨ Fri lek'],
     ['gata', '🔍 Bildgåta'],
@@ -293,6 +297,7 @@ function OrdmagiDemo({ mode, setMode }: { mode: DemoMode; setMode: (m: DemoMode)
     setRound((n) => n + 1)
   }
   return (
+    <WordLangContext.Provider value={lang}>
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#e9eefb] p-1" role="radiogroup" aria-label="Testa Ordmagi">
         {tabs.map(([id, label]) => (
@@ -306,6 +311,10 @@ function OrdmagiDemo({ mode, setMode }: { mode: DemoMode; setMode: (m: DemoMode)
             {label}
           </button>
         ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <span className="font-display text-sm font-semibold text-ink-soft">Samma bild, tre språk:</span>
+        <LangPicker lang={lang} onChange={setLang} label="Språk i demon" className="!bg-[#e9eefb]" />
       </div>
       {mode === 'fri' && <WordWorld embedded />}
       {mode === 'gata' && (
@@ -326,9 +335,9 @@ function OrdmagiDemo({ mode, setMode }: { mode: DemoMode; setMode: (m: DemoMode)
           <div className="grid grid-cols-3 gap-2">
             {DEMO_FILM.map((f, i) => (
               <figure key={i} className="overflow-hidden rounded-2xl bg-white shadow-[0_3px_0_rgba(0,0,0,0.08)]">
-                <WorldScene state={f} still label={sentence(f)} className="block aspect-[16/10] w-full" />
+                <WorldScene state={f} still label={sentence(f, lang)} className="block aspect-[16/10] w-full" />
                 <figcaption className="px-2 py-1.5 text-[13px] leading-snug">
-                  <b className="font-display">{['Början', 'Mitten', 'Slut'][i]}:</b> {sentence(f)}
+                  <b className="font-display">{parts[i]}:</b> {sentence(f, lang)}
                 </figcaption>
               </figure>
             ))}
@@ -343,6 +352,7 @@ function OrdmagiDemo({ mode, setMode }: { mode: DemoMode; setMode: (m: DemoMode)
         </div>
       )}
     </div>
+    </WordLangContext.Provider>
   )
 }
 
@@ -492,7 +502,7 @@ export function Landing() {
                   <p className="mt-1 text-[15px] text-white/75">Början, mitten och slut blir en liten film med ridå och uppläsning – och sedan en bok att skriva ut.</p>
                 </button>
               </div>
-              <p className="mt-6 max-w-xl text-[15px] text-white/60">Allt är förutsägbart: varje ord har en tydlig effekt, utan AI som hittar på. Även tokiga meningar blir rätt – &quot;Tårtan dansar på draken&quot; gör precis det.</p>
+              <p className="mt-6 max-w-xl text-[15px] text-white/60">Allt är förutsägbart: varje ord har en tydlig effekt, utan AI som hittar på. Även tokiga meningar blir rätt – &quot;Tårtan dansar på draken&quot; gör precis det. Och samma motor talar norska och engelska: byt språk i demon, bilden står kvar.</p>
             </div>
             <div className="paper-card scroll-mt-20 rounded-[32px] [grid-area:c] p-3 text-ink sm:p-4" data-testid="landing-ordmagi">
               <OrdmagiDemo mode={demo} setMode={setDemo} />

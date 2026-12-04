@@ -10,12 +10,34 @@ import { load, save } from '../lib/storage'
 import { newBook, saveBook } from '../lib/books'
 import { go } from '../lib/router'
 import { START, sentence, toBookScene, tokens, type WorldState } from '../lib/wordworld'
+import { speechLang, useWordLang, type Lang } from '../lib/wordworld-lang'
 
 /* Ordfilm: three sentences – a beginning, a middle and an end – become a little film.
    The child changes a word or two between scenes and sees the story move. */
 
-const PARTS = ['Början', 'Mitten', 'Slutet'] as const
-const PROMPTS = ['Vem handlar filmen om? Var är den?', 'Vad händer sen? Byt ett ord!', 'Hur slutar det? Byt ett ord till!']
+const FILM: Record<Lang, { parts: string[]; prompts: string[]; presents: string; title: string; end: string; scene: string; again: string; save: string; done: string; later: string; next: string; play: string; restart: string; restartQ: string; restartText: string; keep: string; yes: string; scenes: string }> = {
+  sv: {
+    parts: ['Början', 'Mitten', 'Slutet'],
+    prompts: ['Vem handlar filmen om? Var är den?', 'Vad händer sen? Byt ett ord!', 'Hur slutar det? Byt ett ord till!'],
+    presents: 'Storyblocks presenterar', title: 'Min ordfilm', end: 'Slut', scene: 'Scen', again: 'Spela igen', save: 'Spara som bok', done: 'Klar',
+    later: 'Kommer sen', next: 'Nästa', play: 'Spela filmen', restart: 'Börja om filmen', restartQ: 'Börja om filmen?',
+    restartText: 'Då försvinner scenerna du har gjort. Böcker du har sparat finns kvar.', keep: 'Nej, behåll', yes: 'Ja, börja om', scenes: 'Filmens scener',
+  },
+  nb: {
+    parts: ['Starten', 'Midten', 'Slutten'],
+    prompts: ['Hvem handler filmen om? Hvor er den?', 'Hva skjer så? Bytt et ord!', 'Hvordan slutter det? Bytt et ord til!'],
+    presents: 'Storyblocks presenterer', title: 'Min ordfilm', end: 'Slutt', scene: 'Scene', again: 'Spill igjen', save: 'Lagre som bok', done: 'Ferdig',
+    later: 'Kommer senere', next: 'Neste', play: 'Spill filmen', restart: 'Start filmen på nytt', restartQ: 'Starte filmen på nytt?',
+    restartText: 'Da forsvinner scenene du har laget. Bøker du har lagret, blir værende.', keep: 'Nei, behold', yes: 'Ja, start på nytt', scenes: 'Filmens scener',
+  },
+  en: {
+    parts: ['Beginning', 'Middle', 'End'],
+    prompts: ['Who is the film about? Where are they?', 'What happens next? Change a word!', 'How does it end? Change one more word!'],
+    presents: 'Storyblocks presents', title: 'My word film', end: 'The End', scene: 'Scene', again: 'Play again', save: 'Save as a book', done: 'Done',
+    later: 'Coming soon', next: 'Next', play: 'Play the film', restart: 'Start the film over', restartQ: 'Start the film over?',
+    restartText: 'The scenes you made will disappear. Books you have saved will stay.', keep: 'No, keep it', yes: 'Yes, start over', scenes: 'The film’s scenes',
+  },
+}
 type Frames = (WorldState | null)[]
 
 /* ------------------------------------------------------------------ */
@@ -35,6 +57,8 @@ function Curtain({ open, calm }: { open: boolean; calm: boolean }) {
 
 export function FilmPlayer({ frames, onClose, onSave }: { frames: WorldState[]; onClose: () => void; onSave?: () => void }) {
   const { calm } = useSettings()
+  const lang = useWordLang()
+  const T = FILM[lang]
   // -1 = title card, frames.length = the end
   const [step, setStep] = useState(-1)
   const [word, setWord] = useState(-1)
@@ -67,7 +91,7 @@ export function FilmPlayer({ frames, onClose, onSave }: { frames: WorldState[]; 
       return clear
     }
     const s = frames[step]
-    const toks = tokens(s)
+    const toks = tokens(s, lang)
     let spoken = false
     let shown = false
     let alive = true
@@ -75,8 +99,9 @@ export function FilmPlayer({ frames, onClose, onSave }: { frames: WorldState[]; 
     later(() => {
       if (step > 0) sfx.whoosh()
       toks.forEach((_, i) => later(() => setWord(i), 300 + i * 430))
-      speak(sentence(s), {
+      speak(sentence(s, lang), {
         force: true,
+        lang: speechLang(lang),
         onEnd: () => {
           spoken = true
           next()
@@ -113,7 +138,7 @@ export function FilmPlayer({ frames, onClose, onSave }: { frames: WorldState[]; 
 
   const scene = step >= 0 && !end ? frames[step] : null
   return (
-    <div role="dialog" aria-modal="true" aria-label="Ordfilm" className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-[radial-gradient(circle_at_50%_30%,#2d3156,#12142a)] p-3 sm:p-6">
+    <div role="dialog" aria-modal="true" aria-label={lang === 'en' ? 'Word film' : 'Ordfilm'} className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-[radial-gradient(circle_at_50%_30%,#2d3156,#12142a)] p-3 sm:p-6">
       <IconBtn icon="close" label="Stäng filmen" onClick={close} className="absolute right-3 top-3 z-30" />
       <div className="relative w-full overflow-hidden rounded-[24px] border-[6px] border-[#2b2f4a] bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]" style={{ maxWidth: 'min(1100px, calc((100dvh - 190px) * 1.6))' }}>
         <div className="relative aspect-[16/10]">
@@ -136,8 +161,8 @@ export function FilmPlayer({ frames, onClose, onSave }: { frames: WorldState[]; 
             {(step === -1 || end) && (
               <motion.div key={end ? 'end' : 'title'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-30 grid place-items-center text-center">
                 <div>
-                  <div className="font-display text-sm font-semibold uppercase tracking-[0.3em] text-[#ffd24d] sm:text-base">{end ? '' : 'Storyblocks presenterar'}</div>
-                  <div className="mt-2 font-display text-5xl font-bold text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.4)] sm:text-7xl">{end ? 'Slut' : 'Min ordfilm'}</div>
+                  <div className="font-display text-sm font-semibold uppercase tracking-[0.3em] text-[#ffd24d] sm:text-base">{end ? '' : T.presents}</div>
+                  <div className="mt-2 font-display text-5xl font-bold text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.4)] sm:text-7xl">{end ? T.end : T.title}</div>
                   {!end && <div className="mt-3 text-lg text-white/80">✦ ✦ ✦</div>}
                 </div>
               </motion.div>
@@ -146,7 +171,7 @@ export function FilmPlayer({ frames, onClose, onSave }: { frames: WorldState[]; 
           <Curtain open={step >= 0 && !end} calm={calm} />
           {scene && (
             <div className="absolute left-3 top-3 z-10 rounded-full bg-black/55 px-3 py-1 font-display text-sm font-semibold text-white">
-              {PARTS[step] ?? `Scen ${step + 1}`}
+              {T.parts[step] ?? `${T.scene} ${step + 1}`}
             </div>
           )}
         </div>
@@ -162,15 +187,15 @@ export function FilmPlayer({ frames, onClose, onSave }: { frames: WorldState[]; 
         {end && (
           <div className="flex flex-wrap justify-center gap-3">
             <Btn tone="orange" size="lg" onClick={replay}>
-              <Icon name="restart" /> Spela igen
+              <Icon name="restart" /> {T.again}
             </Btn>
             {onSave && (
               <Btn tone="white" size="lg" onClick={onSave}>
-                <Icon name="book" /> Spara som bok
+                <Icon name="book" /> {T.save}
               </Btn>
             )}
             <Btn tone="green" size="lg" onClick={close}>
-              Klar
+              {T.done}
             </Btn>
           </div>
         )}
@@ -212,9 +237,9 @@ export function FilmMaker() {
   const saveAsBook = () => {
     const book = newBook(
       'magic',
-      made.map((s) => ({ scene: toBookScene(s), text: sentence(s), tokens: tokens(s).map((t) => t.text), mode: 'blocks' as const })),
+      made.map((s) => ({ scene: toBookScene(s), text: sentence(s, lang), tokens: tokens(s, lang).map((t) => t.text), mode: 'blocks' as const })),
     )
-    book.title = 'Min ordfilm'
+    book.title = T.title
     book.cover = { ...book.cover, sticker: made[0].subject }
     saveBook(book)
     sfx.success()
@@ -224,9 +249,13 @@ export function FilmMaker() {
 
   const [confirmReset, setConfirmReset] = useState(false)
   const { settings } = useSettings()
+  const lang = useWordLang()
+  const T = FILM[lang]
+  const PARTS = T.parts
+  const PROMPTS = T.prompts
   // Each part asks one clear question – read aloud when the child arrives at it
   useEffect(() => {
-    if (settings.autoRead) speak(`${PARTS[index]}. ${PROMPTS[index]}`)
+    if (settings.autoRead) speak(`${PARTS[index]}. ${PROMPTS[index]}`, { lang: speechLang(lang) })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, version])
 
@@ -245,7 +274,7 @@ export function FilmMaker() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-stretch gap-2 sm:gap-3" role="list" aria-label="Filmens scener">
+      <div className="flex items-stretch gap-2 sm:gap-3" role="list" aria-label={T.scenes}>
         {PARTS.map((p, i) => {
           const f = frames[i]
           const can = !!f || !!frames[i - 1]
@@ -272,7 +301,7 @@ export function FilmMaker() {
                     <Icon name="plus" size={30} />
                   </span>
                 )}
-                <span className="line-clamp-2 min-h-[2.6em] px-2 py-1.5 text-xs leading-snug text-ink-soft sm:text-sm">{f ? sentence(f) : 'Kommer sen'}</span>
+                <span className="line-clamp-2 min-h-[2.6em] px-2 py-1.5 text-xs leading-snug text-ink-soft sm:text-sm">{f ? sentence(f, lang) : T.later}</span>
               </button>
             </div>
           )
@@ -281,7 +310,7 @@ export function FilmMaker() {
 
       {/* One question, one next step */}
       <div className="flex flex-wrap items-center gap-3 rounded-[22px] bg-white/85 px-3 py-2.5 shadow-[0_3px_0_rgba(0,0,0,0.08)]" data-testid="film-prompt">
-        <button onClick={() => speak(`${PARTS[index]}. ${PROMPTS[index]}`, { force: true })} className="flex min-w-0 flex-1 items-center gap-2 text-left font-display text-lg font-bold text-ink sm:text-xl">
+        <button onClick={() => speak(`${PARTS[index]}. ${PROMPTS[index]}`, { force: true, lang: speechLang(lang) })} className="flex min-w-0 flex-1 items-center gap-2 text-left font-display text-lg font-bold text-ink sm:text-xl">
           <span className="shrink-0 rounded-full bg-[#ffcf3f] px-2.5 py-0.5 text-sm">
             {index + 1}. {PARTS[index]}
           </span>
@@ -291,12 +320,12 @@ export function FilmMaker() {
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
           {!last && (
             <Btn tone="green" onClick={() => open(index + 1)}>
-              Nästa: {PARTS[index + 1]} <Icon name="arrow" />
+              {T.next}: {PARTS[index + 1]} <Icon name="arrow" />
             </Btn>
           )}
           {canPlay && (
             <Btn tone={last ? 'green' : 'white'} onClick={() => (stopSpeaking(), setPlaying(true))} className="whitespace-nowrap">
-              <Icon name="play" /> Spela filmen
+              <Icon name="play" /> {T.play}
             </Btn>
           )}
         </div>
@@ -305,17 +334,17 @@ export function FilmMaker() {
       <WordWorld key={`film-${index}-${version}`} start={frames[index] ?? START} onChange={(s) => update(index, s)} />
       <div className="flex justify-center">
         <button onClick={() => (sfx.tap(), setConfirmReset(true))} className="rounded-xl px-3 py-1.5 font-display text-sm font-semibold text-ink-soft hover:bg-white/60">
-          Börja om filmen
+          {T.restart}
         </button>
       </div>
-      <Dialog open={confirmReset} onClose={() => setConfirmReset(false)} title="Börja om filmen?">
-        <p className="text-lg text-ink-soft">Då försvinner scenerna du har gjort. Böcker du har sparat finns kvar.</p>
+      <Dialog open={confirmReset} onClose={() => setConfirmReset(false)} title={T.restartQ}>
+        <p className="text-lg text-ink-soft">{T.restartText}</p>
         <div className="mt-5 flex flex-wrap justify-end gap-3">
           <Btn tone="white" onClick={() => setConfirmReset(false)}>
-            Nej, behåll
+            {T.keep}
           </Btn>
           <Btn tone="pink" onClick={startOver}>
-            Ja, börja om
+            {T.yes}
           </Btn>
         </div>
       </Dialog>

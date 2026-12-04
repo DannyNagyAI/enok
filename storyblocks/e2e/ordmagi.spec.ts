@@ -110,6 +110,12 @@ test('the landing page has a playable Ordmagi', async ({ page }, info) => {
   await demo.getByRole('button', { name: /En gåta till/ }).click()
   await expect(demo.getByRole('status')).toHaveCount(0)
 
+  // The demo switches language – same picture, new words
+  await demo.getByRole('radio', { name: /Fri lek/ }).click()
+  await demo.getByRole('radio', { name: /English/ }).click()
+  await expect(demo.getByTestId('ww-sentence')).toContainText('The')
+  await demo.getByRole('radio', { name: /Svenska/ }).click()
+
   // …and a ready-made Ordfilm can be played
   await demo.getByRole('radio', { name: /Ordfilm/ }).click()
   await demo.getByRole('button', { name: /Spela filmen/ }).click()
@@ -195,4 +201,36 @@ test('Ordfilm asks before it throws the film away', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Börja om filmen' }).click()
   await page.getByRole('button', { name: 'Ja, börja om' }).click()
   await expect.poll(() => words(page)).toBe('Katten sover.')
+})
+
+test('Ordmagi speaks Swedish, Norwegian and English – the picture stays, only the words change', async ({ page }) => {
+  await fresh(page)
+  await page.goto('/#/ordmagi')
+  await page.getByRole('radio', { name: 'Fri lek' }).click()
+  await pick(page, 'Vem?', 'draken')
+  await pick(page, 'Hur?', 'stora')
+  await pick(page, 'Gör vad?', 'flyger')
+  await pick(page, 'Var?', 'över')
+  await pick(page, 'Var?', 'slottet')
+  await expect.poll(() => words(page)).toBe('Den stora draken flyger över slottet.')
+
+  await page.getByRole('radio', { name: /Norsk/ }).click()
+  await expect.poll(() => words(page)).toBe('Den store dragen flyr over slottet.')
+  await expect(page.getByRole('tab', { name: 'Hvem?' })).toBeVisible()
+  await expect(subject(page)).toHaveAttribute('data-sticker', 'dragon')
+
+  await page.getByRole('radio', { name: /English/ }).click()
+  await expect.poll(() => words(page)).toBe('The big dragon flies over the castle.')
+  await expect(subject(page)).toHaveAttribute('data-sticker', 'dragon')
+  await expect(place(page)).toHaveAttribute('data-sticker', 'castle')
+  // Playing in English works like in Swedish
+  await pick(page, 'Does what?', 'swims')
+  await expect.poll(() => words(page)).toBe('The big dragon swims over the castle.')
+
+  // The language is remembered, and the missions follow it
+  await page.reload()
+  await page.getByRole('radio', { name: 'Missions' }).click()
+  await expect(page.getByTestId('ww-mission')).toContainText('Make the cat jump.')
+  await page.getByRole('radio', { name: /Svenska/ }).click()
+  await expect(page.getByTestId('ww-mission')).toContainText('Få katten att hoppa.')
 })

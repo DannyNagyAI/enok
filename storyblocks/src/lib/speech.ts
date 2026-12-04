@@ -2,6 +2,21 @@
 let enabled = true
 let voice: SpeechSynthesisVoice | null = null
 let voicesLoaded = false
+/** Voices for other languages (Ordmagi in Norwegian and English), picked on demand */
+const otherVoices = new Map<string, SpeechSynthesisVoice | null>()
+
+function voiceFor(lang: string): SpeechSynthesisVoice | null {
+  if (otherVoices.has(lang)) return otherVoices.get(lang)!
+  const all = window.speechSynthesis.getVoices()
+  if (!all.length) return null
+  const base = lang.slice(0, 2).toLowerCase()
+  // Norwegian voices are tagged nb, no or nn
+  const want = base === 'nb' ? ['nb', 'no', 'nn'] : [base]
+  const list = all.filter((v) => want.some((w) => v.lang?.toLowerCase().startsWith(w)))
+  const v = list.find((x) => x.lang === lang && /google|natural/i.test(x.name)) || list.find((x) => x.lang === lang) || list.find((x) => /google|natural/i.test(x.name)) || list[0] || null
+  otherVoices.set(lang, v)
+  return v
+}
 
 export function setSpeechEnabled(v: boolean) {
   enabled = v
@@ -23,7 +38,10 @@ function pickVoice() {
 
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   pickVoice()
-  window.speechSynthesis.onvoiceschanged = pickVoice
+  window.speechSynthesis.onvoiceschanged = () => {
+    otherVoices.clear()
+    pickVoice()
+  }
 }
 
 export function speechSupported() {
@@ -37,7 +55,7 @@ export function hasSwedishVoice() {
 
 let last = { text: '', at: 0 }
 
-export function speak(text: string, opts: { rate?: number; onEnd?: () => void; force?: boolean } = {}) {
+export function speak(text: string, opts: { rate?: number; onEnd?: () => void; force?: boolean; lang?: string } = {}) {
   if ((!enabled && !opts.force) || !speechSupported()) {
     opts.onEnd?.()
     return
@@ -52,9 +70,15 @@ export function speak(text: string, opts: { rate?: number; onEnd?: () => void; f
   last = { text: clean, at: now }
   window.speechSynthesis.cancel()
   const u = new SpeechSynthesisUtterance(clean)
-  u.lang = 'sv-SE'
-  if (!voice) pickVoice()
-  if (voice) u.voice = voice
+  if (opts.lang && opts.lang !== 'sv-SE') {
+    u.lang = opts.lang
+    const v = voiceFor(opts.lang)
+    if (v) u.voice = v
+  } else {
+    u.lang = 'sv-SE'
+    if (!voice) pickVoice()
+    if (voice) u.voice = voice
+  }
   u.rate = opts.rate ?? 0.88
   u.pitch = 1.08
   if (opts.onEnd) {

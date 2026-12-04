@@ -95,7 +95,30 @@ for (const st of ALL_STONES) {
     for (const p of [l.subject, l.place].filter(Boolean) as { x: number; y: number; size: number }[])
       if (p.y - p.size < -40 || p.x < -20 || p.x > 820) fail('gåta', `hamnar utanför bilden: ${ww.sentence(r)}`)
   }
-  console.log(`Ordmagi: ${SUBJECTS.length} figurer, ${MISSIONS.length} uppdrag kontrollerade`)
+  // Ordmagi in Norwegian and English: every word has a translation, and the grammar holds
+  const { LEX } = await import('../src/lib/wordworld-lang.ts')
+  for (const lang of ['nb', 'en'] as const) {
+    const L = LEX[lang]
+    for (const id of [...SUBJECTS, ...PLACES]) if (!L.noun[id]) fail(`ordmagi:${lang}`, `substantivet ${id} saknar översättning`)
+    for (const id of Object.keys(ADJ_MAP)) if (!L.adj[id]) fail(`ordmagi:${lang}`, `adjektivet ${id} saknar översättning`)
+    for (const id of Object.keys(VERB_MAP)) if (!L.verb[id]) fail(`ordmagi:${lang}`, `verbet ${id} saknar översättning`)
+    for (const p of PREPS) if (!L.prep[p.id]) fail(`ordmagi:${lang}`, `${p.id} saknar översättning`)
+    for (const id of Object.keys(WORLD_MAP)) if (!L.world[id]) fail(`ordmagi:${lang}`, `världen ${id} saknar översättning`)
+    for (const m of MISSIONS) if (!m.tr?.[lang]) fail(m.id, `uppdraget saknar text på ${lang}`)
+  }
+  const big = (s: typeof START) => toggleAdj(toggleAdj(s, 'stora'), 'röda')
+  const scene = { ...START, subject: 'dragon', verb: 'flyger', prep: 'över', place: 'castle', world: 'space' as const }
+  const expect: [string, string][] = [
+    [sentence(big(scene), 'sv'), 'Den stora röda draken flyger över slottet i rymden.'],
+    [sentence(big(scene), 'nb'), 'Den store røde dragen flyr over slottet i verdensrommet.'],
+    [sentence(big(scene), 'en'), 'The big red dragon flies over the castle in space.'],
+    [sentence(toggleAdj({ ...START, subject: 'egg' }, 'lilla'), 'nb'), 'Det lille egget sover.'],
+    [sentence({ ...START, subject: 'rabbit', verb: 'springer', prep: 'bredvid', place: 'house' }, 'nb'), 'Kaninen løper ved siden av huset.'],
+    [sentence({ ...START, subject: 'gift', verb: 'snurrar', prep: 'framför', place: 'tree' }, 'en'), 'The present spins in front of the tree.'],
+    [sentence(START, 'en'), 'The cat sleeps.'],
+  ]
+  for (const [got, want] of expect) if (got !== want) fail('ordmagi', `fel grammatik: "${got}" (väntat "${want}")`)
+  console.log(`Ordmagi: ${SUBJECTS.length} figurer, ${MISSIONS.length} uppdrag kontrollerade – på svenska, norska och engelska`)
   console.log('Bildgåtan: 400 slumpade gåtor kontrollerade')
 }
 

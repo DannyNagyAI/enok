@@ -9,6 +9,7 @@ import { TeacherAccount } from './TeacherAccount'
 import { ExerciseEditor } from './ExerciseEditor'
 import { loadCustom, saveCustom } from '../lib/custom'
 import { useAccount } from '../lib/account'
+import { LearningLog } from './LearningLog'
 
 /** Without a teacher login: exercises are kept on this computer for everyone who uses it. */
 function LocalExercises() {
@@ -209,6 +210,8 @@ export function Teacher() {
               {saved && <span className="font-semibold text-[#1f9e5f]">Sparat!</span>}
             </div>
           </section>
+
+          <LearningLog />
 
           <section className="rounded-3xl bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center gap-3">

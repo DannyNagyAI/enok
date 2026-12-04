@@ -8,6 +8,7 @@ import { sfx } from '../lib/sound'
 import { speak } from '../lib/speech'
 import { load, save } from '../lib/storage'
 import { useSettings } from '../lib/settings'
+import { UI, speechLang, useWordLang } from '../lib/wordworld-lang'
 import {
   ADJS,
   ADJ_MAP,
@@ -25,6 +26,11 @@ import {
   checkMission,
   explain,
   goalOf,
+  adjWord,
+  missionText,
+  prepWord,
+  verbWord,
+  worldPhrase,
   hintQuestion,
   nextNeed,
   layout,
@@ -204,6 +210,7 @@ function Actor({
 
 export function WorldScene({ state, className = '', still = false, label, testWords }: { state: WorldState; className?: string; still?: boolean; label?: string; testWords?: boolean }) {
   const settings = useSettings()
+  const lang = useWordLang()
   const calm = settings.calm || still
   const rid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const pre = 'ww' + rid
@@ -224,9 +231,9 @@ export function WorldScene({ state, className = '', still = false, label, testWo
       viewBox="0 0 800 500"
       preserveAspectRatio="xMidYMid slice"
       role="img"
-      aria-label={label ?? sentence(state)}
+      aria-label={label ?? sentence(state, lang)}
       className={className}
-      data-words={testWords ? JSON.stringify(tokens(state).filter((t) => t.role !== 'article' && t.role !== 'end').map((t) => [t.role, t.text.toLowerCase()])) : undefined}
+      data-words={testWords ? JSON.stringify(tokens(state, lang).filter((t) => t.role !== 'article' && t.role !== 'end').map((t) => [t.role, t.text.toLowerCase()])) : undefined}
     >
       <defs>
         <filter id={`${pre}fx`} x="-30%" y="-30%" width="160%" height="160%">
@@ -271,12 +278,12 @@ export function WorldScene({ state, className = '', still = false, label, testWo
 /*  Word palette                                                        */
 /* ------------------------------------------------------------------ */
 
-const TABS: { id: Tab; label: string; cls: keyof typeof CLASS_STYLE }[] = [
-  { id: 'vem', label: 'Vem?', cls: 'noun' },
-  { id: 'hur', label: 'Hur?', cls: 'adj' },
-  { id: 'gor', label: 'Gör vad?', cls: 'verb' },
-  { id: 'var', label: 'Var?', cls: 'small' },
-  { id: 'varld', label: 'Värld?', cls: 'phrase' },
+const TABS: { id: Tab; cls: keyof typeof CLASS_STYLE }[] = [
+  { id: 'vem', cls: 'noun' },
+  { id: 'hur', cls: 'adj' },
+  { id: 'gor', cls: 'verb' },
+  { id: 'var', cls: 'small' },
+  { id: 'varld', cls: 'phrase' },
 ]
 
 /** A tiny picture of where: a box and a red ball. */
@@ -352,7 +359,8 @@ export function WordWorld({
   onChange,
 }: {
   mission?: Mission | null
-  onSolved?: () => void
+  /** meta: hints used and the finished sentence – for the Lärlogg */
+  onSolved?: (meta: { hints: number; words: number }) => void
   embedded?: boolean
   start?: WorldState
   /** Bildgåtan: the picture to copy with words */
@@ -361,17 +369,30 @@ export function WordWorld({
 }) {
   const [state, setState] = useState<WorldState>(start)
   const [tab, setTab] = useState<Tab>('gor')
-  const [say, setSay] = useState<string>(riddle ? 'Titta på gåtan. Bygg en mening så att din bild blir likadan!' : mission ? 'Tryck på orden nedanför – och se vad som händer!' : 'Byt ett ord – och se vad som händer!')
+  const lang = useWordLang()
+  const ui = UI[lang]
+  const talk = (text: string, opts: { force?: boolean } = {}) => speak(text, { ...opts, lang: speechLang(lang) })
+  const [say, setSay] = useState<string>(riddle ? ui.start.riddle : mission ? ui.start.mission : ui.start.free)
   const [reading, setReading] = useState(-1)
   const [hint, setHint] = useState(0)
   const { settings } = useSettings()
   useEffect(() => {
-    if (mission && settings.autoRead) speak(`Uppdrag. ${mission.text}`)
-    else if (riddle && settings.autoRead) speak('Vad händer på bilden? Gör din bild likadan.')
+    if (mission && settings.autoRead) talk(ui.missionSpeak(missionText(mission, lang)))
+    else if (riddle && settings.autoRead) talk(ui.riddleSpeak)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const solved = useRef(false)
-  const toks = useMemo(() => tokens(state), [state])
+  const hintsUsed = useRef(0)
+  const wordCount = (st: WorldState) => tokens(st, lang).filter((t) => t.role !== 'end').reduce((n, t) => n + t.text.split(' ').length, 0)
+  // A new language: Saga starts over in that language (the picture stays as it is)
+  const firstLang = useRef(lang)
+  useEffect(() => {
+    if (firstLang.current === lang) return
+    firstLang.current = lang
+    setSay(riddle ? ui.start.riddle : mission ? ui.start.mission : ui.start.free)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang])
+  const toks = useMemo(() => tokens(state, lang), [state, lang])
 
   useEffect(() => {
     onChange?.(state)
@@ -381,14 +402,14 @@ export function WordWorld({
   useEffect(() => {
     if (!riddle || solved.current || !sameState(riddle, state)) return
     solved.current = true
-    const t = window.setTimeout(() => onSolved?.(), 900)
+    const t = window.setTimeout(() => onSolved?.({ hints: hintsUsed.current, words: wordCount(state) }), 900)
     return () => window.clearTimeout(t)
   }, [riddle, state, onSolved])
 
   useEffect(() => {
     if (!mission || solved.current || !missionDone(mission, state)) return
     solved.current = true
-    const t = window.setTimeout(() => onSolved?.(), 1100)
+    const t = window.setTimeout(() => onSolved?.({ hints: hintsUsed.current, words: wordCount(state) }), 1100)
     return () => window.clearTimeout(t)
   }, [mission, state, onSolved])
 
@@ -399,16 +420,16 @@ export function WordWorld({
 
   const change = (next: WorldState) => {
     sfx.pop()
-    const long = explain(state, next)
+    const long = explain(state, next, lang)
     setSay(long)
     // Saga explains a word class once – after that she only says the word (less talk, less noise)
-    const cw = changedWord(state, next)
+    const cw = changedWord(state, next, lang)
     if (settings.autoRead) {
       const seen = load<string[]>('ordmagi:explained', [])
       if (!cw || !seen.includes(cw.kind)) {
-        speak(long)
+        talk(long)
         if (cw) save('ordmagi:explained', [...seen, cw.kind])
-      } else speak(cw.word)
+      } else talk(cw.word)
     }
     setState(next)
   }
@@ -425,19 +446,20 @@ export function WordWorld({
   /** Ledtråd: 1) a question and the right tab, 2) the word glows, 3) Saga places it. */
   const giveHint = () => {
     if (!need) return
+    hintsUsed.current++
     sfx.sparkle()
     const step = hint + 1
     if (step === 1) {
-      const q = hintQuestion(need, state)
+      const q = hintQuestion(need, state, lang)
       setSay(q)
-      speak(q, { force: true })
+      talk(q, { force: true })
       if (!need.remove) setTab(TAB_OF[need.kind])
       setHint(1)
     } else if (step === 2) {
-      const q = need.remove ? 'Ordet som lyser är för mycket. Tryck på det i meningen!' : 'Titta – ordet som lyser!'
+      const q = need.remove ? ui.hintRemove : ui.hintGlow
       setTab(TAB_OF[need.kind])
       setSay(q)
-      speak(q, { force: true })
+      talk(q, { force: true })
       setHint(2)
     } else {
       apply(need)
@@ -447,7 +469,7 @@ export function WordWorld({
 
   const read = () => {
     const n = toks.length
-    speak(sentence(state), { force: true })
+    talk(sentence(state, lang), { force: true })
     toks.forEach((_, i) => window.setTimeout(() => setReading(i), i * 430))
     window.setTimeout(() => setReading(-1), n * 430 + 300)
   }
@@ -460,7 +482,7 @@ export function WordWorld({
     else if (t.role === 'verb') setTab('gor')
   }
 
-  const checks = riddle ? riddleChecks(riddle, state) : mission ? checkMission(mission, state) : []
+  const checks = riddle ? riddleChecks(riddle, state, lang) : mission ? checkMission(mission, state, lang) : []
   const sceneCap = embedded
     ? '[--scene-cap:560px] [--scene-chrome:380px]'
     : riddle
@@ -473,18 +495,18 @@ export function WordWorld({
         {(mission || riddle) && (
           <div className="flex flex-wrap items-center gap-2 rounded-[22px] bg-white/85 px-3 py-2 shadow-[0_3px_0_rgba(0,0,0,0.08)]" data-testid={riddle ? 'ww-riddle' : undefined}>
             {mission ? (
-              <button onClick={() => speak(mission.text, { force: true })} className="mr-1 flex items-center gap-2 text-left font-display text-lg font-bold text-ink sm:text-xl" data-testid="ww-mission">
-                <span className="rounded-full bg-[#ffcf3f] px-2.5 py-0.5 text-sm">Uppdrag</span>
-                {mission.text}
+              <button onClick={() => talk(missionText(mission, lang), { force: true })} className="mr-1 flex items-center gap-2 text-left font-display text-lg font-bold text-ink sm:text-xl" data-testid="ww-mission">
+                <span className="rounded-full bg-[#ffcf3f] px-2.5 py-0.5 text-sm">{ui.missionBadge}</span>
+                {missionText(mission, lang)}
                 <Icon name="speaker" size={18} className="text-sky-deep" />
               </button>
             ) : (
               <span className="mr-1 flex items-center gap-2 font-display text-lg font-bold text-ink sm:text-xl">
-                <span className="rounded-full bg-[#ff9fbd] px-2.5 py-0.5 text-sm">Bildgåta</span>
-                Gör din bild likadan!
+                <span className="rounded-full bg-[#ff9fbd] px-2.5 py-0.5 text-sm">{ui.riddleBadge}</span>
+                {ui.riddleTask}
               </span>
             )}
-            <div className="flex flex-wrap items-center gap-1.5" aria-label="Det här behövs">
+            <div className="flex flex-wrap items-center gap-1.5" aria-label={ui.needs}>
               {checks.map((c, i) => (
                 <button
                   key={i}
@@ -493,11 +515,11 @@ export function WordWorld({
                 >
                   {c.ok ? <Icon name="check" size={14} /> : <span className="h-2.5 w-2.5 rounded-full" style={{ background: CLASS_STYLE[c.kind === 'subject' || c.kind === 'place' ? 'noun' : c.kind === 'adj' ? 'adj' : c.kind === 'verb' ? 'verb' : c.kind === 'prep' ? 'small' : 'phrase'].edge }} />}
                   {c.label}
-                  <span className="sr-only">{c.ok ? ' klar' : ' inte än'}</span>
+                  <span className="sr-only">{c.ok ? ui.done : ui.notYet}</span>
                 </button>
               ))}
             </div>
-            {need && <IconBtn icon="bulb" label="Ledtråd" showLabel tone="orange" onClick={giveHint} className="ml-auto max-sm:h-11" />}
+            {need && <IconBtn icon="bulb" label={ui.hint} showLabel tone="orange" onClick={giveHint} className="ml-auto max-sm:h-11" />}
           </div>
         )}
         <div className={`flex flex-col gap-2 ${embedded ? '' : 'max-lg:sticky max-lg:top-2 max-lg:z-30'}`}>
@@ -505,12 +527,12 @@ export function WordWorld({
           {riddle ? (
             <div className="grid grid-cols-2 gap-1.5">
               <figure className="relative">
-                <WorldScene state={riddle} label="Gåtan: en bild som du ska beskriva med ord" testWords className="block aspect-[16/10] w-full rounded-l-[22px]" />
-                <figcaption className="absolute left-2 top-2 rounded-full bg-[#ff9fbd] px-2.5 py-0.5 font-display text-xs font-bold text-ink shadow sm:text-sm">Gåtan</figcaption>
+                <WorldScene state={riddle} label={ui.riddleLabel} testWords className="block aspect-[16/10] w-full rounded-l-[22px]" />
+                <figcaption className="absolute left-2 top-2 rounded-full bg-[#ff9fbd] px-2.5 py-0.5 font-display text-xs font-bold text-ink shadow sm:text-sm">{ui.riddlePic}</figcaption>
               </figure>
               <figure className="relative">
                 <WorldScene state={state} className="block aspect-[16/10] w-full rounded-r-[22px]" />
-                <figcaption className="absolute left-2 top-2 rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-ink shadow sm:text-sm">Din bild</figcaption>
+                <figcaption className="absolute left-2 top-2 rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-ink shadow sm:text-sm">{ui.yourPic}</figcaption>
               </figure>
             </div>
           ) : (
@@ -522,7 +544,7 @@ export function WordWorld({
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              onClick={() => speak(say, { force: true })}
+              onClick={() => talk(say, { force: true })}
               className={`flex w-full items-center gap-2 px-2 pb-0.5 pt-1.5 text-left font-display text-[15px] leading-snug text-ink sm:text-base ${embedded ? '' : 'lg:hidden'}`}
             >
               <span className="min-w-0 flex-1">{say}</span>
@@ -531,8 +553,8 @@ export function WordWorld({
           </AnimatePresence>
         </div>
         <div className={`flex items-center gap-2 rounded-[24px] px-2 py-2.5 sm:px-3 sm:py-3 ${embedded ? 'bg-white/70' : 'bg-white/95 shadow-[0_3px_0_rgba(0,0,0,0.08)] lg:bg-white/70 lg:shadow-none'}`}>
-          <IconBtn icon="speaker" label="Läs upp" onClick={read} tone="blue" className="shrink-0" />
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-1.5 gap-y-3 sm:gap-x-2" aria-label="Din mening" data-testid="ww-sentence">
+          <IconBtn icon="speaker" label={ui.readAloud} onClick={read} tone="blue" className="shrink-0" />
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-1.5 gap-y-3 sm:gap-x-2" aria-label={ui.sentence} data-testid="ww-sentence">
           <AnimatePresence mode="popLayout" initial={false}>
             {toks.map((t, i) => {
               if (t.role === 'end') return null
@@ -557,7 +579,7 @@ export function WordWorld({
                   {t.role === 'article' ? (
                     look
                   ) : (
-                    <button onClick={() => tapToken(t)} aria-label={removable ? `${t.text} – tryck för att ta bort` : `${t.text} – byt ord`} className="relative focus-visible:outline-none">
+                    <button onClick={() => tapToken(t)} aria-label={removable ? ui.tapRemove(t.text) : ui.tapSwap(t.text)} className="relative focus-visible:outline-none">
                       {look}
                       {removable && (
                         <span className="absolute -right-1.5 -top-2 grid h-5 w-5 place-items-center rounded-full bg-white text-ink-soft shadow">
@@ -579,44 +601,44 @@ export function WordWorld({
       <div className="flex min-w-0 flex-col gap-3">
         <Mascot text={say} speakText={false} size={embedded ? 52 : 64} className={`[&_button]:mb-1 ${embedded ? 'hidden' : 'hidden lg:flex'}`} />
         <div className="rounded-[26px] bg-white/80 p-2 shadow-[0_3px_0_rgba(0,0,0,0.08)]">
-          <div className="grid grid-cols-5 gap-1" role="tablist" aria-label="Ordgrupper">
+          <div className="grid grid-cols-5 gap-1" role="tablist" aria-label={ui.groups}>
             {TABS.map((t) => (
               <button
                 key={t.id}
                 role="tab"
                 aria-selected={tab === t.id}
                 onClick={() => (sfx.tap(), setTab(t.id))}
-                className={`flex flex-col items-center justify-center gap-1 whitespace-nowrap rounded-2xl px-1 py-1.5 font-display text-[13px] font-semibold leading-none transition-colors sm:text-[15px] ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-1.5 text-center font-display text-[13px] font-semibold leading-[1.05] transition-colors sm:text-[15px] ${
                   tab === t.id ? 'bg-white text-ink shadow-[0_3px_0_rgba(0,0,0,0.1)]' : 'text-ink-soft hover:bg-white/60'
                 } ${needTab === t.id && !need?.remove ? 'ww-pulse' : ''}`}
                 data-next={needTab === t.id ? 'true' : undefined}
               >
                 <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: CLASS_STYLE[t.cls].edge }} />
-                {t.label}
+                {ui.tabs[t.id]}
               </button>
             ))}
           </div>
-          <div role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label} className="flex min-h-[132px] flex-wrap content-start justify-center gap-x-2.5 gap-y-4 px-1 pb-2 pt-5">
+          <div role="tabpanel" aria-label={ui.tabs[tab]} className="flex min-h-[132px] flex-wrap content-start justify-center gap-x-2.5 gap-y-4 px-1 pb-2 pt-5">
             {tab === 'vem' &&
-              SUBJECTS.map((id) => <Choice key={id} text={noun(id)} cls="noun" sticker={id} hint={glow('subject', id)} on={state.subject === id} onClick={() => change(setSubject(state, id))} />)}
-            {tab === 'hur' && ADJS.map((a) => <Choice key={a.id} text={a.word} cls="adj" icon={ADJ_ICON[a.id]} hint={glow('adj', a.id)} on={state.adjs.includes(a.id)} onClick={() => change(toggleAdj(state, a.id))} />)}
-            {tab === 'gor' && VERBS.map((v) => <Choice key={v.id} text={v.word} cls="verb" icon={VERB_ICON[v.id]} hint={glow('verb', v.id)} on={state.verb === v.id} onClick={() => v.id !== state.verb && change({ ...state, verb: v.id })} />)}
+              SUBJECTS.map((id) => <Choice key={id} text={noun(id, lang)} cls="noun" sticker={id} hint={glow('subject', id)} on={state.subject === id} onClick={() => change(setSubject(state, id))} />)}
+            {tab === 'hur' && ADJS.map((a) => <Choice key={a.id} text={adjWord(a.id, lang)} cls="adj" icon={ADJ_ICON[a.id]} hint={glow('adj', a.id)} on={state.adjs.includes(a.id)} onClick={() => change(toggleAdj(state, a.id))} />)}
+            {tab === 'gor' && VERBS.map((v) => <Choice key={v.id} text={verbWord(v.id, lang)} cls="verb" icon={VERB_ICON[v.id]} hint={glow('verb', v.id)} on={state.verb === v.id} onClick={() => v.id !== state.verb && change({ ...state, verb: v.id })} />)}
             {tab === 'var' && (
               <>
                 <div className="flex w-full flex-wrap justify-center gap-2.5">
                   {PREPS.map((p) => (
-                    <Choice key={p.id} text={p.word} cls="small" icon={<PrepIcon prep={p.id} />} hint={glow('prep', p.id)} on={state.prep === p.id} onClick={() => change(setPrep(state, p.id))} />
+                    <Choice key={p.id} text={prepWord(p.id, lang)} cls="small" icon={<PrepIcon prep={p.id} />} hint={glow('prep', p.id)} on={state.prep === p.id} onClick={() => change(setPrep(state, p.id))} />
                   ))}
                 </div>
                 <div className="flex w-full flex-wrap justify-center gap-x-2.5 gap-y-4 pt-1">
                   {PLACES.map((id) => (
-                    <Choice key={id} text={noun(id)} cls="noun" sticker={id} hint={glow('place', id)} on={state.place === id} onClick={() => change(setPlace(state, id))} />
+                    <Choice key={id} text={noun(id, lang)} cls="noun" sticker={id} hint={glow('place', id)} on={state.place === id} onClick={() => change(setPlace(state, id))} />
                   ))}
                 </div>
               </>
             )}
             {tab === 'varld' &&
-              WORLDS.map((w) => <Choice key={w.id} text={w.phrase} cls="phrase" icon={WORLD_ICON[w.id]} hint={glow('world', w.id)} on={state.world === w.id} onClick={() => change(setWorld(state, w.id))} />)}
+              WORLDS.map((w) => <Choice key={w.id} text={worldPhrase(w.id, lang)} cls="phrase" icon={WORLD_ICON[w.id]} hint={glow('world', w.id)} on={state.world === w.id} onClick={() => change(setWorld(state, w.id))} />)}
           </div>
         </div>
       </div>

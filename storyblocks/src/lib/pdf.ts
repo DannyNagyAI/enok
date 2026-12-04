@@ -273,3 +273,22 @@ export async function printPdf(pdf: jsPDF, name = 'storyblocks-utskrift') {
   const w = window.open(url, '_blank')
   if (!w) pdf.save(`${name}.pdf`)
 }
+
+/** Save any file: through the artifact viewer when there is one, otherwise a normal download. */
+export async function saveBlob(filename: string, blob: Blob) {
+  const dl = await hostDownloads()
+  if (dl) {
+    try {
+      await dl.save({ filename, data: blob })
+    } catch {
+      /* declined */
+    }
+    return
+  }
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

@@ -5,6 +5,7 @@
 import { STICKER_MAP } from '../art/stickers'
 import type { BgId } from '../art/backgrounds'
 import type { WordClass } from './words'
+import { LEX, UI, isNeuter, nounIn, theNoun, type Lang } from './wordworld-lang'
 
 export type AdjGroup = 'size' | 'mood' | 'color'
 
@@ -102,8 +103,16 @@ export interface WorldState {
 
 export const START: WorldState = { subject: 'cat', adjs: [], verb: 'sover', prep: null, place: null, world: null }
 
-export const noun = (id: string) => STICKER_MAP[id]?.def ?? id
+export const noun = (id: string, lang: Lang = 'sv') => nounIn(id, lang)
 export const isEtt = (id: string) => (STICKER_MAP[id]?.indef ?? '').startsWith('ett ')
+
+/* The surface words – the ids stay the same in every language */
+export const adjWord = (id: string, lang: Lang = 'sv') => (lang === 'sv' ? ADJ_MAP[id].word : LEX[lang].adj[id].word)
+export const adjShows = (id: string, lang: Lang = 'sv') => (lang === 'sv' ? ADJ_MAP[id].shows : LEX[lang].adj[id].shows)
+export const verbWord = (id: string, lang: Lang = 'sv') => (lang === 'sv' ? VERB_MAP[id].word : LEX[lang].verb[id].word)
+export const verbInf = (id: string, lang: Lang = 'sv') => (lang === 'sv' ? VERB_MAP[id].inf : LEX[lang].verb[id].inf)
+export const prepWord = (id: string, lang: Lang = 'sv') => (lang === 'sv' ? id : LEX[lang].prep[id])
+export const worldPhrase = (id: string, lang: Lang = 'sv') => (lang === 'sv' ? WORLD_MAP[id].phrase : LEX[lang].world[id])
 
 /* ------------------------------------------------------------------ */
 /*  The sentence                                                        */
@@ -125,26 +134,30 @@ export function sortAdjs(adjs: string[]) {
   return [...adjs].sort((a, b) => ADJ_ORDER.indexOf(ADJ_MAP[a].group) - ADJ_ORDER.indexOf(ADJ_MAP[b].group))
 }
 
-/** "Den stora röda draken flyger över slottet i rymden." */
-export function tokens(s: WorldState): Token[] {
+/** "Den stora röda draken flyger över slottet i rymden."
+ *  Norwegian works the same way ("Den store røde dragen flyr over slottet").
+ *  English always has "the" and puts it before the place too ("over the castle"). */
+export function tokens(s: WorldState, lang: Lang = 'sv'): Token[] {
   const out: Token[] = []
-  // Swedish needs "den/det" before an adjective + definite noun: "den stora katten".
-  if (s.adjs.length) out.push({ text: isEtt(s.subject) ? 'det' : 'den', cls: 'small', role: 'article' })
-  for (const a of sortAdjs(s.adjs)) out.push({ text: ADJ_MAP[a].word, cls: 'adj', role: 'adj', ref: a })
-  out.push({ text: noun(s.subject), cls: 'noun', role: 'subject' })
-  out.push({ text: VERB_MAP[s.verb].word, cls: 'verb', role: 'verb' })
+  if (lang === 'en') out.push({ text: 'the', cls: 'small', role: 'article' })
+  // sv/nb need "den/det" before an adjective + definite noun: "den stora katten", "det lille egget".
+  else if (s.adjs.length) out.push({ text: isNeuter(s.subject, lang) ? 'det' : 'den', cls: 'small', role: 'article' })
+  for (const a of sortAdjs(s.adjs)) out.push({ text: adjWord(a, lang), cls: 'adj', role: 'adj', ref: a })
+  out.push({ text: noun(s.subject, lang), cls: 'noun', role: 'subject' })
+  out.push({ text: verbWord(s.verb, lang), cls: 'verb', role: 'verb' })
   if (s.prep && s.place) {
-    out.push({ text: s.prep, cls: 'small', role: 'prep' })
-    out.push({ text: noun(s.place), cls: 'noun', role: 'place' })
+    out.push({ text: prepWord(s.prep, lang), cls: 'small', role: 'prep' })
+    if (lang === 'en') out.push({ text: 'the', cls: 'small', role: 'article', ref: 'place' })
+    out.push({ text: noun(s.place, lang), cls: 'noun', role: 'place' })
   }
-  if (s.world) out.push({ text: WORLD_MAP[s.world].phrase, cls: 'phrase', role: 'world' })
+  if (s.world) out.push({ text: worldPhrase(s.world, lang), cls: 'phrase', role: 'world' })
   out.push({ text: '.', cls: 'punct', role: 'end' })
   out[0] = { ...out[0], text: out[0].text[0].toUpperCase() + out[0].text.slice(1) }
   return out
 }
 
-export function sentence(s: WorldState) {
-  return tokens(s)
+export function sentence(s: WorldState, lang: Lang = 'sv') {
+  return tokens(s, lang)
     .map((t) => t.text)
     .join(' ')
     .replace(/ \./, '.')
@@ -259,19 +272,20 @@ export function layout(s: WorldState): Layout {
 /*  What Saga says after a change – the word class, in plain words      */
 /* ------------------------------------------------------------------ */
 
-export function explain(before: WorldState, after: WorldState): string {
-  const who = noun(after.subject)
+export function explain(before: WorldState, after: WorldState, lang: Lang = 'sv'): string {
+  const t = UI[lang]
+  const who = theNoun(after.subject, lang)
   const added = after.adjs.find((a) => !before.adjs.includes(a))
   const removed = before.adjs.find((a) => !after.adjs.includes(a))
-  if (added) return `”${ADJ_MAP[added].word}” är ett adjektiv. Det gör ${who} ${ADJ_MAP[added].shows}!`
-  if (removed) return `Nu är ”${ADJ_MAP[removed].word}” borta. Titta på ${who}!`
-  if (after.subject !== before.subject) return `”${who}” är ett substantiv. Nu handlar meningen om ${who}!`
-  if (after.verb !== before.verb) return `”${VERB_MAP[after.verb].word}” är ett verb. Det säger vad ${who} gör.`
-  if (after.prep !== before.prep && after.prep) return `”${after.prep}” är ett litet ord som säger var. Titta var ${who} är nu!`
-  if (after.place !== before.place && after.place) return `Nu är ${who} ${after.prep} ${noun(after.place)}.`
-  if (!after.place && before.place) return `Nu är ${who} inte vid ${noun(before.place)} längre.`
-  if (after.world !== before.world) return after.world ? `”${WORLD_MAP[after.world].phrase}” säger var allt händer.` : 'Nu är vi tillbaka på ängen.'
-  return 'Byt ett ord – och se vad som händer!'
+  if (added) return t.isAdj(adjWord(added, lang), who, adjShows(added, lang))
+  if (removed) return t.adjGone(adjWord(removed, lang), who)
+  if (after.subject !== before.subject) return t.isNoun(who)
+  if (after.verb !== before.verb) return t.isVerb(verbWord(after.verb, lang), who)
+  if (after.prep !== before.prep && after.prep) return t.isPrep(prepWord(after.prep, lang), who)
+  if (after.place !== before.place && after.place && after.prep) return t.nowAt(who, prepWord(after.prep, lang), theNoun(after.place, lang))
+  if (!after.place && before.place) return t.notAt(who, theNoun(before.place, lang))
+  if (after.world !== before.world) return after.world ? t.isWorld(worldPhrase(after.world, lang)) : t.backHome
+  return t.start.free
 }
 
 /* ------------------------------------------------------------------ */
@@ -284,20 +298,22 @@ export interface Mission {
   id: string
   /** what Saga asks for, in natural Swedish */
   text: string
+  /** the same mission in Norwegian and English */
+  tr: Record<Exclude<Lang, 'sv'>, string>
   goal: Partial<{ subject: string; adjs: string[]; verb: string; prep: string; place: string; world: BgId }>
 }
 
 export const MISSIONS: Mission[] = [
-  { id: 'm1', text: 'Få katten att hoppa.', goal: { subject: 'cat', verb: 'hoppar' } },
-  { id: 'm2', text: 'Få draken att flyga.', goal: { subject: 'dragon', verb: 'flyger' } },
-  { id: 'm3', text: 'Gör roboten stor.', goal: { subject: 'robot', adjs: ['stora'] } },
-  { id: 'm4', text: 'Få den lilla musen att dansa.', goal: { subject: 'mouse', adjs: ['lilla'], verb: 'dansar' } },
-  { id: 'm5', text: 'Få hunden att sova under trädet.', goal: { subject: 'dog', verb: 'sover', prep: 'under', place: 'tree' } },
-  { id: 'm6', text: 'Få den gröna grodan att hoppa på svampen.', goal: { subject: 'frog', adjs: ['gröna'], verb: 'hoppar', prep: 'på', place: 'mushroom' } },
-  { id: 'm7', text: 'Få raketen att flyga i rymden.', goal: { subject: 'rocket', verb: 'flyger', world: 'space' } },
-  { id: 'm8', text: 'Få den glada dinosaurien att sjunga på stranden.', goal: { subject: 'dino', adjs: ['glada'], verb: 'sjunger', world: 'beach' } },
-  { id: 'm9', text: 'Få enhörningen att snurra över slottet.', goal: { subject: 'unicorn', verb: 'snurrar', prep: 'över', place: 'castle' } },
-  { id: 'm10', text: 'Få den stora rosa kaninen att springa bredvid huset.', goal: { subject: 'rabbit', adjs: ['stora', 'rosa'], verb: 'springer', prep: 'bredvid', place: 'house' } },
+  { id: 'm1', text: 'Få katten att hoppa.', tr: { nb: 'Få katten til å hoppe.', en: 'Make the cat jump.' }, goal: { subject: 'cat', verb: 'hoppar' } },
+  { id: 'm2', text: 'Få draken att flyga.', tr: { nb: 'Få dragen til å fly.', en: 'Make the dragon fly.' }, goal: { subject: 'dragon', verb: 'flyger' } },
+  { id: 'm3', text: 'Gör roboten stor.', tr: { nb: 'Gjør roboten stor.', en: 'Make the robot big.' }, goal: { subject: 'robot', adjs: ['stora'] } },
+  { id: 'm4', text: 'Få den lilla musen att dansa.', tr: { nb: 'Få den lille musen til å danse.', en: 'Make the little mouse dance.' }, goal: { subject: 'mouse', adjs: ['lilla'], verb: 'dansar' } },
+  { id: 'm5', text: 'Få hunden att sova under trädet.', tr: { nb: 'Få hunden til å sove under treet.', en: 'Make the dog sleep under the tree.' }, goal: { subject: 'dog', verb: 'sover', prep: 'under', place: 'tree' } },
+  { id: 'm6', text: 'Få den gröna grodan att hoppa på svampen.', tr: { nb: 'Få den grønne frosken til å hoppe på soppen.', en: 'Make the green frog jump on the mushroom.' }, goal: { subject: 'frog', adjs: ['gröna'], verb: 'hoppar', prep: 'på', place: 'mushroom' } },
+  { id: 'm7', text: 'Få raketen att flyga i rymden.', tr: { nb: 'Få raketten til å fly i verdensrommet.', en: 'Make the rocket fly in space.' }, goal: { subject: 'rocket', verb: 'flyger', world: 'space' } },
+  { id: 'm8', text: 'Få den glada dinosaurien att sjunga på stranden.', tr: { nb: 'Få den glade dinosauren til å synge på stranden.', en: 'Make the happy dinosaur sing on the beach.' }, goal: { subject: 'dino', adjs: ['glada'], verb: 'sjunger', world: 'beach' } },
+  { id: 'm9', text: 'Få enhörningen att snurra över slottet.', tr: { nb: 'Få enhjørningen til å snurre over slottet.', en: 'Make the unicorn spin over the castle.' }, goal: { subject: 'unicorn', verb: 'snurrar', prep: 'över', place: 'castle' } },
+  { id: 'm10', text: 'Få den stora rosa kaninen att springa bredvid huset.', tr: { nb: 'Få den store rosa kaninen til å løpe ved siden av huset.', en: 'Make the big pink rabbit run next to the house.' }, goal: { subject: 'rabbit', adjs: ['stora', 'rosa'], verb: 'springer', prep: 'bredvid', place: 'house' } },
 ]
 
 export interface PartCheck {
@@ -306,17 +322,16 @@ export interface PartCheck {
   ok: boolean
 }
 
-const PART_LABEL: Record<PartKind, string> = {
-  subject: 'Vem?',
-  adj: 'Hur?',
-  verb: 'Gör vad?',
-  prep: 'Var?',
-  place: 'Vad?',
-  world: 'Värld?',
+export const missionText = (m: Mission, lang: Lang = 'sv') => (lang === 'sv' ? m.text : m.tr[lang])
+
+const partLabels = (lang: Lang): Record<PartKind, string> => {
+  const t = UI[lang].tabs
+  return { subject: t.vem, adj: t.hur, verb: t.gor, prep: t.var, place: t.place, world: t.varld }
 }
 
 /** Which parts of the mission the child already has – shown as ticks, never as a red cross. */
-export function checkMission(m: Mission, s: WorldState): PartCheck[] {
+export function checkMission(m: Mission, s: WorldState, lang: Lang = 'sv'): PartCheck[] {
+  const PART_LABEL = partLabels(lang)
   const g = m.goal
   const parts: PartCheck[] = []
   if (g.subject) parts.push({ kind: 'subject', label: PART_LABEL.subject, ok: s.subject === g.subject })
@@ -379,7 +394,8 @@ export function sameState(a: WorldState, b: WorldState) {
 }
 
 /** Exact comparison, one tick per word class. Extra words count too – the pictures must match. */
-export function riddleChecks(target: WorldState, s: WorldState): PartCheck[] {
+export function riddleChecks(target: WorldState, s: WorldState, lang: Lang = 'sv'): PartCheck[] {
+  const PART_LABEL = partLabels(lang)
   const out: PartCheck[] = [
     { kind: 'subject', label: PART_LABEL.subject, ok: s.subject === target.subject },
     { kind: 'verb', label: PART_LABEL.verb, ok: s.verb === target.verb },
@@ -443,38 +459,39 @@ export const goalOf = (t: WorldState): Mission['goal'] => ({
 })
 
 /** A guiding question – never the answer. */
-export function hintQuestion(n: Need, s: WorldState): string {
-  const who = noun(s.subject)
+export function hintQuestion(n: Need, s: WorldState, lang: Lang = 'sv'): string {
+  const t = UI[lang]
+  const who = theNoun(s.subject, lang)
   if (n.remove) {
-    if (n.kind === 'adj') return `Något är för mycket. Titta på hur ${who} ser ut – tryck bort ordet som inte stämmer.`
-    if (n.kind === 'world') return 'Titta på världen. Stämmer den? Tryck bort ordet som är för mycket.'
-    return `Titta var ${who} är. Tryck bort ordet som är för mycket.`
+    if (n.kind === 'adj') return t.qRemoveAdj(who)
+    if (n.kind === 'world') return t.qRemoveWorld
+    return t.qRemovePlace(who)
   }
   switch (n.kind) {
     case 'subject':
-      return 'Vem handlar det om? Titta under Vem?'
+      return t.qSubject
     case 'adj':
-      return `Hur ser den ut? Titta under Hur?`
+      return t.qAdj
     case 'verb':
-      return `Vad gör ${who}? Titta under Gör vad?`
+      return t.qVerb(who)
     case 'prep':
-      return `Var är ${who}? På, under, bredvid …? Titta under Var?`
+      return t.qPrep(who)
     case 'place':
-      return `Vid vad är ${who}? Titta under Var?`
+      return t.qPlace(who)
     case 'world':
-      return 'Var händer allt? Titta under Värld?'
+      return t.qWorld
   }
 }
 
 /** The single word that changed – Saga says just that word after the first time. */
-export function changedWord(before: WorldState, after: WorldState): { word: string; kind: PartKind } | null {
+export function changedWord(before: WorldState, after: WorldState, lang: Lang = 'sv'): { word: string; kind: PartKind } | null {
   const added = after.adjs.find((a) => !before.adjs.includes(a))
-  if (added) return { word: ADJ_MAP[added].word, kind: 'adj' }
-  if (after.subject !== before.subject) return { word: noun(after.subject), kind: 'subject' }
-  if (after.verb !== before.verb) return { word: VERB_MAP[after.verb].word, kind: 'verb' }
-  if (after.prep !== before.prep && after.prep) return { word: `${after.prep} ${after.place ? noun(after.place) : ''}`.trim(), kind: 'prep' }
-  if (after.place !== before.place && after.place) return { word: noun(after.place), kind: 'place' }
-  if (after.world !== before.world && after.world) return { word: WORLD_MAP[after.world].phrase, kind: 'world' }
+  if (added) return { word: adjWord(added, lang), kind: 'adj' }
+  if (after.subject !== before.subject) return { word: noun(after.subject, lang), kind: 'subject' }
+  if (after.verb !== before.verb) return { word: verbWord(after.verb, lang), kind: 'verb' }
+  if (after.prep !== before.prep && after.prep) return { word: `${prepWord(after.prep, lang)} ${after.place ? theNoun(after.place, lang) : ''}`.trim(), kind: 'prep' }
+  if (after.place !== before.place && after.place) return { word: noun(after.place, lang), kind: 'place' }
+  if (after.world !== before.world && after.world) return { word: worldPhrase(after.world, lang), kind: 'world' }
   return null
 }
 

@@ -1,7 +1,25 @@
 # Storyblocks – Play with words. Build worlds.
 
-En spelbaserad webbapp för språk- och skrivträning för barn 6–10 år (F–3), designad NPF-first.
-Kärnan är **Sentence Builder**: barnet ser en illustration och pusslar ihop en mening med stora, magnetiska ordblock. När meningen är rätt vaknar bilden till liv.
+**Det enda skrivverktyget där barnet ser vad orden gör.** Gratis och öppen källkod, för barn 6–10 år (F–3), byggt för elever med NPF och skrivsvårigheter – och för hela klassen.
+
+![Ordmagi: barnet byter ord och bilden följer meningen – på svenska, norska och engelska](docs/ordmagi.gif)
+
+*Ordmagi: "Katten sover." blir "Den stora draken flyger över slottet i rymden." – ett ord i taget, och bilden gör exakt det meningen säger. Byt språk och bilden står kvar: det är grammatiken som styr.*
+
+### Problemet
+Många barn har orden i huvudet men tappar dem på vägen till papperet. Att stava, hålla ordningen, minnas stor bokstav och punkt – samtidigt – blir för mycket, särskilt med NPF. De flesta skrivverktyg förutsätter att barnet redan kan skriva fritt, eller bygger på tidspress och tävling.
+
+### Vad Storyblocks gör annorlunda
+- **Skrivandet i bitar som går att greppa.** Ord blir block att flytta. Fyra stödnivåer – från färdiga block till att skriva helt själv – byts mitt i övningen.
+- **Grammatik man ser.** I Ordmagi blir verb rörelse, adjektiv utseende och småord plats. Ingen behöver förklara vad ett adjektiv är.
+- **NPF som designprincip, inte etikett.** En sak i taget, allt läses upp, ingen tid, inga poäng, fel är aldrig rött. Hela klassen använder samma app.
+- **Ingen AI som hittar på.** Varje facit är granskningsbar data. Motorn är deterministisk och språkoberoende (svenska, norska, engelska).
+- **Mätbart.** Lärloggen visar ord per mening, stödnivå och andel utan ledtråd vecka för vecka – och kan exporteras anonymt.
+
+### I siffror
+129 webbläsartester på dator, mobil och iPad · axe-granskning (WCAG 2.1 AA) · 32 säkerhetstester för API:t · 400 slumpade Bildgåtor kontrolleras vid varje push · fungerar offline · 0 tredjepartsspårare.
+
+Varför det blev så här: **[docs/BESLUT.md](docs/BESLUT.md)** – beslutsloggen.
 
 ## Kom igång
 
@@ -46,13 +64,14 @@ Kom i gång som lärare: öppna **För lärare** längst ner på startsidan → 
 | Del | Innehåll |
 |---|---|
 | **Bygg meningar** | 38 övningar i 9 typer: bygg en mening (inkl. omvänd ordföljd – *Plötsligt hoppar grodan.*), slå ihop meningar, ordet som saknas, gör meningen längre, tokiga meningar, stor bokstav & tecken, min egen mening (välj ord – bilden byggs live), beskriv bilden, skriv själv |
-| **Ordmagi** | *Orden styr världen.* Barnet bygger en mening och bilden gör exakt det meningen säger: verb blir rörelse (sover, hoppar, flyger …), adjektiv blir utseende (stora, lilla, röda, glada …), småord blir plats (på, under, bakom …), och *i rymden* byter värld. Rätt *den/det* läggs till automatiskt. 10 uppdrag ("Få den lilla musen att dansa") med bockar per ordklass – aldrig rött – plus fri lek. **Bildgåtan:** en bild som rör sig är frågan, meningen är svaret (fyra nivåer). **Ordfilm:** början, mitten och slut blir en film med ridå, uppläsning och textremsa, och kan sparas som bok/PDF. Helt deterministiskt: en liten ordlista, ingen AI |
+| **Ordmagi** | *Orden styr världen.* Barnet bygger en mening och bilden gör exakt det meningen säger: verb blir rörelse (sover, hoppar, flyger …), adjektiv blir utseende (stora, lilla, röda, glada …), småord blir plats (på, under, bakom …), och *i rymden* byter värld. Rätt *den/det* läggs till automatiskt. **Tre språk:** samma motor på svenska, norska (bokmål) och engelska – byt språk och bilden står kvar. 10 uppdrag ("Få den lilla musen att dansa") med bockar per ordklass – aldrig rött – plus fri lek. **Bildgåtan:** en bild som rör sig är frågan, meningen är svaret (fyra nivåer). **Ordfilm:** början, mitten och slut blir en film med ridå, uppläsning och textremsa, och kan sparas som bok/PDF. Helt deterministiskt: en liten ordlista, ingen AI |
 | **Fyra stödnivåer** | 🧩 Pussel · ✏️ Fyll i · 📚 Stödord + meningsstart · 🚀 Själv. Kan bytas mitt i en övning – det barnet redan lagt/skrivit följer med |
 | **Lek med ord** | 20 övningar: pussla ordet, bokstaven som saknas, ord och bild, sammansatta ord, lyssna och bygg, stavning, rim. Vokaler och konsonanter har egna färger |
 | **Skapa en saga** | 6 teman (3 markerade som äventyr), 3 eller 6 scener, en scen i taget. Bakgrunder, stickers som kan dras, flyttas, roteras, förstoras, vändas. Placerade stickers blir ordblock ("Från bilden"). Början/mitten/slut-guide |
 | **Min egen bok** | Bokanimation, titel, författare (valfritt), omslagsdesign, bläddringsbar läsare med uppläsning, redigera senare, lokal bokhylla |
 | **Utskrift / PDF** | Illustrerad minibok (2 A5-sidor per A4) och klistra in-ark (A4 med bilder + meningar) |
 | **Författarhemligheter** | 7 kort med kort berättelse, illustration, uppläsning och utmaning |
+| **Lärlogg** | Mäter på enheten, utan namn: ord per mening, stödnivå, ledtrådar och försök per vecka, plus första meningen bredvid den längsta sedan dess. Anonym CSV-export för forskning |
 | **För lärare** | Diskret (håll inne 2 s). Välj övningstyper, stödnivå, 3/6 uppgifter → visas som "Dagens uppdrag". Preliminär Lgr22-koppling. Radera lokal data |
 
 ### Sentence Builder – interaktioner
@@ -85,7 +104,7 @@ Allt körs automatiskt på GitHub vid varje push (`.github/workflows/storyblocks
 En uppgift i taget · korta instruktioner som läses upp · förutsägbar progression (stegstig, 3 eller 6 uppgifter) · ingen tidspress, inga liv, poäng, topplistor eller streaks · paus och fortsätt · valbar uppläsning, ljud och animationer · **Fokusläge** (neutral bakgrund, ingen rörelse) · respekterar `prefers-reduced-motion` · inga sidopaneler under övningar · mus, touch och tangentbord.
 
 ## Teknik
-React 19 + TypeScript + Tailwind CSS 4 + Vite · dnd-kit · Motion · jsPDF · Web Speech API (sv-SE) · WebAudio-syntetiserade ljud (inga ljudfiler) · alla illustrationer är egna SVG-komponenter (`src/art`) · lokala typsnitt (Fredoka, Nunito) – fungerar offline efter första laddning.
+React 19 + TypeScript + Tailwind CSS 4 + Vite · dnd-kit · Motion · jsPDF · Web Speech API (sv-SE, nb-NO, en-GB) · WebAudio-syntetiserade ljud (inga ljudfiler) · alla illustrationer är egna SVG-komponenter (`src/art`) · lokala typsnitt (Fredoka, Nunito) – fungerar offline efter första laddning.
 
 ```
 server/         API (Hono + PostgreSQL): app.ts (endpoints), security.ts, db.ts, migrations/, tests/

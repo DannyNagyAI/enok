@@ -4,6 +4,7 @@ import { SENTENCES, SENTENCE_TYPES, TYPE_INFO, type SentenceType } from '../data
 import { getSentenceExercise, loadCustom } from '../lib/custom'
 import { ALL_STONES } from '../data/path'
 import { SentenceBuilder } from '../components/SentenceBuilder'
+import { countWords, logEntry } from '../lib/metrics'
 import { Btn, Burst, Confetti, Dialog, Icon, IconBtn, Mascot, ProgressPath, TopBar, useSay } from '../components/ui'
 import { Sticker } from '../art/Scene'
 import { BlockLook } from '../components/WordBlock'
@@ -233,8 +234,9 @@ export function SentenceSession() {
     saveSession(s)
   }
 
-  const next = (sentence: string) => {
+  const next = (sentence: string, meta?: { hints: number; tries: number }) => {
     markDone('sentences', ex.id)
+    logEntry({ a: 'sentence', words: countWords(sentence), level: session.level, hints: meta?.hints ?? 0, tries: meta?.tries ?? 0, text: sentence })
     const s = { ...session, results: [...session.results, sentence], index: session.index + 1 }
     if (s.index >= s.ids.length) {
       clearSession('sentences')
