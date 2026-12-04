@@ -812,7 +812,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
   const nextSlot = cfg.mode === 'fixed' && !done ? board.slots.findIndex((x) => x === null) : -1
   return (
     <DndContext sensors={sensors} collisionDetection={magnetic} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActiveId(null)}>
-      <div className={E ? `flex w-full flex-col gap-3 ${sheetOpen ? 'pb-40 sm:pb-28' : ''}` : 'mx-auto flex w-full max-w-[1180px] flex-col gap-3 px-3 pb-44 sm:gap-4 sm:px-4 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44'}>
+      <div className={E ? 'flex w-full flex-col gap-3' : 'mx-auto flex w-full max-w-[1180px] flex-col gap-3 px-3 pb-44 sm:gap-4 sm:px-4 md:min-h-[calc(100dvh-72px)] md:justify-center md:pb-32 lg:min-h-0 lg:justify-start lg:pb-44'}>
         {/* scene + mascot */}
         <div className={`relative grid grid-cols-1 items-end gap-2 sm:gap-4 ${E ? '' : 'lg:grid-cols-[260px_1fr_260px]'}`}>
           <div className={E ? 'hidden' : 'hidden lg:block'}>
@@ -835,7 +835,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
           <div className={E ? 'hidden' : 'hidden flex-col items-end gap-3 lg:flex'}>
             <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} canRead={tokens.length > 0} done={done} />
           </div>
-          <div className={`order-first flex items-end justify-between gap-2 ${E ? '' : 'lg:hidden'}`}>
+          <div className={`order-first flex items-end justify-between gap-2 ${E ? (sheetOpen ? 'hidden' : '') : 'lg:hidden'}`}>
             <Mascot text={sheetOpen ? undefined : msg} mood={mood} size={64} speakText={!quiet} className="[&_button]:mb-2" />
           </div>
         </div>

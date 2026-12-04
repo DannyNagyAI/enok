@@ -78,8 +78,8 @@ function LiveDemo() {
   const ex = SENTENCE_MAP[DEMO[i % DEMO.length]]
   return (
     <div className="relative">
-      <div className="absolute -top-4 left-6 z-10 rounded-full bg-[#2b2f4a] px-3 py-1 font-display text-sm font-semibold text-white shadow-lg">
-        Prova – bygg meningen! Det här är riktiga appen
+      <div className="absolute -top-4 left-4 z-10 whitespace-nowrap rounded-full bg-[#2b2f4a] px-3 py-1 font-display text-[13px] font-semibold text-white shadow-lg sm:left-6 sm:text-sm">
+        Prova! <span className="hidden min-[400px]:inline">Bygg meningen – </span>det här är riktiga appen
       </div>
       <div className="paper-card relative overflow-hidden rounded-[32px] p-3 pt-7 [--scene-cap:250px] sm:p-4 sm:pt-7 sm:[--scene-cap:420px] lg:[--scene-cap:400px] lg:[--scene-chrome:540px]">
         <AnimatePresence mode="wait">
@@ -392,7 +392,7 @@ export function Landing() {
               Trygghet
             </a>
           </nav>
-          <a href={APP_URL} className="btn-3d ml-auto rounded-xl bg-[#2b2f4a] px-4 py-2 font-display font-semibold text-white md:ml-0">
+          <a href={APP_URL} className="btn-3d ml-auto whitespace-nowrap rounded-xl bg-[#2b2f4a] px-3 py-2 font-display font-semibold text-white sm:px-4 md:ml-0">
             Börja gratis
           </a>
         </div>

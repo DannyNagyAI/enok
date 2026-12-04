@@ -557,12 +557,13 @@ export function FeedbackSheet({
           key={tone + title}
           role="status"
           aria-live="polite"
-          initial={calm ? { opacity: 0 } : { y: '110%' }}
-          animate={calm ? { opacity: 1 } : { y: 0 }}
-          exit={calm ? { opacity: 0 } : { y: '110%' }}
-          transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-          className={inline ? 'absolute inset-x-0 bottom-0 z-[45] overflow-hidden rounded-b-[inherit]' : 'fixed inset-x-0 bottom-0 z-[45]'}
-          style={{ background: c.bg, borderTop: `4px solid ${c.edge}`, boxShadow: '0 -14px 40px -18px rgba(30,40,90,0.35)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+          initial={calm || inline ? { opacity: 0, y: inline && !calm ? 12 : 0 } : { y: '110%' }}
+          animate={calm || inline ? { opacity: 1, y: 0 } : { y: 0 }}
+          exit={calm || inline ? { opacity: 0 } : { y: '110%' }}
+          transition={inline ? { duration: 0.2 } : { type: 'spring', stiffness: 380, damping: 34 }}
+          // inline = in the page flow (e.g. a demo card), so it never covers the buttons above it
+          className={inline ? 'relative mt-3 overflow-hidden rounded-[24px]' : 'fixed inset-x-0 bottom-0 z-[45]'}
+          style={{ background: c.bg, borderTop: `4px solid ${c.edge}`, boxShadow: inline ? undefined : '0 -14px 40px -18px rgba(30,40,90,0.35)', paddingBottom: inline ? undefined : 'env(safe-area-inset-bottom, 0px)' }}
         >
           <div className="mx-auto flex max-w-[1000px] flex-col items-stretch gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:py-5">
             <div className="flex min-w-0 flex-1 items-center gap-4">
