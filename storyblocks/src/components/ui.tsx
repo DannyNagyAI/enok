@@ -140,12 +140,19 @@ export function Btn({
   className = '',
   children,
   onClick,
+  autoFocus,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; size?: 'sm' | 'md' | 'lg' }) {
+  // focus without scrolling – a button appearing must never move the page under the child's finger
+  const ref = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (autoFocus) ref.current?.focus({ preventScroll: true })
+  }, [autoFocus])
   const sz = size === 'lg' ? 'px-8 py-4 text-2xl rounded-3xl' : size === 'sm' ? 'px-3 py-2 text-base rounded-2xl' : 'px-5 py-3 text-lg rounded-2xl'
   const say = useSay(textOf(children) || rest['aria-label'])
   return (
     <button
+      ref={ref}
       {...say}
       {...rest}
       onClick={(e) => {

@@ -906,7 +906,7 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
 
         {/* tray or next */}
         <AnimatePresence mode="wait">
-          {done ? null : (
+          {done || (E && sheetOpen) ? null : (
             <motion.div key="tray" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`grid gap-3 ${trayGroups.length > 1 ? 'md:grid-cols-3' : ''}`}>
               {trayGroups.map((g, gi) => (
                 <div key={gi} className={`flex flex-col gap-1 ${g.ids.length === 0 && cfg.mode === 'fixed' ? 'hidden' : ''}`}>
@@ -930,7 +930,8 @@ function BlockPanel({ ex, level, onLevel, onNext, nextLabel, carry, embedded }: 
           )}
         </AnimatePresence>
 
-        <div className={`flex flex-wrap items-center justify-center gap-3 ${E ? '' : 'lg:hidden'}`}>
+        {/* embedded: the feedback sheet takes the place of the tray and toolbar, so the card keeps its height */}
+        <div className={`flex flex-wrap items-center justify-center gap-3 ${E ? (sheetOpen ? 'hidden' : '') : 'lg:hidden'}`}>
           <ActionColumn onRead={readAll} onUndo={undo} onRestart={restart} onHint={hint} canUndo={history.length > 0 && !done} canRead={tokens.length > 0} done={done} row />
         </div>
         <div className={E ? 'hidden' : 'flex justify-center'}>
