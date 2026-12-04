@@ -47,3 +47,15 @@ for (const tab of [null, 'Bildgåta', 'Ordfilm'] as const) {
     expect(report, report.join('\n')).toEqual([])
   })
 }
+
+test('accessibility: the privacy policy is reachable from the landing page', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'run once')
+  await page.goto('/landing.html')
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Daniel (Danne) Nagy' })).toHaveAttribute('href', 'https://dannenagy.com')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Integritetspolicy' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Integritetspolicy för Storyblocks' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'dannenagy.com' }).first()).toBeVisible()
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+  expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
+})

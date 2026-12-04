@@ -199,7 +199,11 @@ function PilotForm() {
       <label className="flex items-start gap-3 sm:col-span-2">
         <input id="p-consent" type="checkbox" checked={f.consent} onChange={set('consent')} className="mt-1 h-5 w-5 shrink-0 accent-[#ffd24d]" required />
         <span className="text-sm leading-relaxed text-white/75">
-          Ni får spara uppgifterna för att kontakta mig om testperioden. De raderas när testperioden är slut och delas inte med någon annan.
+          Ni får spara uppgifterna för att kontakta mig om testperioden. De raderas när testperioden är slut och delas inte med någon annan.{' '}
+          <a href="integritet.html" className="underline underline-offset-2">
+            Läs integritetspolicyn
+          </a>
+          .
         </span>
       </label>
       {state === 'error' && (
@@ -776,12 +780,18 @@ export function Landing() {
       <footer className="border-t border-black/5 bg-[#fffdf8] px-4 py-8 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm text-ink-soft sm:flex-row">
           <Wordmark />
-          <span>Ett projekt av Danne · Play with words. Build worlds.</span>
+          <span>
+            Ett projekt av{' '}
+            <a href="https://dannenagy.com" className="font-semibold hover:text-ink">
+              Daniel (Danne) Nagy
+            </a>{' '}
+            · Play with words. Build worlds.
+          </span>
           <a href={REPO_URL} className="hover:text-ink">
             Gratis · Öppen källkod
           </a>
-          <a href="#trygghet" className="hover:text-ink">
-            Integritet och säkerhet
+          <a href="integritet.html" className="hover:text-ink">
+            Integritetspolicy
           </a>
         </div>
       </footer>

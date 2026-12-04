@@ -120,15 +120,15 @@ src/
 Utan server lämnar ingen data webbläsaren. Med server sparas bara det som behövs: elever har smeknamn och figur (ingen e-post eller efternamn), lösenord och bildkoder lagras hashade, och varje elevs data kan exporteras och raderas. Se **[SECURITY.md](SECURITY.md)** för skydd, tester och checklista före skarp drift. Ingen generativ AI används – alla facit är strukturerad data som kontrolleras av `npm run check`.
 
 ## Att göra före publicering
-- **Integritetspolicy:** utkast i [docs/INTEGRITETSPOLICY.md](docs/INTEGRITETSPOLICY.md) – fyll i kontakt och driftleverantör.
+- **Integritetspolicy:** [docs/INTEGRITETSPOLICY.md](docs/INTEGRITETSPOLICY.md) (publiceras som `public/integritet.html` – kör `python3 scripts/policy-html.py` efter ändringar). Uppdatera avsnitt 5 med var servern finns innan konton startas.
 - **Faktagranska Författarhemligheter** (`src/data/authors.ts`, alla `reviewed: false`). Texterna bygger på välkända uppgifter och innehåller inga citat, men ska granskas av redaktör.
 - **Pedagogisk granskning av Lgr22-kopplingen** – den är markerad som preliminär i lärarvyn.
 - Uppläsningskvaliteten beror på enhetens svenska röst (Chromebooks har normalt "Google svenska").
 
 ## Gratis och öppen källkod
-Storyblocks är **gratis för alla** – skolor, lärare och familjer. Ingen reklam, ingen provperiod, inga dolda avgifter.
+Storyblocks är ett projekt av **Daniel (Danne) Nagy** ([dannenagy.com](https://dannenagy.com)) och är **gratis för alla** – skolor, lärare och familjer. Ingen reklam, ingen provperiod, inga dolda avgifter.
 
-- **Kod:** [GNU AGPL v3.0 eller senare](../LICENSE). Du får använda, ändra och köra Storyblocks fritt – även på skolans egen server. Den som erbjuder en ändrad version till andra måste också dela sin kod.
+- **Kod:** Copyright © 2026 Daniel (Danne) Nagy. [GNU AGPL v3.0 eller senare](../LICENSE). Du får använda, ändra och köra Storyblocks fritt – även på skolans egen server. Den som erbjuder en ändrad version till andra måste också dela sin kod.
 - **Innehåll** (övningar i `src/data/`, illustrationer i `src/art/`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.sv). Dela och bygg vidare – ange källan och dela vidare på samma villkor.
 
 Vill du bidra? Läs [CONTRIBUTING.md](CONTRIBUTING.md).
