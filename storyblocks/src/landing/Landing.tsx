@@ -199,7 +199,7 @@ function PilotForm() {
       <label className="flex items-start gap-3 sm:col-span-2">
         <input id="p-consent" type="checkbox" checked={f.consent} onChange={set('consent')} className="mt-1 h-5 w-5 shrink-0 accent-[#ffd24d]" required />
         <span className="text-sm leading-relaxed text-white/75">
-          Ni får spara uppgifterna för att kontakta mig om piloten. De raderas när piloten är slut och delas inte med någon annan.
+          Ni får spara uppgifterna för att kontakta mig om testperioden. De raderas när testperioden är slut och delas inte med någon annan.
         </span>
       </label>
       {state === 'error' && (

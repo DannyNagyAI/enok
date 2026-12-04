@@ -120,6 +120,7 @@ src/
 Utan server lämnar ingen data webbläsaren. Med server sparas bara det som behövs: elever har smeknamn och figur (ingen e-post eller efternamn), lösenord och bildkoder lagras hashade, och varje elevs data kan exporteras och raderas. Se **[SECURITY.md](SECURITY.md)** för skydd, tester och checklista före skarp drift. Ingen generativ AI används – alla facit är strukturerad data som kontrolleras av `npm run check`.
 
 ## Att göra före publicering
+- **Integritetspolicy:** utkast i [docs/INTEGRITETSPOLICY.md](docs/INTEGRITETSPOLICY.md) – fyll i kontakt och driftleverantör.
 - **Faktagranska Författarhemligheter** (`src/data/authors.ts`, alla `reviewed: false`). Texterna bygger på välkända uppgifter och innehåller inga citat, men ska granskas av redaktör.
 - **Pedagogisk granskning av Lgr22-kopplingen** – den är markerad som preliminär i lärarvyn.
 - Uppläsningskvaliteten beror på enhetens svenska röst (Chromebooks har normalt "Google svenska").
