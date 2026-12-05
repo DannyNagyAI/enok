@@ -80,6 +80,19 @@ test.describe('Sentence Builder', () => {
     await expect(sheet(page).filter({ hasText: 'Dinosaurien äter en banan.' }).first()).toBeVisible()
   })
 
+  test('writing: a misspelled word gets a gentle nudge, own words are fine', async ({ page }) => {
+    await startRound(page, 'sentences', ['b1'])
+    await page.getByRole('radio', { name: /Stödord/ }).click()
+    await page.locator('#write').fill('Dinosaurien äterr en banan.')
+    await page.getByRole('button', { name: 'Klar' }).click()
+    await expect(page.getByText(/Menar du "äter"/).locator("visible=true").first()).toBeVisible()
+    await expect(sheet(page)).toHaveCount(0)
+    await page.getByRole('button', { name: /Byt till äter/ }).click()
+    await expect(page.locator('#write')).toHaveValue('Dinosaurien äter en banan.')
+    await page.getByRole('button', { name: 'Klar' }).click()
+    await expect(sheet(page).filter({ hasText: 'Dinosaurien äter en banan.' }).first()).toBeVisible()
+  })
+
   test('first-time ghost hand shows the way, once', async ({ page }) => {
     await fresh(page, { onboarded: false })
     await startRound(page, 'sentences', ['b1'])

@@ -15,6 +15,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
+import { replaceWord, spellCheck } from '../lib/spell'
 import type { SentenceExercise } from '../data/sentences'
 import { SceneSvg, type SceneSpec } from '../art/Scene'
 import { BlockLook } from './WordBlock'
@@ -1057,7 +1058,14 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
   const [done, setDone] = useState(false)
   const [msg, setMsg] = useState(level === 3 ? `${ex.prompt} Använd orden om du vill.` : `${ex.prompt} Du bestämmer!`)
   const [mood, setMood] = useState<'idle' | 'happy' | 'think'>('idle')
-  const [fix, setFix] = useState<null | 'cap' | 'punct'>(null)
+  const [fix, setFix] = useState<null | 'cap' | 'punct' | 'spell'>(null)
+  const [spell, setSpell] = useState<{ typed: string; want: string } | null>(null)
+  /** text the child already got a spelling nudge for – pressing Klar again accepts it (own words are allowed) */
+  const nudged = useRef('')
+  const known = useMemo(
+    () => [...ex.answers.flatMap((a) => tokenize(a)), ...(ex.support ?? []), ...(ex.extra ?? []), ...(ex.columns ?? []).flatMap((c) => c.options.map((o) => o.text))].flatMap((w) => w.split(/\s+/)).filter((w) => wordClass(w) !== 'punct'),
+    [ex],
+  )
   const [praiseText, setPraiseText] = useState('')
   const ref = useRef<HTMLTextAreaElement>(null)
   const tries = useRef(0)
@@ -1116,6 +1124,16 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
       setMood('think')
       setFix('punct')
       setMsg('Snart klar! Avsluta med punkt, ? eller !')
+      return
+    }
+    const odd = t !== nudged.current ? spellCheck(t, known) : null
+    if (odd) {
+      nudged.current = t
+      sfx.hmm()
+      setMood('think')
+      setSpell(odd)
+      setFix('spell')
+      setMsg(odd.want ? `Kolla stavningen: "${odd.typed}". Menar du "${odd.want}"?` : `Kolla ordet "${odd.typed}". Läs meningen högt – låter det rätt?`)
       return
     }
     setDone(true)
@@ -1194,6 +1212,19 @@ function WritePanel({ ex, level, onLevel, onNext, nextLabel, carry }: BuilderPro
                   }}
                 >
                   ✨ Gör stor bokstav
+                </Btn>
+              )}
+              {fix === 'spell' && spell?.want && (
+                <Btn
+                  tone="purple"
+                  size="sm"
+                  onClick={() => {
+                    setText((t) => replaceWord(t, spell.typed, spell.want))
+                    setFix(null)
+                    speak(spell.want)
+                  }}
+                >
+                  ✨ Byt till {spell.want}
                 </Btn>
               )}
               {fix === 'punct' && (

@@ -3,6 +3,7 @@ import { SENTENCES } from '../src/data/sentences.ts'
 import { WORDS } from '../src/data/words.ts'
 import { tokenize, normalise } from '../src/lib/words.ts'
 import { ALL_STONES } from '../src/data/path.ts'
+import { spellCheck } from '../src/lib/spell.ts'
 
 let bad = 0
 const fail = (id: string, m: string) => (bad++, console.log('✗', id, m))
@@ -120,6 +121,25 @@ for (const st of ALL_STONES) {
   for (const [got, want] of expect) if (got !== want) fail('ordmagi', `fel grammatik: "${got}" (väntat "${want}")`)
   console.log(`Ordmagi: ${SUBJECTS.length} figurer, ${MISSIONS.length} uppdrag kontrollerade – på svenska, norska och engelska`)
   console.log('Bildgåtan: 400 slumpade gåtor kontrollerade')
+}
+
+// gentle spelling check in the write levels: near-misses and non-words are caught, own words are fine
+{
+  const k = ['Raketen', 'flyger', 'till', 'månen']
+  const cases: [string, string | null][] = [
+    ['Raketen flyer till månen.', 'flyger'],
+    ['Rakten flyger till månen.', 'Raketen'],
+    ['Raketen sdfg till månen.', ''],
+    ['Raketen flyger till månen.', null],
+    ['Raketen flyger till solen.', null],
+    ['Jag gillar katter.', null],
+  ]
+  for (const [t, want] of cases) {
+    const got = spellCheck(t, k)
+    if ((got?.want ?? null) !== want) fail('stavning', `"${t}" gav ${JSON.stringify(got)}, väntat ${JSON.stringify(want)}`)
+  }
+  // every exercise's own answers must pass
+  for (const ex of SENTENCES) for (const a of ex.answers) if (spellCheck(a.replace(/[{}]/g, ""), ex.answers.flatMap((x) => tokenize(x)))) fail(ex.id, `stavningskollen stoppar facit: ${a}`)
 }
 
 console.log(`${ALL_STONES.length} stenar på stigen. ${SENTENCES.length} meningsövningar, ${WORDS.length} ordövningar – ${bad ? bad + ' fel' : 'alla OK'}`)

@@ -395,15 +395,17 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
 /*  Progress path (predictable, no scores)                              */
 /* ------------------------------------------------------------------ */
 
-export function ProgressPath({ total, current }: { total: number; current: number }) {
+export function ProgressPath({ total, current, noun = 'Uppgift' }: { total: number; current: number; noun?: string }) {
+  const now = Math.min(current + 1, total)
   return (
-    <div className="flex items-center gap-2" aria-label={`Uppgift ${Math.min(current + 1, total)} av ${total}`}>
+    <div className="flex flex-col items-center gap-0.5" role="group" aria-label={`${noun} ${now} av ${total}`}>
+    <div className="flex items-center gap-2" aria-hidden>
       {Array.from({ length: total }, (_, i) => (
         <div key={i} className="flex items-center gap-2">
           <motion.div
             animate={i === current ? { scale: [1, 1.15, 1] } : { scale: 1 }}
             transition={{ duration: 1.6, repeat: i === current ? Infinity : 0 }}
-            className={`grid h-9 w-9 place-items-center rounded-xl font-display text-sm font-bold shadow-[0_3px_0_rgba(0,0,0,0.15)] ${
+            className={`grid h-8 w-8 place-items-center rounded-xl font-display text-sm font-bold shadow-[0_3px_0_rgba(0,0,0,0.15)] ${
               i < current ? 'bg-[#34c47c] text-white' : i === current ? 'bg-[#ffcf3f] text-ink' : 'bg-white/80 text-ink-soft'
             }`}
           >
@@ -412,6 +414,11 @@ export function ProgressPath({ total, current }: { total: number; current: numbe
           {i < total - 1 && <div className={`h-1.5 w-4 rounded-full ${i < current ? 'bg-[#34c47c]' : 'bg-white/70'}`} />}
         </div>
       ))}
+    </div>
+      {/* say it in words too: the boxes are a queue of tasks, this is where you are */}
+      <div className="font-display text-[13px] font-semibold leading-none text-ink-soft" aria-hidden>
+        {noun} {now} av {total}
+      </div>
     </div>
   )
 }
