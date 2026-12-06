@@ -1,0 +1,75 @@
+name: Storyblocks – kvalitetskontroll
+
+on:
+  push:
+    paths: ['storyblocks/**', '.github/workflows/storyblocks.yml']
+  pull_request:
+    paths: ['storyblocks/**', '.github/workflows/storyblocks.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storyblocks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: storyblocks
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: storyblocks
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: storyblocks_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U storyblocks"
+          --health-interval 5s
+          --health-retries 20
+
+    env:
+      TEST_DATABASE_URL: postgres://storyblocks:ci-only-password@localhost:5432/storyblocks_test
+      E2E_DATABASE_URL: postgres://storyblocks:ci-only-password@localhost:5432/storyblocks_test
+      CI: 'true'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: storyblocks/package-lock.json
+
+      - run: npm ci
+
+      - name: Typkontroll (app + server)
+        run: npx tsc -b && npm run typecheck:server
+
+      - name: Facit och stigen
+        run: npm run check
+
+      - name: Beroenden utan kända sårbarheter
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Säkerhetstester för API:t
+        run: npm run test:server
+
+      - name: Installera Chromium för webbläsartester
+        run: npx playwright install --with-deps chromium
+
+      - name: Webbläsartester – appen (dator, mobil, iPad) + tillgänglighet
+        run: npm run test:e2e
+
+      - name: Webbläsartester – skolflöde mot riktig server
+        run: npm run test:e2e:server
+
+      - name: Bygg (app, demo, landningssida)
+        run: npm run build && npm run build:single && npm run build:landing
