@@ -1,4 +1,4 @@
-// Thin client for the Storyblocks API. The app works fully without it (offline/demo);
+// Thin client for the Ordbygget API. The app works fully without it (offline/demo);
 // when a server answers, students and teachers can log in and data syncs.
 import type { Book } from './books'
 import type { CustomExercise } from './custom'

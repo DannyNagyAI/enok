@@ -191,8 +191,8 @@ export function Home() {
         <section className="mb-4 flex flex-col items-start justify-between gap-2 sm:mb-6 sm:items-center sm:gap-4 md:flex-row">
           <div>
             <h1 className="font-display text-[26px] font-bold leading-tight text-ink sm:text-4xl md:text-5xl">
-              Play with words. <br className="hidden sm:inline" />
-              <span className="text-[#ff8a1f]">Build worlds.</span>
+              Lek med ord. <br className="hidden sm:inline" />
+              <span className="text-[#ff8a1f]">Bygg världar.</span>
             </h1>
           </div>
           <div className="flex flex-col items-start gap-3 sm:items-end">

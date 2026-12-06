@@ -53,7 +53,7 @@ test('accessibility: the privacy policy is reachable from the landing page', asy
   await page.goto('/landing.html')
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Daniel (Danne) Nagy' })).toHaveAttribute('href', 'https://dannenagy.com')
   await page.getByRole('contentinfo').getByRole('link', { name: 'Integritetspolicy' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Integritetspolicy för Storyblocks' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Integritetspolicy för Ordbygget' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'dannenagy.com' }).first()).toBeVisible()
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')

@@ -26,7 +26,7 @@ const DEMO = ['b2', 'k1', 'b8', 'b1']
 
 function Wordmark() {
   return (
-    <a href="#top" className="flex items-center gap-2" aria-label="Storyblocks – till toppen">
+    <a href="#top" className="flex items-center gap-2" aria-label="Ordbygget – till toppen">
       <svg viewBox="0 0 64 64" width={38} height={38} aria-hidden>
         <rect x="4" y="26" width="26" height="24" rx="7" fill="#2a64d0" />
         <rect x="34" y="26" width="26" height="24" rx="7" fill="#c95f00" />
@@ -36,7 +36,7 @@ function Wordmark() {
         <circle cx="38" cy="13" r="2.4" fill="#fff" />
       </svg>
       <span className="font-display text-2xl font-bold tracking-tight text-ink">
-        Story<span className="text-[#c95f00]">blocks</span>
+        Ord<span className="text-[#c95f00]">bygget</span>
       </span>
     </a>
   )
@@ -265,9 +265,9 @@ const npf: { icon: string; title: string; text: string }[] = [
 ]
 
 const faq: { q: string; a: string }[] = [
-  { q: 'Vad kostar det?', a: 'Ingenting. Storyblocks är gratis för alla skolor, lärare och familjer – utan reklam, utan provperiod och utan dolda avgifter.' },
+  { q: 'Vad kostar det?', a: 'Ingenting. Ordbygget är gratis för alla skolor, lärare och familjer – utan reklam, utan provperiod och utan dolda avgifter.' },
   { q: 'Varför är det gratis?', a: 'För att alla barn ska få hjälp att skriva, oavsett vilken skola de går i. Koden är öppen (AGPL-licens), så vem som helst kan granska hur appen fungerar och hur data hanteras – och skolor kan köra den själva om de vill.' },
-  { q: 'Behöver eleverna konton eller e-post?', a: 'Nej. Eleverna loggar in med klasskod, sin egen figur och fyra bilder. Det går också att använda Storyblocks helt utan konto.' },
+  { q: 'Behöver eleverna konton eller e-post?', a: 'Nej. Eleverna loggar in med klasskod, sin egen figur och fyra bilder. Det går också att använda Ordbygget helt utan konto.' },
   { q: 'Vilka enheter fungerar?', a: 'Chromebook, iPad och vanliga datorer i webbläsaren. Inget att installera. Med mus, pekskärm eller tangentbord.' },
   { q: 'Vad händer med elevernas texter?', a: 'Vi sparar så lite som möjligt: smeknamn, figur, böcker och vilka övningar som är gjorda. Läraren kan exportera och radera varje elevs data. Ingen reklam, ingen spårning.' },
   { q: 'Hänger det ihop med Lgr22?', a: 'Övningarna är kopplade till centralt innehåll i svenska för åk 1–3: meningsbyggnad, stor bokstav och skiljetecken, stavning och berättande texter. Kopplingen granskas pedagogiskt tillsammans med testklasserna.' },
@@ -461,7 +461,7 @@ export function Landing() {
             Att stava, hålla ordningen, minnas stor bokstav och punkt – samtidigt. För elever med NPF eller skrivsvårigheter blir det lätt för mycket, och skrivglädjen försvinner innan första meningen är klar.
           </p>
           <p className="mt-4 text-[19px] leading-relaxed text-ink">
-            <b>Storyblocks delar upp skrivandet i bitar som går att greppa</b> – bokstavligen. Ord blir block att flytta, och barnet får lyckas först och skriva själv sen.
+            <b>Ordbygget delar upp skrivandet i bitar som går att greppa</b> – bokstavligen. Ord blir block att flytta, och barnet får lyckas först och skriva själv sen.
           </p>
         </Reveal>
       </Section>
@@ -720,8 +720,8 @@ export function Landing() {
       <section id="pilot" className="scroll-mt-16 bg-[#2b2f4a] px-4 py-16 sm:px-6 md:py-24">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[1fr_1.15fr]">
           <Reveal>
-            <H2 light>Var med och forma Storyblocks</H2>
-            <p className="mt-4 text-[19px] leading-relaxed text-white/75">Storyblocks är gratis för alla – för alltid. Till vårterminen 2027 söker vi 10 testklasser som vill bygga den tillsammans med oss: lärare och specialpedagoger som möter barnen varje dag.</p>
+            <H2 light>Var med och forma Ordbygget</H2>
+            <p className="mt-4 text-[19px] leading-relaxed text-white/75">Ordbygget är gratis för alla – för alltid. Till vårterminen 2027 söker vi 10 testklasser som vill bygga den tillsammans med oss: lärare och specialpedagoger som möter barnen varje dag.</p>
             <div className="mt-8 grid gap-6 sm:grid-cols-2">
               <div>
                 <div className="font-display text-lg font-bold text-[#ffd24d]">Ni får</div>
@@ -785,7 +785,7 @@ export function Landing() {
             <a href="https://dannenagy.com" className="font-semibold hover:text-ink">
               Daniel (Danne) Nagy
             </a>{' '}
-            · Play with words. Build worlds.
+            · Lek med ord. Bygg världar.
           </span>
           <a href={REPO_URL} className="hover:text-ink">
             Gratis · Öppen källkod

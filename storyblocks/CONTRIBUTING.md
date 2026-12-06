@@ -1,6 +1,6 @@
-# Bidra till Storyblocks
+# Bidra till Ordbygget
 
-Tack för att du vill hjälpa till! Storyblocks är gratis och öppen källkod, och blir bäst med hjälp av de som möter barnen varje dag.
+Tack för att du vill hjälpa till! Ordbygget är gratis och öppen källkod, och blir bäst med hjälp av de som möter barnen varje dag.
 
 ## Du behöver inte kunna koda
 - **Lärare och specialpedagoger:** tipsa om meningar, ord och teman som funkar i klassrummet – eller berätta vad som *inte* funkar. Öppna ett ärende (issue) på GitHub och skriv fritt.

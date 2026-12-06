@@ -1,6 +1,6 @@
 # Beslutslogg
 
-Varför Storyblocks ser ut som det gör. Varje beslut har ett skäl, något vi valde bort och ett pris vi betalar för det.
+Varför Ordbygget ser ut som det gör. Varje beslut har ett skäl, något vi valde bort och ett pris vi betalar för det.
 
 ---
 
@@ -93,7 +93,7 @@ Varför Storyblocks ser ut som det gör. Varje beslut har ett skäl, något vi v
 ---
 
 ## 9. Gratis och öppen källkod
-**Beslut:** Storyblocks är gratis för alla. Koden är AGPL-3.0, innehållet CC BY-SA 4.0.
+**Beslut:** Ordbygget är gratis för alla. Koden är AGPL-3.0, innehållet CC BY-SA 4.0.
 
 **Varför:** Alla barn ska få hjälp att skriva, oavsett skola. Öppen kod gör att skolor kan granska hur data hanteras, och AGPL gör att ingen kan stänga in koden och sälja den.
 

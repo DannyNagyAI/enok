@@ -1,6 +1,6 @@
-# Säkerhet och dataskydd – Storyblocks
+# Säkerhet och dataskydd – Ordbygget
 
-Det här dokumentet beskriver hur Storyblocks skyddar elevdata, vad som är klart och vad som återstår före skarp drift i en skola.
+Det här dokumentet beskriver hur Ordbygget skyddar elevdata, vad som är klart och vad som återstår före skarp drift i en skola.
 
 ## Vilken data som finns
 

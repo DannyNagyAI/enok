@@ -21,7 +21,7 @@ async function studentLogin(page: Page, code: string, pin: string[]) {
   await page.getByRole('button', { name: /Alva/ }).click()
   for (const x of pin) await page.getByRole('button', { name: PIN_LABEL[x], exact: true }).click()
   // After 'Välkommen, Alva!' the app reloads on the home screen with the account chip
-  await expect(page.getByRole('heading', { name: /Play with words/ })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('heading', { name: /Lek med ord/ })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByRole('button', { name: 'räv Alva' })).toBeVisible({ timeout: 10_000 })
 }
 

@@ -273,7 +273,7 @@ export function Mascot({
 
 export function Logo({ small }: { small?: boolean }) {
   return (
-    <button onClick={() => go('')} className="flex items-center gap-2 select-none" aria-label="Storyblocks – hem">
+    <button onClick={() => go('')} className="flex items-center gap-2 select-none" aria-label="Ordbygget – hem">
       <svg viewBox="0 0 64 64" width={small ? 36 : 48} height={small ? 36 : 48} aria-hidden>
         <rect x="4" y="26" width="26" height="24" rx="7" fill="#4f8df5" />
         <rect x="34" y="26" width="26" height="24" rx="7" fill="#ff9f2e" />
@@ -283,7 +283,7 @@ export function Logo({ small }: { small?: boolean }) {
         <circle cx="38" cy="13" r="2.4" fill="#fff" />
       </svg>
       <span className={`font-display font-bold tracking-tight text-ink ${small ? 'hidden text-2xl sm:inline' : 'text-3xl'}`}>
-        Story<span className="text-[#ff8a1f]">blocks</span>
+        Ord<span className="text-[#ff8a1f]">bygget</span>
       </span>
     </button>
   )
