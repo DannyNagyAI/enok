@@ -4,7 +4,7 @@ import { clearScope, setScope } from './storage'
 import { pullStudentData, setSyncActive } from './sync'
 
 interface AccountState {
-  /** A Storyblocks server answered – accounts and sync are available. */
+  /** A Ordbygget server answered – accounts and sync are available. */
   server: boolean
   signup: boolean
   me: Me | null

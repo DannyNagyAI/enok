@@ -1,4 +1,4 @@
--- Storyblocks – initial schema.
+-- Ordbygget – initial schema.
 -- Data minimisation: students have a nickname + avatar only (no email, no full name, no birth date).
 create extension if not exists pgcrypto;
 create extension if not exists citext;

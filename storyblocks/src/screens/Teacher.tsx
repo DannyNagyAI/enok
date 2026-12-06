@@ -227,7 +227,7 @@ export function Teacher() {
                   <tr className="border-b border-[#e6e8f0] text-ink-soft">
                     <th className="py-2 pr-4">Område</th>
                     <th className="py-2 pr-4">Centralt innehåll (sammanfattat)</th>
-                    <th className="py-2">I Storyblocks</th>
+                    <th className="py-2">I Ordbygget</th>
                   </tr>
                 </thead>
                 <tbody>

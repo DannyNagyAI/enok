@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { collectErrors, fresh, startRound } from './helpers'
 
 const ROUTES: [string, RegExp | string][] = [
-  ['', /Play with words/],
+  ['', /Lek med ord/],
   ['stig', 'Äventyrsstigen'],
   ['meningar', 'Bygg meningar'],
   ['ord', 'Lek med ord'],

@@ -30,5 +30,5 @@ app.use(
 setInterval(() => void cleanupSessions().catch(() => {}), 60 * 60_000).unref()
 
 serve({ fetch: app.fetch, port: config.port, hostname: process.env.HOST ?? '127.0.0.1' }, (info) => {
-  console.log(`Storyblocks running on http://${info.address}:${info.port} (${config.production ? 'production' : 'development'})`)
+  console.log(`Ordbygget running on http://${info.address}:${info.port} (${config.production ? 'production' : 'development'})`)
 })

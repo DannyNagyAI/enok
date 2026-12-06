@@ -28,7 +28,7 @@ export function TeacherAccount() {
       <section className="rounded-3xl bg-white p-6 shadow-sm">
         <h2 className="font-display text-2xl font-bold">Lärarkonto och klasser</h2>
         <p className="mt-1 text-ink-soft">
-          Appen körs just nu utan server – allt sparas bara på den här datorn. Starta Storyblocks-servern (se README) för att skapa klasser, elevinloggningar och se framsteg.
+          Appen körs just nu utan server – allt sparas bara på den här datorn. Starta Ordbygget-servern (se README) för att skapa klasser, elevinloggningar och se framsteg.
         </p>
       </section>
     )

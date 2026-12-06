@@ -34,8 +34,8 @@ page = f'''<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Integritetspolicy – Storyblocks</title>
-<meta name="description" content="Vad Storyblocks sparar, var och varför – och hur du raderar det." />
+<title>Integritetspolicy – Ordbygget</title>
+<meta name="description" content="Vad Ordbygget sparar, var och varför – och hur du raderar det." />
 <style>
 :root {{ --ink:#2b2f4a; --soft:#5b6079; --bg:#fffdf8; --card:#ffffff; --line:#eceef4; --link:#2a64d0; }}
 @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --ink:#eef0f8; --soft:#b5bad0; --bg:#1d1f33; --card:#262942; --line:#383c5a; --link:#8fb2ff; }} }}
@@ -57,7 +57,7 @@ thead th {{ border-top:0; color:var(--soft); }}
 </head>
 <body>
 <main>
-<a class="back" href="./">← Till Storyblocks</a>
+<a class="back" href="./">← Till Ordbygget</a>
 {chr(10).join(body)}
 </main>
 </body>

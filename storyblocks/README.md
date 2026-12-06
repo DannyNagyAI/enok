@@ -1,4 +1,4 @@
-# Storyblocks – Play with words. Build worlds.
+# Ordbygget – Lek med ord. Bygg världar.
 
 **Det enda skrivverktyget där barnet ser vad orden gör.** Gratis och öppen källkod, för barn 6–10 år (F–3), byggt för elever med NPF och skrivsvårigheter – och för hela klassen.
 
@@ -9,7 +9,7 @@
 ### Problemet
 Många barn har orden i huvudet men tappar dem på vägen till papperet. Att stava, hålla ordningen, minnas stor bokstav och punkt – samtidigt – blir för mycket, särskilt med NPF. De flesta skrivverktyg förutsätter att barnet redan kan skriva fritt, eller bygger på tidspress och tävling.
 
-### Vad Storyblocks gör annorlunda
+### Vad Ordbygget gör annorlunda
 - **Skrivandet i bitar som går att greppa.** Ord blir block att flytta. Fyra stödnivåer – från färdiga block till att skriva helt själv – byts mitt i övningen.
 - **Grammatik man ser.** I Ordmagi blir verb rörelse, adjektiv utseende och småord plats. Ingen behöver förklara vad ett adjektiv är.
 - **NPF som designprincip, inte etikett.** En sak i taget, allt läses upp, ingen tid, inga poäng, fel är aldrig rött. Hela klassen använder samma app.
@@ -126,9 +126,9 @@ Utan server lämnar ingen data webbläsaren. Med server sparas bara det som beh�
 - Uppläsningskvaliteten beror på enhetens svenska röst (Chromebooks har normalt "Google svenska").
 
 ## Gratis och öppen källkod
-Storyblocks är ett projekt av **Daniel (Danne) Nagy** ([dannenagy.com](https://dannenagy.com)) och är **gratis för alla** – skolor, lärare och familjer. Ingen reklam, ingen provperiod, inga dolda avgifter.
+Ordbygget är ett projekt av **Daniel (Danne) Nagy** ([dannenagy.com](https://dannenagy.com)) och är **gratis för alla** – skolor, lärare och familjer. Ingen reklam, ingen provperiod, inga dolda avgifter.
 
-- **Kod:** Copyright © 2026 Daniel (Danne) Nagy. [GNU AGPL v3.0 eller senare](../LICENSE). Du får använda, ändra och köra Storyblocks fritt – även på skolans egen server. Den som erbjuder en ändrad version till andra måste också dela sin kod.
+- **Kod:** Copyright © 2026 Daniel (Danne) Nagy. [GNU AGPL v3.0 eller senare](../LICENSE). Du får använda, ändra och köra Ordbygget fritt – även på skolans egen server. Den som erbjuder en ändrad version till andra måste också dela sin kod.
 - **Innehåll** (övningar i `src/data/`, illustrationer i `src/art/`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.sv). Dela och bygg vidare – ange källan och dela vidare på samma villkor.
 
 Vill du bidra? Läs [CONTRIBUTING.md](CONTRIBUTING.md).
