@@ -19,7 +19,8 @@
     "build:landing": "vite build -c vite.landing.config.ts",
     "test:e2e": "playwright test --trace off",
     "test:e2e:server": "E2E_SERVER=1 playwright test --trace off",
-    "test": "npm run check && npm run test:server && npm run test:e2e && npm run test:e2e:server"
+    "test": "npm run check && npm run test:server && npm run test:e2e && npm run test:e2e:server",
+    "build:vercel": "tsc -b && VITE_APP_URL=/app vite build && mv dist/index.html dist/app.html && mv dist/landing.html dist/index.html"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
