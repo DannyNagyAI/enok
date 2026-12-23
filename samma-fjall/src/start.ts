@@ -18,9 +18,10 @@ export function count(r: Response): Response {
   if (!r.ok || !r.body) return r;
   return new Response(r.body.pipeThrough(new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({ transform(c, t) { got += c.byteLength; to(.04 + .88 * got / __BYTE__); t.enqueue(c); } })), { headers: r.headers });
 }
-/** Fjället syns: linjen blir hel, loggan stannar en stund över den levande bilden och ger sedan plats. */
+/** Fjället syns: linjen blir hel, loggan stannar över den levande bilden tills man trycker. */
 export function ready() {
   goal = shown = 1; paint(); const s = document.getElementById('start'); if (!s) return;
-  s.classList.add('framme'); const off = () => { s.classList.add('borta'); setTimeout(() => s.remove(), 900); };
-  const t = setTimeout(off, 2600); for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { clearTimeout(t); off(); }, { once: true });
+  s.classList.add('framme');
 }
+/** Första trycket: loggan lättar och örnen är din. */
+export function leave() { const s = document.getElementById('start'); if (s) { s.classList.add('borta'); setTimeout(() => s.remove(), 900); } }

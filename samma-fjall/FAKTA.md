@@ -42,7 +42,7 @@ Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23. Rä
 | "För hundra år sedan var vi nästan borta. Men så blev vi fridlysta" | Få fanns kvar i början av 1900-talet. Fridlyst 1924 | Naturhistoriska riksmuseet |
 | "Ungefär sjuhundra par i Sverige" | Cirka 700 par totalt | Naturhistoriska riksmuseet |
 
-**Inte bekräftat i någon svensk källa än:** att äggen är brunfläckiga, att små ungar har vitt dun och att örnen går vaggande. Uppgifterna är allmänt spridda, men ska kontrolleras innan spelet släpps.
+**Inte bekräftat i någon svensk källa än:** att äggen är brunfläckiga, att en vuxen kungsörn har bärnstensbruna ögon, att små ungar har vitt dun och att örnen går vaggande. Uppgifterna är allmänt spridda, men ska kontrolleras innan spelet släpps.
 
 Bra att veta inför steg 2 och 3:
 

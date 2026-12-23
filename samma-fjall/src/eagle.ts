@@ -52,11 +52,14 @@ function geometry() {
     const gap = cy < 0 ? ss(-.440, -.452, z) : 0; if (gap > .5) c = [.16, .035, .03];
     return B.vert([sx * rx, y + cy * ry * (1 - gap * .92), z], c, [0, 18, 1], [1 - neck, neck * (1 - skull), neck * skull], [u * 15, v * 12, -1, 0]);
   });
-  // ögon under ett bestämt ögonbryn
+  // ögon: en kula som tittar snett framåt, med iris, pupill och ögonlock i skuggningen, under ett bestämt ögonbryn
   for (const s of [-1, 1]) {
-    const o: V3 = [s * .0365, .030, -.418];
-    B.grid(6, 5, (u, v) => { const a = u * Math.PI * 2, e = (v - .5) * Math.PI; return B.vert([o[0] + Math.cos(e) * Math.cos(a) * .0085, o[1] + Math.sin(e) * .0085, o[2] + Math.cos(e) * Math.sin(a) * .0085], [.03, .016, .008], [1, 0, 0], [1, 0, 0], [0, 0, -2, 0]); });
-    B.grid(4, 1, (u, v) => { const z = mix(-.442, -.385, u); return B.vert([s * mix(.018, .0405, v), mix(.052, .0385, v) - .010 * ss(.55, 0, u), z], lerp3(BROWN, GOLD, .25), [1, 0, 0], [1, 0, 0], [u, v, -1, 0]); }, s > 0);
+    const o = new THREE.Vector3(s * .0315, .0285, -.4185), d = new THREE.Vector3(s * .88, .06, -.47).normalize(), U = new THREE.Vector3(0, 1, 0).addScaledVector(d, -d.y).normalize(), R = new THREE.Vector3().crossVectors(d, U), r = .0132, p = new THREE.Vector3();
+    B.grid(20, 8, (u, v) => { const a = u * Math.PI * 2, e = v * 1.5, x = Math.sin(e) * Math.cos(a), y = Math.sin(e) * Math.sin(a); p.copy(o).addScaledVector(d, Math.cos(e) * r).addScaledVector(R, x * r).addScaledVector(U, y * r); return B.vert([p.x, p.y, p.z], [.50, .235, .035], [1, 0, 0], [1, 0, 0], [x, y, -2, 0]); });
+    B.grid(16, 8, (u, v) => { // ögonbrynet: en ås från näbbroten bakåt, som skuggar ögat
+      const z = mix(-.447, -.362, u), k = Math.pow(Math.sin(Math.PI * mix(.03, .985, Math.pow(u, .85))), .8), out = mix(.012, .0492, k), top = mix(.031, .0495, Math.pow(u, .7)) - ss(.6, 1, u) * .014, a = v * Math.PI;
+      return B.vert([s * (mix(.014, out, Math.sin(a) * .85 + v * .15) + ss(.5, 1, v) * .006), top + Math.cos(a) * .0075 * (.1 + k * .9) - Math.sin(a) * .004, z], lerp3(lerp3(BROWN, GOLD, .42), DARK, ss(.45, .95, v) * .8), [1, 0, 0], [1, 0, 0], [u * 5, v * 2, -1, 0]);
+    }, s > 0);
   }
   // fjäder: böjd skiva med skaft i mitten
   const feather = (root: V3, dir: number, len: number, wid: number, lift: number, id: number, flex: number, col: (t: number, c: number) => V3, bw: (x: number) => [number[], number[]], side: number, slot = 0, curve = 0) => {
@@ -180,7 +183,7 @@ export class Eagle {
     for (const [o, s] of [[16, 1], [17, -1]]) { r[o].position.set(s * .05, .02, -.16); r[0].add(r[o]); }
     r[0].updateMatrixWorld(true);
     this.rest = r.map(o => o.matrixWorld.clone().invert());
-    this.uni = { ...shared, uB: { value: this.mats }, uFlex: { value: new THREE.Vector4() }, uSpread: { value: 0 }, uLit: { value: 1 } };
+    this.uni = { ...shared, uB: { value: this.mats }, uFlex: { value: new THREE.Vector4() }, uSpread: { value: 0 }, uLit: { value: 1 }, uBlink: { value: 0 } };
     this.mesh = new THREE.Mesh(geometry(), new THREE.ShaderMaterial({
       side: THREE.DoubleSide, uniforms: this.uni,
       vertexShader: COMMON + /* glsl */ `
@@ -199,11 +202,19 @@ export class Eagle {
           gl_Position = projectionMatrix*viewMatrix*w;
         }`,
       fragmentShader: FRAG + COMMON + /* glsl */ `
-        varying vec3 vC, vN, vW; varying vec4 vF; varying float vUp; uniform float uLit;
+        varying vec3 vC, vN, vW; varying vec4 vF; varying float vUp; uniform float uLit, uBlink;
         void main(){
           vec3 v = normalize(vW-uCam), n = normalize(vN); bool flight = vF.z >= 0.; bool eye = vF.z < -1.5 && vF.z > -2.5;
           if (dot(n,v) > 0. ) n = -n;
-          vec3 a = vC;
+          vec3 a = vC; float lid = 0., wet = 0.;
+          if (eye) {                                                      /* pupill, strålig iris, mörk kant, ögonlock */
+            float q = length(vF.xy), w = fwidth(q)*.8+.004, an = atan(vF.y,vF.x);
+            a *= mix(1.5,.55,smoothstep(.30,.66,q))*(.86+.28*sin(an*23.+sin(an*7.)*2.)*smoothstep(.30,.5,q));
+            a = mix(a, vec3(.006,.005,.006), max(1.-smoothstep(.33-w,.33+w,q), smoothstep(.64-w,.70+w,q)));
+            float y = vF.y-vF.x*vF.x*-.10, up = mix(.40,-.12,uBlink), lo = mix(-.62,-.12,uBlink);
+            lid = max(smoothstep(up-w,up+w,y), smoothstep(lo+w,lo-w,y)); lid = max(lid, smoothstep(.80-w,.80+w,q)); wet = 1.-lid;
+            a = mix(a, vec3(.10,.062,.030), lid);
+          }
           if (flight) {                                                   /* skaft, strålar och vattrade band */
             float c = abs(vF.y); a *= 1.+.22*sin((vF.x*1.6+c*.55)*46.)*(1.-c*.5);
             a = mix(a, a*1.6, smoothstep(.09,.02,c)); a *= mix(1.,.55,smoothstep(.70,1.,c));
@@ -217,7 +228,12 @@ export class Eagle {
           c += a*vec3(.30,.17,.08)*max(-n.y,0.)*uLit;                      /* studs från marken */
           c += SUNC*uLit*pow(1.-ndv,3.5)*(.05+.30*sd)*(.25+a*3.);          /* solkant */
           if (flight) c += SUNC*uLit*(a*1.5+vec3(.035,.016,.004))*pow(sd,2.)*max(-nl,0.)*1.3; /* ljus genom fjädrarna */
-          if (eye) { vec3 h = normalize(uSun-v); c = vec3(.02)+a*.6+pow(max(dot(normalize(vN),h),0.),60.)*2.5; }
+          if (eye) {                                                      /* blank yta: ljuset samlas nedtill i iris, himlen speglas upptill */
+            vec3 m = normalize(vN), h = normalize(uSun-v), k = normalize(normalize(vec3(uSun.x,0.,uSun.z)*.35+vec3(0.,1.,0.))-v);
+            vec3 e = a*(skyAmb(.8)*1.5+SUNC*uLit*(.45+.35*max(nl,0.)))*(1.+.7*smoothstep(.2,-.6,vF.y))*mix(1.,.55,smoothstep(.15,.5,vF.y));
+            e += (pow(max(dot(m,h),0.),220.)*3.*uLit+smoothstep(.965,.985,dot(m,k))*.85)*vec3(1.,.96,.88);
+            c = mix(c, e, wet);
+          }
           gl_FragColor = vec4(finish(haze(c,vW)),1.);
         }`,
     }));
@@ -262,6 +278,7 @@ export class Eagle {
     r[0].updateMatrixWorld(true);
     for (let i = 0; i < BONES; i++) this.mats[i].multiplyMatrices(r[i].matrixWorld, this.rest[i]);
     (this.uni.uFlex.value as THREE.Vector4).set(.13 + .12 * p.load - Math.cos(f) * A * .10 + Math.max(0, -Math.cos(f)) * A * .16, 1, (mix(.9, .1, F) + Math.abs(p.turn) * .5) * (1 - .85 * W), 0);
+    const bl = p.time % 4.3; this.uni.uBlink.value = bl < .2 ? Math.sin(Math.PI * bl / .2) : 0;
     this.uni.uSpread.value = 1 - F; this.uni.uLit.value = lit;
   }
 }

@@ -1,12 +1,12 @@
 /** En tumme var som helst på skärmen, eller tangentbord. */
 export class Input {
-  x = 0; y = 0; used = false; onFirst: () => void = () => {};
+  x = 0; y = 0; used = false; /** Före det första trycket styr man inte. */ open = false; onFirst: () => void = () => {};
   /** Ett kort tryck, eller mellanslag. */ onTap: () => void = () => {};
   private t0 = 0; private far = 0;
   private id = -1; private ox = 0; private oy = 0; private tx = 0; private ty = 0; private keys = new Set<string>();
   constructor(el: HTMLElement) {
     const first = () => { if (!this.used) { this.used = true; this.onFirst(); } };
-    el.addEventListener('pointerdown', e => { if (this.id !== -1) return; this.id = e.pointerId; this.ox = e.clientX; this.oy = e.clientY; this.tx = this.ty = 0; this.t0 = performance.now(); this.far = 0; try { el.setPointerCapture(e.pointerId); } catch { /* syntetiska tryck */ } first(); });
+    el.addEventListener('pointerdown', e => { if (this.id !== -1 || !this.open) return; this.id = e.pointerId; this.ox = e.clientX; this.oy = e.clientY; this.tx = this.ty = 0; this.t0 = performance.now(); this.far = 0; try { el.setPointerCapture(e.pointerId); } catch { /* syntetiska tryck */ } first(); });
     el.addEventListener('pointermove', e => {
       if (e.pointerId !== this.id) return;
       const R = Math.min(110, Math.min(innerWidth, innerHeight) * .24);
@@ -19,7 +19,7 @@ export class Input {
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('contextmenu', e => e.preventDefault());
     const K = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space'];
-    addEventListener('keydown', e => { if (K.includes(e.code)) { e.preventDefault(); if (e.code === 'Space' && !e.repeat) this.onTap(); this.keys.add(e.code); first(); } });
+    addEventListener('keydown', e => { if (K.includes(e.code)) { e.preventDefault(); if (!this.open) return; if (e.code === 'Space' && !e.repeat) this.onTap(); this.keys.add(e.code); first(); } });
     addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); this.id = -1; this.tx = this.ty = 0; });
   }
   update(dt: number) {

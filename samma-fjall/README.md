@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Dra med en tumme var som helst, eller använd piltangenter eller WASD. Uppåt stiger, nedåt dyker. Dyk nära marken för att landa. På marken går örnen dit man drar, och ett kort tryck (eller mellanslag) lyfter. Guldfröna visar vägen hela tiden: till boet, upp på Helags, ner till riporna och hem igen.
+Tryck en gång för att börja (då får mobilen också spela ljud). Dra sedan med en tumme var som helst, eller använd piltangenter eller WASD. Uppåt stiger, nedåt dyker. Dyk nära marken för att landa. På marken går örnen dit man drar, och ett kort tryck (eller mellanslag) lyfter. Guldfröna visar vägen hela tiden: till boet, upp på Helags, ner till riporna och hem igen.
 
 ## Så hänger det ihop
 
@@ -24,7 +24,7 @@ Dra med en tumme var som helst, eller använd piltangenter eller WASD. Uppåt st
 - `src/voice.ts` örnens röst och näbbens rörelse. Texterna står där, ljudfilerna i `public/rost/` (en syntetisk röst från ElevenLabs)
 - `src/text.ts` texten på skärmen, som lyser upp ord för ord med rösten (typsnitt: Nunito, SIL OFL)
 - `src/jakt.ts` ripjakten, `src/tankar.ts` bilderna som ritas i skyn när örnen berättar om hoten
-- `src/start.ts` laddningsbilden. Linjen är Helags kam ur höjddatan, och örnen flyger så långt som datan har kommit
+- `src/start.ts` laddningsbilden, som väntar på första trycket. Linjen är Helags kam ur höjddatan, och örnen flyger så långt som datan har kommit
 - `src/quality.ts` sänker och höjer kvaliteten efter uppmätt bildtid
 - [`FAKTA.md`](FAKTA.md) kontrollerade djurfakta
 

@@ -9,7 +9,7 @@ import { Flight, type Thermal } from './flight';
 import { Input } from './input';
 import { Sound } from './sound';
 import { Motes } from './motes';
-import { ready } from './start';
+import { ready, leave } from './start';
 import { Quality } from './quality';
 import { Home, NEST, shadow } from './props';
 import { Voice, type Line } from './voice';
@@ -123,11 +123,14 @@ async function main() {
   const quality = new Quality(r, terrain, flora, test ? Number(q.get('dpr') ?? 1) : 0);
   const size = () => { quality.resize(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', size); size();
-  input.onFirst = () => { sound.start(); voice.preload(); document.body.classList.add('flyger'); };
-  addEventListener('pointerup', () => { sound.start(); voice.preload(); }); // vissa mobiler släpper ljudet först vid släppt finger
+  input.onFirst = () => document.body.classList.add('flyger');
+  // mobiler släpper ljudet först vid släppt finger, därför börjar spelet med ett tryck
+  const go = () => { sound.start(); voice.preload(); if (input.open || !document.body.classList.contains('klar')) return; input.open = true; document.body.classList.add('igang'); leave(); };
+  addEventListener('pointerup', go); addEventListener('keyup', e => { if (e.key !== 'Tab') go(); });
   document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
 
   // --- kamera: hänger efter, tittar in i svängen
+  const home0 = fl.pos.y;
   const cp = new THREE.Vector3(), look = new THREE.Vector3(), tgt = new THREE.Vector3(), up = new THREE.Vector3(), lookV = new THREE.Vector3(); let cYaw = fl.yaw, cPitch = 0, roll = 0, fov = 58, intro = calm.matches ? 0 : 1, zoom = 1, gr = 0, orbit = 0, sw = 0, sf = 40, shotKey = '';
   const sl = new THREE.Vector3(), dp = new THREE.Vector3(), dl = new THREE.Vector3();
   const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -160,7 +163,7 @@ async function main() {
     look.set(fl.pos.x - Math.sin(fl.yaw) * Math.cos(cpit) * ahead, fl.pos.y + Math.sin(cpit) * ahead * 1.25, fl.pos.z - Math.cos(fl.yaw) * Math.cos(cpit) * ahead); look.y += ((tall ? -.5 : .3) * (1 - g) + (tall ? .12 : .22) * g) * la + (tall ? .7 : .2) * e;
     lineW = damp(lineW, voice.line && !tall ? 1 : 0, 2.5, dt); look.y -= lineW * 1.7 * (1 - g); // örnen lyfts över texten på breda skärmar
     const side = -fl.bank * .55 * (1 - e); look.x += -Math.cos(cYaw) * side * 2.0; look.z += Math.sin(cYaw) * side * 2.0;
-    if (snap) lookV.copy(look); else { tgt.copy(look).sub(fl.pos); lookV.add(up.copy(fl.pos).sub(prev)); lookV.sub(fl.pos).lerp(tgt, 1 - Math.exp(-7 * dt)).add(fl.pos); }
+    if (snap) lookV.copy(look); else { tgt.copy(look).sub(fl.pos); lookV.add(up.copy(fl.pos).sub(camAt)); /* följ med hela vägen sedan förra bilden */ lookV.sub(fl.pos).lerp(tgt, 1 - Math.exp(-7 * dt)).add(fl.pos); }
     if (voice.line === 'hem' && !soft) { hemW = damp(hemW, Math.min(1, voice.t) * (voice.t > 3.4 ? 0 : 1), 2, dt); } else hemW = damp(hemW, 0, 1.5, dt);
     dl.copy(lookV); if (hemW > .002) { tgt.copy(home.nest).sub(cp).normalize().multiplyScalar(up.copy(lookV).sub(cp).length()).add(cp); dl.lerp(tgt, hemW * .45); }
     sl.copy(dl); const key = shot(), first = sw < .004; sw = soft ? (key ? 1 : 0) : damp(sw, key ? 1 : 0, key ? 2.1 : 3, dt); let near = .8 - g * .55;
@@ -170,18 +173,19 @@ async function main() {
     }
     if (camera.near !== near) camera.near = near;
     camera.position.copy(cp); camera.up.set(0, 1, 0); camera.lookAt(sl); camera.rotateZ(roll * (1 - e));
-    const F = key ? sf * (tall ? 1.12 : 1) : 0; fov = damp(fov, F ? F : (tall ? 64 : 52) - g * 6 + (soft ? 0 : fast * 15) - (fl.prey ? tall ? 14 : 7 : 0), 2 * k, dt); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const F = key ? sf * (tall ? 1.12 : 1) : 0; fov = damp(fov, F ? F : (tall ? 64 : 52) - g * 6 + (soft ? 0 : fast * 15) - (fl.prey ? tall ? 14 : 7 : 0), 2 * k, dt); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); camAt.copy(fl.pos);
   };
-  let hemW = 0, lineW = 0; const shP = new THREE.Vector3(), shL = new THREE.Vector3();
+  const camAt = fl.pos.clone(); let hemW = 0, lineW = 0; const shP = new THREE.Vector3(), shL = new THREE.Vector3();
   const prev = new THREE.Vector3().copy(fl.pos);
 
   let time = 40, last = 0, peek: THREE.Vector3 | null = null;
   const step = (dt: number, real = dt) => {
     time += dt; input.update(dt); prev.copy(fl.pos);
-    const ix = input.used ? input.x : Math.sin(time * .22) * .12;
-    fl.update(dt, ix, input.y, time);
+    // före trycket kretsar örnen lugnt på samma höjd
+    const ix = input.used ? input.x : input.open ? Math.sin(time * .22) * .12 : .16, iy = input.used || input.open ? input.y : Math.max(-.5, Math.min(.5, (home0 - fl.pos.y) * .02));
+    fl.update(dt, ix, iy, time);
     story(real); home.update(dt, time, camera.position, fl.pos, fl.mode === 'mark' || fl.mode === 'landar'); hunt.update(dt, time, fl); mind.update(dt, time, voice.line, voice.t, fl.pos, nestYaw, camera, camera.aspect < 1);
-    if (intro > 0) intro = Math.max(0, intro - dt / (input.used ? 2.2 : 7.5));
+    if (intro > 0) intro = Math.max(input.open || input.used ? 0 : Math.min(intro, .5), intro - dt / (input.open || input.used ? 2.4 : 7.5));
   };
   const draw = (dt: number, snap = false) => {
     cam(dt, snap);
