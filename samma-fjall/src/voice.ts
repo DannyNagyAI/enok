@@ -55,7 +55,9 @@ export const LINES = {
   l_inne: [5, [[0, 'Hemma!'], [1.17, 'Titta, här är mina ungar.'], [3.42, 'Här nere är vi trygga.']]],
   l_vinter: [4.7, [[0, 'På vintern bor vi under snön.'], [2.32, 'Där gräver vi gångar, och får ungar.']]],
   l_ar: [4.8, [[0, 'Vissa år blir vi jättemånga!'], [2.2, 'Då får rävarna och örnarna fler ungar också.']]],
-  l_sno: [2.9, [[0, 'Men då behöver vi vintrar med bra snö.']]],
+  l_hot: [5.9, [[0, 'Vill du veta vad som hotar mig?'], [2.16, 'Räven och örnen, förstås.'], [4.24, 'Men dem är jag van vid.']]],
+  l_is: [6.3, [[.1, 'Värre är det när det regnar på vintern.'], [2.72, 'Då fryser snön till is,'], [4.48, 'och vi får svårt att nå maten.']]],
+  l_bra: [5.3, [[0, 'Än så länge är vi många.'], [2.16, 'Men vi behöver kalla vintrar med mjuk snö.']]],
   l_slut: [5.6, [[0, 'Jag är minst av oss tre.'], [1.95, 'Men många på fjället behöver mig.'], [4.17, 'Tack för att du sprang med mig!']]],
   l_fri: [3, [[0, 'Vill du ut igen?'], [1.4, 'Då håller vi koll på himlen!']]],
 } as const satisfies Record<string, readonly [number, readonly (readonly [number, string])[]]>;

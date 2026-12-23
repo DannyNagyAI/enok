@@ -36,6 +36,12 @@ export class Menu {
   private start() { if (this.on || !document.body.classList.contains('klar')) return; this.on = true; document.body.classList.add('igang'); this.begin(this.djur); $('fjall').focus(); }
   /** Menyn kommer tillbaka. sedda: djuren man har varit. */
   visa(sedda: Set<Djur>) { this.on = false; document.body.classList.remove('igang'); for (const b of document.querySelectorAll<HTMLElement>('[data-djur]')) b.classList.toggle('sedd', sedda.has(b.dataset.djur as Djur)); }
+  /** När djurets berättelse är slut: ett nytt djur, hela fjället eller mer av samma. Utan argument stängs frågan. */
+  val(har?: Djur, nasta?: Djur, sedda?: Set<Djur>, valt?: (v: Djur | 'meny' | 'mer') => void) {
+    document.body.classList.toggle('val', !!har); this.fragar = !!har; const r = $('val'); r.inert = !har; if (!har || !valt) return; const klar = !nasta; $('valt').textContent = klar ? 'Du har varit alla tre!' : 'Vem vill du vara nu?'; $('valdjur').hidden = klar; $('helafjallet').hidden = !klar;
+    for (const b of r.querySelectorAll<HTMLButtonElement>('[data-till]')) { const d = b.dataset.till as Djur; b.hidden = d === har; b.classList.toggle('nasta', d === nasta); b.classList.toggle('sedd', sedda!.has(d)); b.onclick = () => valt(d); }
+    $('helafjallet').onclick = () => valt('meny'); $('mer').onclick = () => { valt('mer'); $('fjall').focus(); }; (klar ? $('helafjallet') : r.querySelector<HTMLElement>('.nasta'))?.focus({ preventScroll: true });
+  }
   private oppen = false;
   private pause(d: HTMLDialogElement) { if (this.paused || !this.on) return; this.paused = true; this.oppen = this.input.open; this.input.halt(); this.sound.pause(true); d.showModal(); }
   private quiet() { this.sound.quiet(this.mute); for (const b of document.querySelectorAll('.ljud')) { b.setAttribute('aria-pressed', String(!this.mute)); b.setAttribute('aria-label', this.mute ? 'Ljudet är av' : 'Ljudet är på'); } }
@@ -43,9 +49,12 @@ export class Menu {
   private pick(d: Djur) { this.djur = d; this.nu(d); for (const b of document.querySelectorAll<HTMLButtonElement>('[data-djur]')) b.setAttribute('aria-pressed', String(b.dataset.djur === d)); }
   /** Djuret man är just nu. */
   nu(d: Djur) { $('styr').textContent = STYR[d]; }
-  /** Före start står djuret bredvid menyn: ovanför på höjden, till höger på bredden. */
+  private fragar = false; private q = 0;
+  /** Före start står djuret bredvid menyn: ovanför på höjden, till höger på bredden. När frågan kommer glider djuret upp ovanför den. */
   frame(dt: number, c: THREE.PerspectiveCamera) {
-    if (this.on || this.test) { if (!this.k) return; this.k = this.still ? 0 : this.k * Math.exp(-2.2 * dt); if (this.k < .002) { this.k = 0; c.clearViewOffset(); return; } } else this.k = this.still ? 1 : 1 - (1 - this.k) * Math.exp(-1.2 * dt);
-    const w = innerWidth, h = innerHeight; if (w < h) c.setViewOffset(w, h, 0, h * .09 * this.k, w, h); else c.setViewOffset(w, h, -w * .2 * this.k, 0, w, h);
+    if (!this.on && !this.test) this.k = this.still ? 1 : 1 - (1 - this.k) * Math.exp(-1.2 * dt); else if (this.k) { this.k = this.still ? 0 : this.k * Math.exp(-2.2 * dt); if (this.k < .002) this.k = 0; }
+    const f = this.fragar ? 1 : 0; this.q = this.still ? f : f + (this.q - f) * Math.exp(-2.6 * dt); if (Math.abs(this.q - f) < .002) this.q = f;
+    if (!this.k && !this.q) { if (c.view?.enabled) c.clearViewOffset(); return; }
+    const w = innerWidth, h = innerHeight; if (w < h) c.setViewOffset(w, h, 0, h * (.09 * this.k + .17 * this.q), w, h); else c.setViewOffset(w, h, -w * .2 * this.k, h * .15 * this.q, w, h);
   }
 }

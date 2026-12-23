@@ -65,7 +65,7 @@ export class Resa {
   }
   private tumme() { const { input } = this.v; input.used = false; document.body.classList.remove('flyger', 'resa'); input.open = true; this.meny.nu(this.spel.djur); this.spel.begin(); }
   /** Tillbaka till menyn mitt i dagen. */
-  private hem() { void this.morker(true, async () => { this.flyg = null; this.v.efter = null; this.rost.stop(); if (this.spel.djur !== 'orn') this.lamna(); this.sedda.clear(); this.spel = await this.nyOrn(); this.menyn(false); }); }
+  private hem() { void this.morker(true, async () => { this.stang(); this.flyg = null; this.v.efter = null; this.rost.stop(); if (this.spel.djur !== 'orn') this.lamna(); this.sedda.clear(); this.spel = await this.nyOrn(); this.menyn(false); }); }
   /** En ny dag för örnen: samma fjäll, men berättelsen börjar om. */
   private async nyOrn(plats?: THREE.Vector3, yaw = 0) { for (const s of this.klara.values()) this.bort(s); this.klara.clear(); this.byggda.clear(); this.v.menyn = true; const s = await this.bygg('orn'); this.klara.set('orn', s); if (plats) { const f = (s as unknown as { plats: Flight }).plats; f.pos.copy(plats); f.yaw = yaw; } this.v.ren(); s.in(); s.draw(1, true); return s; }
   private bort(s: Spel) { s.ut(); s.grupp.removeFromParent(); }
@@ -77,10 +77,15 @@ export class Resa {
     this.upptagen = true; this.ridan.classList.toggle('ljus', ljus); this.ridan.classList.add('pa'); await new Promise(k => setTimeout(k, 340)); await g(); await bild(); await bild(); this.ridan.classList.remove('pa'); this.upptagen = false;
   }
 
-  // --- vidare: djuret är hemma, blicken lyfter
+  // --- vidare: djuret är hemma, och spelaren väljer: ett nytt djur, eller mer av samma
   private vidare() {
-    this.sedda.add(this.spel.djur); const i = ORDNING.indexOf(this.spel.djur), n = [1, 2].map(k => ORDNING[(i + k) % 3]).find(d => !this.sedda.has(d)); this.res(n ?? 'meny');
+    const d = this.spel.djur; this.sedda.add(d); const i = ORDNING.indexOf(d), n = [1, 2].map(k => ORDNING[(i + k) % 3]).find(x => !this.sedda.has(x)); this.v.input.halt(); this.valet = true; if (n) void this.forbered(n);
+    this.meny.val(d, n, this.sedda, val => { this.stang(); if (val === 'mer') { this.v.input.open = true; this.spel.mer(); } else { if (val !== 'meny') this.nytt(val); this.res(val); } });
   }
+  private valet = false;
+  private stang() { this.valet = false; this.meny.val(); }
+  /** Ett djur som man redan har varit får en ny dag. Det måste byggas om, för berättelsen har redan hänt. */
+  private nytt(d: Djur) { const s = this.klara.get(d); if (!s || !this.sedda.has(d)) return; s.grupp.removeFromParent(); this.klara.delete(d); this.byggda.delete(d); }
   private res(till: Djur | 'meny') {
     document.body.classList.add('resa'); this.v.input.halt(); if (till !== 'meny') void this.forbered(till); else this.rost.forbered('dar', 'alla', 'ut');
     if (this.spel.under() || this.v.calm.matches) void this.morker(!this.spel.under(), async () => { this.lyft(till); if (this.v.calm.matches && till !== 'meny') await this.still(till); }); else this.lyft(till);
@@ -180,7 +185,7 @@ export class Resa {
   bild(dt: number) {
     if (this.flyg) return this.flygsteg(dt); if (this.upptagen && !this.spel.grupp.visible) return;
     const s = this.spel, n = dt > .025 ? 2 : 1; for (let i = 0; i < n; i++) s.step(dt / n * s.takt(), dt / n); s.draw(dt); s.ljud(dt); this.t += dt;
-    if (!this.upptagen && document.body.classList.contains('igang') && s.klar()) this.vidare();
+    if (!this.upptagen && document.body.classList.contains('igang') && !this.valet && s.klar()) this.vidare();
     // nästa värld byggs medan man fortfarande spelar, när det är lugnt
     if (this.v.input.open && this.t > 25 && !this.v.test) { this.t = -1e9; const i = ORDNING.indexOf(s.djur), n2 = ORDNING[(i + 1) % 3]; void this.forbered(n2); }
   }

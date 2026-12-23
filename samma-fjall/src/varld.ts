@@ -21,7 +21,8 @@ export interface Spel {
   /** Lämnar bilden. Kvar är bara platsen, så som den ser ut utifrån. Kameran ställs där resan börjar. */ ut(): void;
   step(dt: number, real: number): void; draw(dt: number, snap?: boolean): void; ljud(dt: number): void;
   /** Saktar ner tiden ibland. */ takt(): number;
-  /** Berättelsen är slut och det är dags att resa vidare. */ klar(): boolean;
+  /** Berättelsen är slut och man får välja vad som händer nu. */ klar(): boolean;
+  /** Spela vidare som samma djur, fritt på fjället. */ mer(): void;
   /** Utsikten utanför dörren, om djuret börjar sin dag under jorden. */ dorr?: () => Blick;
   /** Går resan genom mörker när man lämnar djuret? */ under(): boolean;
 }

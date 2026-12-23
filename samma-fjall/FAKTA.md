@@ -83,9 +83,11 @@ Bra att veta inför steg 2 och 3:
 | Fem ungar i boet | Kullar på 5–7 ungar, upp till sex kullar per år | SLU Artdatabanken |
 | "På vintern bor vi under snön. Där gräver vi gångar, och får ungar" | Lever och förökar sig under snön på vintern | Länsstyrelsen, SLU Artdatabanken |
 | "Vissa år blir vi jättemånga! Då får rävarna och örnarna fler ungar också" | Toppar ungefär vart fjärde år. Fler kullar och häckningar lyckas under gnagarår | SLU Artdatabanken, [SVT](https://www.svt.se/nyheter/lokalt/vasterbotten/lammelar-bra-for-fjallraven), Naturhistoriska riksmuseet |
-| "Men då behöver vi vintrar med bra snö" | Gynnsamt snötäcke två år i rad fick stammen att öka, enligt professor Birger Hörnfeldt, SLU | [SVT 2011](https://www.svt.se/nyheter/lokalt/vasterbotten/lammelar-i-fjallen-1) |
+| "Vill du veta vad som hotar mig? Räven och örnen, förstås. Men dem är jag van vid" | Rovdjuren hör till lämmelns liv. Under toppåren får de fler ungar | SLU Artdatabanken, SVT |
+| "Värre är det när det regnar på vintern. Då fryser snön till is, och vi får svårt att nå maten." Is växer på boets väggar | Mer vinterregn ger hård skare och isbark, och smågnagare får mycket svårare att nå maten. Artdatabanken anger klimatförändringar som negativ påverkan | [Felles Fjellrev](https://www.fellesfjellrev.se/om-fjallraven/), [SLU Artdatabanken](https://artfakta.se/taxa/206021/information) |
+| "Än så länge är vi många. Men vi behöver kalla vintrar med mjuk snö" | Rödlistan 2025: livskraftig (LC). Stora lämmeltåg har inte setts sedan mitten av 1980-talet. Gynnsamt snötäcke två år i rad fick stammen att öka, enligt professor Birger Hörnfeldt, SLU | SLU Artdatabanken, [SVT 2011](https://www.svt.se/nyheter/lokalt/vasterbotten/lammelar-i-fjallen-1) |
 
-Varför topparna kommer är inte helt klarlagt ([Sveriges Radio 2008](https://www.sverigesradio.se/artikel/2179397)). Därför säger lämmeln inte att snön är enda orsaken.
+Varför topparna kommer är inte helt klarlagt ([Sveriges Radio 2008](https://www.sverigesradio.se/artikel/2179397)). Därför säger lämmeln inte att snön är enda orsaken, och inte heller att lämlarna håller på att försvinna. Att isen växer inne i boet är en bild av vad som händer i snön ovanför.
 
 ## Övergångarna och slutet (steg 4)
 

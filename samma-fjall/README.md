@@ -2,7 +2,7 @@
 
 Samma svenska fjäll, samma dag, tre liv: lämmel, fjällräv och kungsörn. Ett projekt av Danne.
 
-**Nu: steg 4.** Dagen hänger ihop: från menyn bär det av över fjället ner i gräset till lämmeln, och när djuret är hemma följer man örnen vidare till nästa, utan att sidan laddas om. Till sist flyger man tillbaka över platserna man har levt på. I startmenyn väljer man vilket djur man börjar som (`#rav`, `#orn` och `#lammel` i adressen väljer åt en). Lämmeln springer på sina stigar i gräset, äter mossa, skriker åt räven, bär hem gräs och springer till hålet när örnens skugga kommer.
+**Nu: steg 4.** Dagen hänger ihop: från menyn bär det av över fjället ner i gräset till lämmeln, och när djuret är hemma får man välja: spela vidare, eller följa örnen till ett nytt djur, utan att sidan laddas om. Till sist flyger man tillbaka över platserna man har levt på. I startmenyn väljer man vilket djur man börjar som (`#rav`, `#orn` och `#lammel` i adressen väljer åt en). Lämmeln springer på sina stigar i gräset, äter mossa, skriker åt räven, bär hem gräs och springer till hålet när örnens skugga kommer.
 
 **Steg 2.** Rävens spel börjar nere i lyan. Kryp ut, lyssna, smyg, hoppa och ta maten hem till valparna. Kryp ner igen när du vill och vila i boet.
 

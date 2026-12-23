@@ -75,7 +75,7 @@ export async function orn(v: Varld): Promise<Spel> {
     else if (spot === 'bo' && act === 5 && !L && queue[0] === 'hot') { gz.copy(home.nest); gz.x -= .62; gz.z -= .28; gz.y += Math.sin(time * 5.2) > 0 ? .1 : .75; fl.gaze = gz; } // äter
     else if (L && fl.mode === 'mark') { const a = fl.yaw + .62; gz.copy(camera.position); gz.x -= Math.cos(a) * .55; gz.z += Math.sin(a) * .55; fl.gaze = gz; } // snett förbi kameran, så att ögat syns
     else if (fl.mode === 'luft' && hunt.target && gz.copy(hunt.target).distanceTo(fl.pos) < 420) fl.gaze = gz;
-    if (fl.mode === 'mark' && (!helped || act === 1 || act === 3) && !voice.line && !queue.length && fl.idle > 5) document.body.classList.add('lyfthjalp'); else if (fl.idle < 1 || voice.line) document.body.classList.remove('lyfthjalp');
+    if (fl.mode === 'mark' && (!helped || act === 1 || act === 3 || act === 7) && !voice.line && !queue.length && fl.idle > 5) document.body.classList.add('lyfthjalp'); else if (fl.idle < 1 || voice.line) document.body.classList.remove('lyfthjalp');
   };
 
   /** Fröna flyttar sig framåt längs vägen, en ring i taget. */
@@ -193,15 +193,15 @@ export async function orn(v: Varld): Promise<Spel> {
   if (test) Object.assign(window, { prov: { r, v, fl, input, land, terrain, camera, thermals: fl.thermals, quality, voice, home, NEST, peak, eagle, hunt, tell, get act() { return act; }, set act(n: number) { act = n; }, say(l: Line, t: number) { voice.play(l); voice.t = t; queue = []; },
     sim(s: number, x = 0, y = 0, rita = true) { input.used = true; intro = 0; for (let i = 0; i < s * 60; i++) { input.x = x; input.y = y; const u = input.update; input.update = () => {}; step(1 / 60); input.update = u; cam(1 / 60); camera.updateMatrixWorld(); } if (rita) draw(1 / 60); },
     titta(x: number, y: number, z: number) { peek = new THREE.Vector3(x, y, z); draw(1 / 60); }, setIntro(n: number) { intro = n; draw(1, true); }, draw } });
-  let slutT = 0;
+  let slutT = 0, fri = 0;
   return {
-    djur: 'orn', grupp, step: (dt, real) => { step(dt, real); slutT = act === 6 && !voice.line ? slutT + real : 0; }, draw, ljud: dt => sound.update(dt, fl.speed, fl.agl, fl.lift, fl.pos.y), takt: () => slow, under: () => false,
+    djur: 'orn', grupp, step: (dt, real) => { step(dt, real); fri += real; slutT = !voice.line && (act === 6 || act === 7 && fri > 30 && fl.mode === 'mark' && spot === 'bo' && !queue.length) ? slutT + real : 0; }, draw, ljud: dt => sound.update(dt, fl.speed, fl.agl, fl.lift, fl.pos.y), takt: () => slow, under: () => false,
     in() {
       intro = calm.matches || !v.menyn ? 0 : 1; grupp.visible = eagle.mesh.visible = true; input.onTap = () => fl.jump(); voice.forbered('hem', 'bo');
       canvas.setAttribute('aria-label', 'Du är en kungsörn ovanför Helags. Dra med tummen, eller använd piltangenterna, för att svänga, stiga och dyka. Dyk nära marken för att landa.');
     },
     begin() { voice.preload(); },
-    klar: () => slutT > 1.4,
+    klar: () => slutT > 1.4, mer() { act = 7; slutT = fri = 0; },
     ut() { voice.stop(); foot.mesh.visible = motes.mesh.visible = false; hunt.om(); fl.mouth = 0; for (const b of [...home.lemmings, ...home.grouse]) b.mesh.visible = b.sh.mesh.visible = false; },
     /** Örnens plats i luften, så att resan kan lämna över mjukt. */ plats: fl,
   } as Spel & { plats: Flight };

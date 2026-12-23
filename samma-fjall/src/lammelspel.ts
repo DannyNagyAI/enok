@@ -21,6 +21,8 @@ const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), toward = (a: X
 /** Det lämmeln gör just nu. */
 type Act = 'vila' | 'ut' | 'mums' | 'vidare' | 'rav' | 'skrik' | 'gras' | 'plock' | 'hem' | 'fly' | 'duck' | 'ner' | 'bo' | 'upp' | 'fri' | 'gomd';
 
+/** Så långt in i repliken om vinterregnet som isen börjar växa i boet. */
+const IS = 2.7;
 /** Lämmelns berättelse. */
 export async function lammel(v: Varld): Promise<Spel> {
   const { r, land, shared, scene, camera, terrain, flora, eagle, sound, input, calm, quality, text, test } = v, canvas = r.domElement, grupp = new THREE.Group();
@@ -76,7 +78,7 @@ export async function lammel(v: Varld): Promise<Spel> {
   };
 
   // --- rörelsen
-  let slutT = 0, vill = 0, lugn = 0, vagT = 0, vag: P2[] | null = null, framfor: P2 | null = null;
+  let slutT = 0, frost = 0, lugn = 0, vagT = 0, vag: P2[] | null = null, framfor: P2 | null = null;
   const control = (dt: number) => {
     const last = !['ut', 'vidare', 'gras', 'hem', 'fly', 'fri'].includes(act) || act === 'ut' && tA < .3; let ix = last ? 0 : input.x, iy = last ? 0 : input.y, mag = Math.min(1, Math.hypot(ix, iy)); if (mag < .07) mag = 0; idle = mag ? 0 : idle + dt;
     if (act === 'ner' || act === 'upp') return; const g = goal(), fly = act === 'fly', fart = fly ? 1.75 : carrying ? 1.15 : 1.25;
@@ -129,12 +131,13 @@ export async function lammel(v: Varld): Promise<Spel> {
     } else if (act === 'gomd') { L.v = vel = 0; L.group.visible = tA > 2.6; utv(hal, tA > 2.6 ? mix(-.08, .06, ss(2.6, 3.8, tA)) : -.12, P); yv = Math.atan2(-HAL[hal].ut[0], -HAL[hal].ut[1]); L.yaw = yv; L.v = tA > 2.6 && tA < 3.8 ? .15 : 0; if (tA > 3) L.look = tmp.copy(P).add(t2.set(HAL[hal].ut[0], 1.2, HAL[hal].ut[1])); if (tA > 4.8) { sound.chime(rakna); go('fri'); cYaw = yv; } }
     else if (act === 'bo') {
       const forsta = visits === 1, [bx, bz] = bo.skal; if (tA < 2.4) { bo.put(tmp, bx - .058, bz - .092); const l = away(P, tmp); if (l > .02) { yv += turn(toward(P, tmp) - yv) * Math.min(1, dt * 9); vel = Math.min(.2, l * 4); P.x -= Math.sin(yv) * vel * dt; P.z -= Math.cos(yv) * vel * dt; L.v = vel; } }
-      if (forsta && tA > .6 && !bosagt) { bosagt = true; say('l_inne'); queue = ['l_vinter', 'l_ar', 'l_sno', 'l_slut']; gap = .8; }
+      if (forsta && tA > .6 && !bosagt) { bosagt = true; say('l_inne'); queue = ['l_vinter', 'l_ar', 'l_hot', 'l_is', 'l_bra', 'l_slut']; gap = .8; }
       if (tA > 2.2 && carrying) { carrying = false; sound.krafs(0, .2); buntLigger = true; } if (V && V !== 'l_inne') { L.look = camera.position; yv += turn(toward(P, camera.position) + .45 - yv) * Math.min(1, dt * 3); L.yaw = yv; if (vel < .05) L.sit = .55; } else if (tA > 2) L.look = ungar[2].head(t2);
-      const klar = !V && !queue.length && tA > (forsta ? 6 : 3); slutT = klar ? slutT + dt : 0; vill = klar && Math.hypot(input.x, input.y) > .3 ? vill + dt : 0; if (klar && vill > .25) blink(() => { hal = 0; flytta(false); go('upp'); if (forsta) say('l_fri'); });
+      const klar = !V && !queue.length && tA > (forsta ? 6 : 3); slutT = klar ? slutT + dt : 0; if (V === 'l_is' && voice.t > IS && !calm.matches) L.shake = .10;
     } else if (act === 'upp') { const k = ss(0, 1.1, tA); utv(0, mix(-.06, .16, k), P); L.v = k < 1 ? .3 : 0; if (tA > 1.3) { nyMat(); go('fri'); } }
     // räven
     if (rav?.group.visible) { rav.look = L.head(t2); rav.wag = 0; const l = away(rav.pos, ravTill); rav.crouch = .5; if (act === 'rav') { rav.v = l > .05 ? Math.min(1.1, .25 + l) : 0; rav.yaw += turn(toward(rav.pos, l > .25 ? ravTill : P) - rav.yaw) * Math.min(1, dt * 5); rav.nod = l < .3 ? .16 : 0; } else { const T = act === 'skrik' ? tA : 9; rav.nod = 0; if (T < 1.9) { rav.v = T < .55 ? -.5 : 0; rav.crouch = .1; rav.hear = P; } else { rav.look = null; rav.hear = null; rav.crouch = 0; const a = Math.atan2(rav.pos.x - P.x, rav.pos.z - P.z) + Math.PI; rav.yaw += turn(a - rav.yaw) * Math.min(1, dt * 3.2); rav.v = damp(rav.v, 2.4, 2, dt); } if (away(rav.pos, P) > 11) rav.group.visible = false; } rav.pos.x -= Math.sin(rav.yaw) * rav.v * dt; rav.pos.z -= Math.cos(rav.yaw) * rav.v * dt; rav.update(dt); }
+    frost = damp(frost, inne && V === 'l_is' && voice.t > IS ? 1 : 0, V === 'l_is' ? .9 : .7, dt); if (bo) bo.is.value = frost;
     me.set(P.x - O.x, P.z - O.z, me.z, L.group.visible ? 1 : 0);
     // det som bärs och äts
     bunt.visible = (carrying || buntLigger && inne) && L.group.visible; if (carrying) { bunt.matrix.copy(L.carry); S1(bunt.matrix); } else if (buntLigger) { bo.put(tmp, bo.skal[0] + .055, bo.skal[1] - .075, .028); bunt.matrix.makeRotationY(.7).setPosition(tmp); } tuss.visible = act === 'mums' && tA > .5 && chew > .05; if (tuss.visible) { tuss.matrix.copy(L.hands); S1(tuss.matrix, Math.sqrt(chew)); } bunt.matrixWorldNeedsUpdate = tuss.matrixWorldNeedsUpdate = true;
@@ -188,6 +191,7 @@ export async function lammel(v: Varld): Promise<Spel> {
   return {
     djur: 'lammel', grupp, in: in_, step, draw, ljud: dt => sound.update(dt, 4 + vel * 3, 60, 0, P.y), takt: () => slow, klar: () => slutT > 1.6 && !vantar, under: () => inne,
     begin() { tA = 0; voice.preload(); },
+    mer() { slutT = 0; blink(() => { hal = 0; flytta(false); go('upp'); slutT = 0; if (visits === 1) say('l_fri'); }); },
     ut() { voice.stop(); if (inne) flytta(false); const u = HAL[0].ut; camera.position.set(Hw[0].x + u[0] * .46 - u[1] * .14, 0, Hw[0].z + u[1] * .46 + u[0] * .14); camera.position.y = ang.mark(camera.position.x, camera.position.z) + .085; camera.up.set(0, 1, 0); camera.lookAt(tmp.copy(Hw[0]).setY(Hw[0].y + .04)); camera.fov = 54; L.group.visible = puff.mesh.visible = bunt.visible = tuss.visible = rav.group.visible = false; ang.fron(null, 9, 1); me.set(0, 0, 0, 0); F.w = 0; },
     /** Ängen, så att den kan ses uppifrån under resan. */ ang,
   } as Spel & { ang: Ang };

@@ -278,6 +278,7 @@ export async function rav(v: Varld): Promise<Spel> {
   return {
     djur: 'rav', grupp, in: in_, step, draw, ljud: dt => sound.update(dt, 4 + vel * 1.6, 60, 0, P.y), takt: () => slow, klar: () => slutT > 3.2, under: () => inne,
     begin() { tA = 0; voice.preload(); },
+    mer() { slept = false; slutT = 0; fox.blund = 0; resa = { ut: true, bytt: false }; },
     dorr,
     ut() { voice.stop(); if (inne) { shift(false); const d = dorr(); camera.position.copy(d.p); camera.quaternion.copy(d.q); camera.fov = d.fov; } fox.group.visible = foot.mesh.visible = red.group.visible = redS.mesh.visible = under.mesh.visible = trail.mesh.visible = puff.mesh.visible = catchM.visible = catchS.mesh.visible = false; for (const c of cubs) c.f.group.visible = c.sh.mesh.visible = false; },
   };
