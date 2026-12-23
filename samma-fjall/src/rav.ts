@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { direkt, type Steg } from './jamn';
 import { COMMON, FRAG } from './glsl';
 import type { Land, Shared } from './data';
 
@@ -43,18 +44,18 @@ const cone = (c: Cone, x: number, y: number, z: number) => {
 const field = (cs: Cone[]) => (x: number, y: number, z: number) => { let d = 1; for (const c of cs) { const e = cone(c, x, y, z), k = c[5], q = Math.max(0, k - Math.abs(d - e)) / k; d = Math.min(d, e) - q * q * k * .25; } return d; };
 
 /** Ytnät runt en mjuk volym: en punkt per ruta som ytan går igenom. */
-export function nets(f: (x: number, y: number, z: number) => number, lo: V3, hi: V3, q: number, vert: (p: V3, n: V3) => number, tri: (a: number, b: number, c: number) => void) {
+export function* nets(f: (x: number, y: number, z: number) => number, lo: V3, hi: V3, q: number, vert: (p: V3, n: V3) => number, tri: (a: number, b: number, c: number) => void): Steg {
   const [X, Y, Z] = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / q) + 1), v = new Float32Array(X * Y * Z), id = new Int32Array(X * Y * Z).fill(-1), at = (i: number, j: number, k: number) => (k * Y + j) * X + i;
-  for (let k = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) v[at(i, j, k)] = f(lo[0] + i * q, lo[1] + j * q, lo[2] + k * q);
+  for (let k = 0; k < Z; k++, yield) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) v[at(i, j, k)] = f(lo[0] + i * q, lo[1] + j * q, lo[2] + k * q);
   const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], e = .001;
-  for (let k = 0; k < Z - 1; k++) for (let j = 0; j < Y - 1; j++) for (let i = 0; i < X - 1; i++) {
+  for (let k = 0; k < Z - 1; k++, yield) for (let j = 0; j < Y - 1; j++) for (let i = 0; i < X - 1; i++) {
     const s = [0, 1, 2, 3, 4, 5, 6, 7].map(m => v[at(i + (m & 1), j + (m >> 1 & 1), k + (m >> 2))]); let x = 0, y = 0, z = 0, n = 0;
     for (const [a, b] of E) if (s[a] < 0 !== s[b] < 0) { const t = s[a] / (s[a] - s[b]); x += mix(a & 1, b & 1, t); y += mix(a >> 1 & 1, b >> 1 & 1, t); z += mix(a >> 2, b >> 2, t); n++; }
     if (!n) continue; const P: V3 = [lo[0] + (i + x / n) * q, lo[1] + (j + y / n) * q, lo[2] + (k + z / n) * q], N = new THREE.Vector3(f(P[0] + e, P[1], P[2]) - f(P[0] - e, P[1], P[2]), f(P[0], P[1] + e, P[2]) - f(P[0], P[1] - e, P[2]), f(P[0], P[1], P[2] + e) - f(P[0], P[1], P[2] - e)).normalize();
     id[at(i, j, k)] = vert(P, [N.x, N.y, N.z]);
   }
   const quad = (a: number, b: number, c: number, d: number, flip: boolean) => { if (flip) { tri(a, c, b); tri(a, d, c); } else { tri(a, b, c); tri(a, c, d); } };
-  for (let k = 1; k < Z - 1; k++) for (let j = 1; j < Y - 1; j++) for (let i = 1; i < X - 1; i++) {
+  for (let k = 1; k < Z - 1; k++, yield) for (let j = 1; j < Y - 1; j++) for (let i = 1; i < X - 1; i++) {
     const s = v[at(i, j, k)] < 0; if (s !== v[at(i + 1, j, k)] < 0) quad(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], !s);
     if (s !== v[at(i, j + 1, k)] < 0) quad(id[at(i - 1, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], id[at(i, j, k - 1)], !s);
     if (s !== v[at(i, j, k + 1)] < 0) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], !s);
@@ -67,9 +68,9 @@ export class Build {
   tri(a: number, b: number, c: number, fur: boolean) { this.ix.push(a, b, c); if (fur) this.fur.push(a, b, c); }
   grid(nu: number, nv: number, f: (u: number, v: number) => number, fur: boolean) { const id: number[][] = []; for (let i = 0; i <= nu; i++) { id.push([]); for (let j = 0; j <= nv; j++) id[i].push(f(i / nu, j / nv)); } for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [a, b, c, d] = [id[i][j], id[i + 1][j], id[i + 1][j + 1], id[i][j + 1]]; this.tri(a, b, c, fur); this.tri(a, c, d, fur); } }
   ball(o: V3, r: V3, c: (n: V3) => V3, bone: number, len: number, k = 0, nu = 14, nv = 10) { this.grid(nu, nv, (u, v) => { const a = u * 6.2832, b = v * Math.PI, n: V3 = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)], m = new THREE.Vector3(n[0] / r[0], n[1] / r[1], n[2] / r[2]).normalize(); return this.vert([o[0] + n[0] * r[0], o[1] + n[1] * r[1], o[2] + n[2] * r[2]], [m.x, m.y, m.z], c(n), [bone], [1], len, [0, -.3, 1], k); }, len > 0); }
-  skin(cs: Cone[], q: number, paint: (p: V3, n: V3) => { c: V3; len: number; d: V3 }, extra = 0) {
+  *skin(cs: Cone[], q: number, paint: (p: V3, n: V3) => { c: V3; len: number; d: V3 }, extra = 0): Steg {
     const lo: V3 = [9, 9, 9], hi: V3 = [-9, -9, -9]; for (const c of cs) for (const [a, r] of [[c[0], c[2]], [c[1], c[3]]] as [V3, number][]) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], a[i] - r - q * 2 - extra); hi[i] = Math.max(hi[i], a[i] + r + q * 2 + extra); }
-    nets(field(cs), lo, hi, q, (P, nn) => {
+    yield* nets(field(cs), lo, hi, q, (P, nn) => {
       const near = cs.map(c => [cone(c, ...P), c[4]]).sort((a, b) => a[0] - b[0]), bs: number[] = [], ws: number[] = []; for (const [d, b] of near) { const w = Math.exp(-(d - near[0][0]) / .011), o = bs.indexOf(b); if (o >= 0) ws[o] += w; else if (bs.length < 4) { bs.push(b); ws.push(w); } } const sum = ws.reduce((a, b) => a + b);
       const g = paint(P, nn); return this.vert(P, nn, g.c, bs, ws.map(w => w / sum), g.len, g.d);
     }, (a, b, c) => this.tri(a, b, c, true));
@@ -81,9 +82,10 @@ const BACK: V3 = [.082, .056, .042], DARK: V3 = [.036, .026, .022], CREAM: V3 = 
 const speck = (p: V3) => Math.sin(p[0] * 91 + p[2] * 57) * Math.sin(p[1] * 83 - p[2] * 41) * .5 + Math.sin(p[2] * 143 + p[1] * 71) * .3;
 
 let made: { skin: THREE.BufferGeometry; fur: THREE.BufferGeometry } | null = null;
-function body() {
+/** Rävens form. Byggs en gång och delas av alla rävar. */
+export function* form(): Steg<NonNullable<typeof made>> {
   if (made) return made; const B = new Build();
-  B.skin(BODY, .0085, (p, n) => {
+  yield* B.skin(BODY, .0085, (p, n) => {
     const s = speck(p), leg = ss(.165, .125, p[1]), inner = ss(-.1, .5, -n[0] * Math.sign(p[0]));
     const up = ss(-.42, .10, n[1] + (p[1] - .232) * 5 + s * .16); let c = mix3(CREAM, mix3(SAND, BACK, ss(-.05, .55, n[1] + (p[1] - .24) * 5 + s * .2)), up); // mörk rygg, ljus mage
     const br = ss(-.150, -.185, p[2]) * ss(.26, .20, p[1]); c = mix3(c, CREAM, br * .8); // ljus bringa
@@ -93,7 +95,7 @@ function body() {
     if (p[1] < .03 && n[1] < -.4) len = .001;
     return { c, len, d: leg > .5 ? [0, -1, .15] : neck > .3 ? [0, -.75, .65] : [0, -.30 - .45 * ss(.2, .9, Math.abs(n[0])), .9] };
   });
-  B.skin(SKULL, .0046, (p, n) => {
+  yield* B.skin(SKULL, .0046, (p, n) => {
     const x = p[0], y = p[1] - HEAD[1], z = p[2] - HEAD[2], ax = Math.abs(x), muz = ss(-.028, -.050, z), s = speck([p[0] * 2, p[1] * 2, p[2] * 2]);
     let c = mix3(BACK, SAND, .25 + .2 * s); const low = ss(.004, -.013, y - ax * .10 + s * .003); c = mix3(c, CREAM, low * .92); c = mix3(c, SAND, ss(.022, .036, ax) * ss(-.02, .012, z) * (1 - low) * .55);
     c = mix3(c, CREAM, muz * ss(-.002, -.010, y) * .8); c = mix3(c, mix3(BACK, DARK, .5), muz * ss(.55, .9, n[1]) * .75);
@@ -101,7 +103,7 @@ function body() {
     let len = mix(.0085, .0024, ss(-.018, -.042, z)); len = mix(len, .022, ss(.018, .034, ax) * ss(-.018, .012, z) * ss(.014, -.010, y)); len = mix(len, .020, ss(.018, .040, z)); len *= ss(.0098, .0135, eye) * .95 + .05;
     return { c, len, d: [Math.sign(x) * .35 * ss(.006, .02, ax), -.25, 1] };
   });
-  B.skin(TAILS, .0105, (p, n) => { const t = (p[2] - TAIL[2]) / (TSEG * 5), s = speck(p); return { c: mix3(mix3(CREAM, SAND, .25), BACK, ss(-.45, .25, n[1] + s * .2)), len: .020 + .030 * ss(0, .28, t) * ss(1.15, .75, t), d: [0, -.12, 1] }; });
+  yield* B.skin(TAILS, .0105, (p, n) => { const t = (p[2] - TAIL[2]) / (TSEG * 5), s = speck(p); return { c: mix3(mix3(CREAM, SAND, .25), BACK, ss(-.45, .25, n[1] + s * .2)), len: .020 + .030 * ss(0, .28, t) * ss(1.15, .75, t), d: [0, -.12, 1] }; });
   for (const s of [-1, 1]) {
     // öron: korta och rundade
     const o = h(EAR[0] * s, EAR[1], EAR[2]), up = new THREE.Vector3(s * .30, 1, .08).normalize(), rt = new THREE.Vector3(1, 0, .28 * s).normalize(), fw = up.clone().cross(rt).normalize(); if (fw.z > 0) fw.negate();
@@ -117,7 +119,7 @@ function body() {
   B.ball(h(0, -.0205, -.044), [.0095, .0052, .0250], () => [.10, .022, .022], 4, 0, 2);
   B.ball(h(0, -.0262, -.038), [.0115, .0060, .0265], n => mix3(CREAM, SAND, ss(-.2, .8, n[1]) * .5), 5, .0022);
   B.ball(h(0, -.0218, -.042), [.0065, .0028, .0220], () => [.46, .15, .14], 5, 0, 2);
-  return made = { skin: B.geo(B.ix), fur: B.geo(B.fur) };
+  yield; const skin = B.geo(B.ix); yield; return made = { skin, fur: B.geo(B.fur) };
 }
 
 const SKIN = /* glsl */ `attribute vec3 aC, aD; attribute vec4 aB, aW; attribute float aL, aK; uniform mat4 uB[${BONES}]; uniform float uLit, uInne; uniform vec4 uCoat; varying vec3 vC, vO;
@@ -169,7 +171,7 @@ export class Fox {
   private ph = Math.random(); private down = [true, true, true, true]; private ty = [0, 0, 0, 0, 0]; private tp = [0, 0, 0, 0, 0]; private pyaw = 0; private rate = 0; private hy = 0; private hp = 0; private ey = [0, 0]; private slope = 0; private lean = 0; private t = Math.random() * 9; private tilt = 0; private s = { crouch: 0, sit: 0, lay: 0, v: 0 };
 
   constructor(shared: Shared, private land: Land, private kind: Coat = 'vuxen', public layers = 14) {
-    const g = body(); this.size = kind === 'valp' ? .50 : kind === 'rod' ? 1.32 : 1;
+    const g = direkt(form()); this.size = kind === 'valp' ? .50 : kind === 'rod' ? 1.32 : 1;
     this.uni = { ...shared, uB: { value: this.m }, uLit: { value: 1 }, uN: { value: layers }, uBlink: { value: 0 }, uCoat: { value: new THREE.Vector4(kind === 'valp' ? .55 : 0, kind === 'rod' ? 1 : 0, 0, 0) }, uSnow: { value: 0 }, uFq: { value: 1 }, uFar: { value: 0 }, uInne: { value: 0 }, uDw: { value: 1 }, uLong: { value: kind === 'valp' ? 1.15 : kind === 'rod' ? .85 : 1 } };
     this.skin = new THREE.Mesh(g.skin, skinMat(this.uni));
     this.fg = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(g.fur.attributes)) this.fg.setAttribute(k, a as THREE.BufferAttribute); this.fg.setIndex(g.fur.index); this.fg.instanceCount = layers;

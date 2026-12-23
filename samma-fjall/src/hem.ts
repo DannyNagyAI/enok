@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Steg } from './jamn';
 import { COMMON, FRAG, DEN_AT } from './glsl';
 import { Shape, type V3 } from './props';
 import { nets } from './rav';
@@ -13,8 +14,10 @@ const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return
 const DEEP = -.66, NESTL = -.42, NESTQ = -.42, EXIT = 2.45;
 
 export class Hem {
-  group = new THREE.Group(); nest = new THREE.Vector3(); exit = new THREE.Vector3(); mid = new THREE.Vector3(); y: number; private o: THREE.Vector2; private t: THREE.Vector2; private dust: THREE.Points;
-  constructor(shared: Shared, den: Den) {
+  group = new THREE.Group(); nest = new THREE.Vector3(); exit = new THREE.Vector3(); mid = new THREE.Vector3(); y!: number; private o!: THREE.Vector2; private t!: THREE.Vector2; private dust!: THREE.Points;
+  constructor(private shared: Shared, private den: Den) {}
+  *bygg(): Steg {
+    const { shared, den } = this;
     const o = this.o = den.out, t = this.t = new THREE.Vector2(-o.y, o.x); this.y = den.floor(den.mouth.x, den.mouth.z); void t;
     this.put(this.nest, NESTL, NESTQ); this.put(this.exit, EXIT, 0); this.put(this.mid, .05, 0);
     const cap = (x: number, y: number, z: number, a: V3, b: V3, r: number) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], k = Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy + (z - a[2]) * dz) / (dx * dx + dy * dy + dz * dz))); return Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k, z - a[2] - dz * k) - r; };
@@ -24,7 +27,7 @@ export class Hem {
       return d + (Math.sin(x * 9 + z * 4) * Math.sin(y * 11 + x * 3) * Math.sin(z * 8 - y * 5) * .022 + Math.sin(x * 23 + y * 17) * Math.sin(z * 21) * .007) * ss(DEEP, DEEP + .15, y);
     };
     const c = new Shape(), W = (l: number, q: number): [number, number] => [DEN_AT[0] + o.x * l + t.x * q, DEN_AT[1] + o.y * l + t.y * q];
-    nets(air, [-2.05, -.80, -2.05], [2.75, .50, 2.05], .055, p => { const [x, z] = W(p[0], p[2]), s = Math.sin(p[1] * 21 + p[0] * 5) * .5 + .5; return c.vert(x, this.y + p[1], z, mix3(mix3([.125, .080, .052], [.165, .112, .072], s * .7), [.10, .066, .043], ss(DEEP + .10, DEEP, p[1]))); }, (a, b, d) => c.ix.push(a, d, b));
+    yield* nets(air, [-2.05, -.80, -2.05], [2.75, .50, 2.05], .055, p => { const [x, z] = W(p[0], p[2]), s = Math.sin(p[1] * 21 + p[0] * 5) * .5 + .5; return c.vert(x, this.y + p[1], z, mix3(mix3([.125, .080, .052], [.165, .112, .072], s * .7), [.10, .066, .043], ss(DEEP + .10, DEEP, p[1]))); }, (a, b, d) => c.ix.push(a, d, b));
     const U = { ...shared, uM: { value: new THREE.Vector4(...[W(2.75, 0)[0], this.y + .26, W(2.75, 0)[1], 0]) }, uD: { value: new THREE.Vector3() }, uS: { value: new THREE.Vector3() }, uQ: { value: new THREE.Vector3(o.x, 0, o.y) } };
     const spot = W(.35, .02); U.uS.value.set(spot[0], this.y + DEEP, spot[1]); U.uD.value.copy(U.uS.value).sub(new THREE.Vector3(U.uM.value.x, U.uM.value.y, U.uM.value.z)).normalize();
     // solen faller in genom gången, träffar golvet och studsar varmt i hela rummet
@@ -39,14 +42,17 @@ export class Hem {
     // boet: torrt gräs, mossa och mammas vita vinterpäls
     const g = new Shape(), R = rnd(733), A = new THREE.Vector3(), B = new THREE.Vector3(), N = this.nest, y0 = this.y + DEEP;
     g.grid(10, 30, (u, v) => { const a = v * 6.2832, r = u * .56; return g.vert(N.x + Math.cos(a) * r, y0 + .012 + .085 * Math.pow(ss(.35, .85, u), 1) * ss(1.05, .85, u), N.z + Math.sin(a) * r, mix3([.17, .125, .058], [.10, .072, .036], R())); });
-    for (let i = 0; i < 2100; i++) { const k = R(), a = R() * 6.2832, r = mix(.02, .60, Math.pow(k, .6)), w = a + Math.PI / 2 + (R() - .5) * 1.5, l = mix(.05, .14, R()), h = .015 + .10 * ss(.18, .46, r) * ss(.64, .50, r); A.set(N.x + Math.cos(a) * r - Math.cos(w) * l, y0 + h + R() * .015, N.z + Math.sin(a) * r - Math.sin(w) * l); B.set(N.x + Math.cos(a) * r + Math.cos(w) * l, y0 + h + R() * .045, N.z + Math.sin(a) * r + Math.sin(w) * l); const e = R(); g.stick(A, B, .0022 + R() * .0012, e < .72 ? mix3([.46, .35, .17], [.27, .21, .10], R()) : e < .84 ? [.12, .15, .05] : [.62, .60, .56]); }
+    for (let i = 0; i < 2100; i++) { if (i % 150 === 0) yield; const k = R(), a = R() * 6.2832, r = mix(.02, .60, Math.pow(k, .6)), w = a + Math.PI / 2 + (R() - .5) * 1.5, l = mix(.05, .14, R()), h = .015 + .10 * ss(.18, .46, r) * ss(.64, .50, r); A.set(N.x + Math.cos(a) * r - Math.cos(w) * l, y0 + h + R() * .015, N.z + Math.sin(a) * r - Math.sin(w) * l); B.set(N.x + Math.cos(a) * r + Math.cos(w) * l, y0 + h + R() * .045, N.z + Math.sin(a) * r + Math.sin(w) * l); const e = R(); g.stick(A, B, .0022 + R() * .0012, e < .72 ? mix3([.46, .35, .17], [.27, .21, .10], R()) : e < .84 ? [.12, .15, .05] : [.62, .60, .56]); }
+    yield;
     // rötter som hänger från taket
-    for (let i = 0; i < 46; i++) { const a = R() * 6.2832, r = Math.sqrt(R()) * 1.0; let l = Math.cos(a) * r, q = Math.sin(a) * r, y = .28; while (y > -.5 && air(l, y, q) > -.005) y -= .02; const n = 3 + Math.floor(R() * 4); let rad = mix(.003, .008, R()); const [x, z] = W(l, q); A.set(x, this.y + y + .03, z); for (let j = 0; j < n; j++) { B.copy(A); B.y -= mix(.02, .055, R()); B.x += (R() - .5) * .05; B.z += (R() - .5) * .05; g.stick(A, B, rad, mix3([.23, .155, .10], [.33, .24, .16], R())); A.copy(B); rad *= .68; } void l; void q; }
+    for (let i = 0; i < 46; i++) { yield; const a = R() * 6.2832, r = Math.sqrt(R()) * 1.0; let l = Math.cos(a) * r, q = Math.sin(a) * r, y = .28; while (y > -.5 && air(l, y, q) > -.005) y -= .02; const n = 3 + Math.floor(R() * 4); let rad = mix(.003, .008, R()); const [x, z] = W(l, q); A.set(x, this.y + y + .03, z); for (let j = 0; j < n; j++) { B.copy(A); B.y -= mix(.02, .055, R()); B.x += (R() - .5) * .05; B.z += (R() - .5) * .05; g.stick(A, B, rad, mix3([.23, .155, .10], [.33, .24, .16], R())); A.copy(B); rad *= .68; } void l; void q; }
+    yield;
     // småsten, ripfjädrar och ett gammalt renhorn att tugga på
     for (let i = 0; i < 34; i++) { const a = R() * 6.2832, r = mix(.75, 1.05, R()), [x, z] = W(Math.cos(a) * r, Math.sin(a) * r * 1.12), s = mix(.012, .045, R() * R()); g.ball([x, y0 + s * .3, z], [s * 1.2, s * .7, s], n => { const l = .7 + .3 * n.y; return [.21 * l, .19 * l, .18 * l]; }, 8, 6, R()); }
     for (let i = 0; i < 4; i++) { const [x, z] = W(mix(-.2, .7, R()), mix(.35, .95, R())), a = R() * 6; g.grid(6, 4, (u, v) => { const w = (v - .5) * .030 * Math.sin(Math.PI * Math.min(1, u * .92 + .06)), l = u * .10; return g.vert(x + Math.cos(a) * l - Math.sin(a) * w, y0 + .008 + .016 * u * u - Math.abs(v - .5) * .006, z + Math.sin(a) * l + Math.cos(a) * w, Math.abs(v - .5) < .1 ? [.45, .38, .28] : [.72, .69, .64]); }); }
     { const [x, z] = W(.28, .95), pt = (k: number) => new THREE.Vector3(x + o.x * k * -.42, y0 + .022 + Math.sin(k * 2.6) * .07, z + o.y * k * -.42).add(new THREE.Vector3(t.x, 0, t.y).multiplyScalar(Math.sin(k * 3) * .08)); const bone: V3 = [.40, .33, .25]; for (let k = 0; k < 9; k++) g.stick(pt(k / 9), pt((k + 1.25) / 9), .015 * (1 - k * .07), bone); for (const [k, s] of [[.3, 1], [.58, 1], [.78, -1]]) { const p = pt(k), e = p.clone().add(new THREE.Vector3(t.x * .07 * s, .075, t.y * .07 * s)); g.stick(p, e, .010, bone); } }
     this.add(new THREE.Mesh(g.geo(), things));
+    yield;
     // dagen utanför, och strålen med damm i
     const far = new THREE.Mesh(new THREE.CircleGeometry(.42, 32), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared, vertexShader: 'varying vec2 vU; void main(){ vU = uv-.5; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: FRAG + COMMON + 'varying vec2 vU; void main(){ gl_FragColor = vec4(finish(mix(vec3(2.6,1.75,.95),vec3(1.3,1.0,.85),smoothstep(-.3,.35,vU.y))),1.); }' })); this.add(far); far.position.set(U.uM.value.x, U.uM.value.y - .05, U.uM.value.z); far.rotation.y = Math.atan2(o.x, o.y);
     const sh = new THREE.CylinderGeometry(.21, .33, 2.75, 28, 1, true), ray = new THREE.Mesh(sh, new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: shared, vertexShader: 'varying vec3 vN, vV; varying float vY; void main(){ vY = uv.y; vec4 p = modelViewMatrix*vec4(position,1.); vV = -p.xyz; vN = normalMatrix*normal; gl_Position = projectionMatrix*p; }', fragmentShader: 'precision highp float; varying vec3 vN, vV; varying float vY; void main(){ float f = abs(dot(normalize(vN),normalize(vV))); gl_FragColor = vec4(vec3(1.,.66,.34)*pow(f,2.2)*.135*smoothstep(0.,.35,vY),1.); }' })); this.add(ray); ray.renderOrder = 6;

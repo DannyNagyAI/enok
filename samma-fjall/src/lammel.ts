@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Shared } from './data';
+import { direkt, type Steg } from './jamn';
 import { BONES, Build, furMat, skinMat, type Cone, type V3 } from './rav';
 
 /* Fjällämmel på nära håll. Modellen byggs tre gånger för stor, så att pälsen får samma finhet som rävens. Framåt är -z.
@@ -25,9 +26,9 @@ const speck = (p: V3) => Math.sin(p[0] * 71 + p[2] * 47) * Math.sin(p[1] * 63 - 
 
 const made = new Map<number, { skin: THREE.BufferGeometry; fur: THREE.BufferGeometry }>();
 /** grov: 1 för den man spelar, större för ungarna */
-function body(grov: number) {
+export function* form(grov: number): Steg<{ skin: THREE.BufferGeometry; fur: THREE.BufferGeometry }> {
   const old = made.get(grov); if (old) return old; const B = new Build();
-  B.skin(BODY, .0112 * grov, (p, n) => {
+  yield* B.skin(BODY, .0112 * grov, (p, n) => {
     const s = speck(p), ax = Math.abs(p[0]); let c = mix3(ROST, GUL, ss(.16, .085, p[1] + s * .018)); c = mix3(c, ROST, ss(.10, .19, p[2]) * .55); // mörkare rygg och bak, gula sidor
     c = mix3(c, LJUS, ss(.075, .030, p[1] + s * .01));
     const nape = ss(-.005, -.050, p[2] + s * .012) * ss(.082, .058, ax + s * .008) * ss(.118, .150, p[1]), stripe = ss(.021, .008, ax + s * .006) * ss(.150, .172, p[1]) * ss(.19, .13, p[2]); c = mix3(c, SVART, Math.max(nape, stripe * .85) * .96);
@@ -35,7 +36,7 @@ function body(grov: number) {
     if (p[2] > .175) return { c: mix3(ROST, SVART, .35), len, d: [0, -1, .35] };
     return { c, len, d: [p[0] * 1.2, -.30 - .35 * ss(.3, .9, Math.abs(n[0])), .9] };
   }, .016);
-  B.skin(SKULL, .0076 * grov, p => {
+  yield* B.skin(SKULL, .0076 * grov, p => {
     const s = speck([p[0] * 1.7, p[1] * 1.7, p[2] * 1.7]), ax = Math.abs(p[0]), y = p[1] + s * .005; let c = mix3(GUL, ROST, .25);
     const crown = ss(.106, .126, y + ax * -.10) * ss(-.190, -.165, p[2]); c = mix3(c, SVART, crown * .97); // svart hjässa, gul kind
     c = mix3(c, LJUS, ss(.080, .064, y)); c = mix3(c, mix3(ROST, SVART, .45), ss(-.166, -.182, p[2]) * ss(.082, .094, y) * .7);
@@ -43,7 +44,7 @@ function body(grov: number) {
     let len = mix(.021, .0045, ss(-.128, -.172, p[2])); len = mix(len, .026, ss(.028, .050, ax) * ss(-.150, -.115, p[2])); len *= ss(.021, .036, e) * .93 + .07;
     return { c, len, d: [Math.sign(p[0]) * .45 * ss(.01, .04, ax), -.18, 1] };
   }, .010);
-  B.skin(LIMB, .0062 * grov, (p, n) => { const f = ss(.034, .020, p[1]); return { c: mix3(mix3(GUL, ROST, .4), mix3(ROSA, ROST, .35), f), len: f > .6 ? (n[1] < -.3 ? .0008 : .0030) : mix(.004, .014, ss(.03, .06, p[1])), d: [0, -.6, -.5] }; });
+  yield* B.skin(LIMB, .0062 * grov, (p, n) => { const f = ss(.034, .020, p[1]); return { c: mix3(mix3(GUL, ROST, .4), mix3(ROSA, ROST, .35), f), len: f > .6 ? (n[1] < -.3 ? .0008 : .0030) : mix(.004, .014, ss(.03, .06, p[1])), d: [0, -.6, -.5] }; });
   for (const s of [-1, 1]) {
     B.ball([EAR[0] * s, EAR[1], EAR[2]], [.0125, .0155, .007], n => n[2] < -.2 ? ROSA : ROST, s < 0 ? 8 : 9, .008, 0, 12, 9);
     const f = new THREE.Vector3(s * .78, .16, -.60).normalize(), er = new THREE.Vector3(0, 1, 0).cross(f).normalize(), eu = f.clone().cross(er), R = .0192;
@@ -55,7 +56,7 @@ function body(grov: number) {
   B.ball([0, .0705, -.180], [.0110, .0060, .0150], () => [.13, .035, .032], 2, 0, 2);
   for (const s of [-1, 1]) B.ball([s * .0036, .0690, -.1935], [.0034, .0078, .0022], () => [.62, .52, .32], 2, 0, 0, 8, 6);
   B.ball([0, .0640, -.166], [.0150, .0085, .0230], n => mix3(LJUS, ROST, ss(0, 1, n[1]) * .3), 3, .004);
-  const g = { skin: B.geo(B.ix), fur: B.geo(B.fur) }; made.set(grov, g); return g;
+  yield; const skin = B.geo(B.ix); yield; const g = { skin, fur: B.geo(B.fur) }; made.set(grov, g); return g;
 }
 
 export class Lemming {
@@ -68,7 +69,7 @@ export class Lemming {
   private M = new THREE.Matrix4(); private T = new THREE.Matrix4(); private B = new THREE.Matrix4(); private e = new THREE.Euler(); private a = new THREE.Vector3(); private w = new THREE.Vector3();
 
   constructor(shared: Shared, private land: (x: number, z: number) => number, public size = .335, layers = 15, unge = false) {
-    const g = body(unge ? 1.6 : 1);
+    const g = direkt(form(unge ? 1.6 : 1));
     this.uni = { ...shared, uB: { value: this.m }, uLit: { value: 1 }, uN: { value: layers }, uBlink: { value: 0 }, uCoat: { value: new THREE.Vector4(unge ? .28 : 0, 0, 0, 0) }, uSnow: { value: 0 }, uFq: { value: 1 }, uFar: { value: 0 }, uInne: { value: 0 }, uLong: { value: unge ? 1.15 : 1 }, uDw: { value: size } };
     const skin = new THREE.Mesh(g.skin, skinMat(this.uni)); this.fg = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(g.fur.attributes)) this.fg.setAttribute(k, a as THREE.BufferAttribute); this.fg.setIndex(g.fur.index); this.fg.instanceCount = layers;
     const fur = new THREE.Mesh(this.fg, furMat(this.uni)); for (const m of [skin, fur]) { m.frustumCulled = false; this.group.add(m); } fur.renderOrder = 2;

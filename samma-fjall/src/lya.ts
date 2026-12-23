@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Steg } from './jamn';
 import { COMMON, FRAG, DEN_AT } from './glsl';
 import { Shape, type V3 } from './props';
 import type { Land, Shared } from './data';
@@ -12,13 +13,15 @@ const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return
 
 export class Den {
   group = new THREE.Group(); /** framför ingången */ front = new THREE.Vector3(); mouth = new THREE.Vector3(); out = new THREE.Vector2(); y = 0;
-  constructor(shared: Shared, private land: Land) {
+  constructor(private shared: Shared, private land: Land) {}
+  *bygg(): Steg {
+    const { shared, land } = this;
     const [X, Z] = DEN_AT, before = land.extra; this.y = land.ground(X, Z);
     land.extra = (x, z, h) => { const dx = x - X, dz = z - Z; return dx * dx + dz * dz < R * R ? h + this.bump(dx, dz) : before ? before(x, z, h) : h; };
     const [a0, d0] = HOLES[0]; this.out.set(Math.cos(a0), Math.sin(a0)); this.mouth.set(X + this.out.x * d0, 0, Z + this.out.y * d0); this.front.set(X + this.out.x * (d0 + 1.9), 0, Z + this.out.y * (d0 + 1.9)); for (const v of [this.mouth, this.front]) v.y = land.ground(v.x, v.z);
     // kullens yta: samma färg som marken i kanten, grönare och jordigare inåt
     const N = 120, g = new Shape(), q = rnd(91), at = (i: number) => (i / N * 2 - 1) * (R + .3);
-    g.grid(N, N, (u, v) => { const x = at(Math.round(u * N)), z = at(Math.round(v * N)), r = Math.hypot(x, z), b = this.bump(x, z), dirt = this.dirt(x, z), k = Math.max(0, Math.min(1, b * 2.2)); void r; return g.vert(X + x, land.ground(X + x, Z + z) + (b > .004 ? 0 : -.05), Z + z, [k * (1 - dirt), dirt, q()]); });
+    yield* g.grids(N, N, (u, v) => { const x = at(Math.round(u * N)), z = at(Math.round(v * N)), r = Math.hypot(x, z), b = this.bump(x, z), dirt = this.dirt(x, z), k = Math.max(0, Math.min(1, b * 2.2)); void r; return g.vert(X + x, land.ground(X + x, Z + z) + (b > .004 ? 0 : -.05), Z + z, [k * (1 - dirt), dirt, q()]); });
     const m = new THREE.Mesh(g.geo(), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared,
       vertexShader: COMMON + 'attribute vec3 aC; varying vec3 vC, vN, vW; varying float vL; void main(){ vW = position; vC = aC; vN = normal; vL = smoothstep(.02,.13,textureLod(tSun,vW.xz/NEAR+.5,0.).r)*cloudShadow(vW.xz); gl_Position = projectionMatrix*viewMatrix*vec4(vW,1.); }',
       fragmentShader: FRAG + COMMON + /* glsl */ `varying vec3 vC, vN, vW; varying float vL; void main(){ vec3 v = normalize(vW-uCam), n = normalize(vN); if (n.y < 0.) n = -n; vec3 q = vW; vec2 t1 = texture2D(tNoise,q.xz/1.37+q.y*.6).rb, t2 = texture2D(tNoise,q.xz/.47+q.y*1.3).rb;
@@ -27,19 +30,19 @@ export class Den {
     this.add(m);
     // hålen: mörkt inre med en krans av jord och sten
     const h = new Shape(), r = rnd(407);
-    HOLES.forEach(([a, d, s]) => {
+    for (const [a, d, s] of HOLES) { yield;
       const ox = Math.cos(a), oz = Math.sin(a), tx = -oz, tz = ox, bx = X + ox * (d + .14), bz = Z + oz * (d + .14), by = land.ground(X + ox * (d + .25), Z + oz * (d + .25)), w = .23 * s, hh = .36 * s;
       h.grid(6, 24, (u, v) => { const an = v * 6.2832, k = u, x = Math.cos(an) * w * k, y = Math.max(-.05, hh * .46 + Math.sin(an) * hh * .56 * k), c: V3 = u > .75 ? [.030, .019, .013] : [.006, .004, .004]; return h.vert(bx + tx * x - ox * (1 - k) * .0, by + y, bz + tz * x - oz * (1 - k) * .0, c); });
       for (let i = 0; i < 95; i++) { const an = -.35 + r() * (Math.PI + .7), sp = 1.02 + r() * r() * .35, jx = Math.cos(an) * w * 1.08 * sp, jy = hh * .46 + Math.sin(an) * hh * .60 * sp, z = .010 + r() * r() * .034, k = r(); h.ball([bx + tx * jx + ox * .02, by + Math.max(.0, jy), bz + tz * jx + oz * .01], [z * (1 + r() * .7), z * .75, z * (1 + r() * .5)], n => { const l = .75 + .35 * n.y; return k < .22 ? [.17 * l, .155 * l, .15 * l] : [(.10 + k * .05) * l, (.066 + k * .03) * l, (.042 + k * .02) * l]; }, 7, 6, r()); }
       for (let i = 0; i < 40; i++) { const x = (r() * 2 - 1) * w * 1.25, f = .02 + r() * .10, z = .010 + r() * r() * .030, px = bx + tx * x + ox * f, pz = bz + tz * x + oz * f, k = r(); h.ball([px, land.ground(px, pz) + z * .1, pz], [z * (1 + r()), z * .8, z * (1 + r())], n => { const l = .75 + .35 * n.y; return [(.10 + k * .05) * l, (.066 + k * .03) * l, (.042 + k * .02) * l]; }, 6, 5, r()); }
-    });
+    }
     this.add(new THREE.Mesh(h.geo(), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared,
       vertexShader: COMMON + 'attribute vec3 aC; varying vec3 vC, vN, vW; void main(){ vW = position; vC = aC; vN = normal; gl_Position = projectionMatrix*viewMatrix*vec4(vW,1.); }',
       fragmentShader: FRAG + COMMON + 'varying vec3 vC, vN, vW; void main(){ vec3 n = normalize(vN), v = normalize(vW-uCam); if (dot(n,v) > 0.) n = -n; float k = step(.02,vC.r); vec3 a = vC*(.7+.6*texture2D(tNoise,vW.xz*.9+vW.y).b); gl_FragColor = vec4(finish(haze(a*mix(vec3(.25),SUNC*max(dot(n,uSun)*.8+.2,0.)+skyAmb(.5+.5*n.y),k),vW)),1.); }' })));
     // frodigt gräs
     const M = 9500, ip = new Float32Array(M * 3), ir = new Float32Array(M * 4), bl = new THREE.InstancedBufferGeometry(), v: number[] = []; let n = 0;
     for (const [i, t] of [[0, 0], [1, .5], [2, 1]] as const) { void i; const w = .0042 * (1 - t * .85); v.push(-w, t, 0, w, t, 0); }
-    while (n < M) { const a = r() * 6.2832, d = Math.sqrt(r()) * (R + .9), x = Math.cos(a) * d, z = Math.sin(a) * d, k = 1 - this.dirt(x, z) * 1.25; if (r() > k * ss(R + .9, R - .8, d)) continue; ip.set([X + x, land.ground(X + x, Z + z) - .01, Z + z], n * 3); ir.set([r(), r(), r(), (.10 + .17 * r()) * (.55 + .45 * k) * (.6 + .4 * ss(R + .9, R - 1, d))], n * 4); n++; }
+    let kast = 0; while (n < M) { if (++kast % 700 === 0) yield; const a = r() * 6.2832, d = Math.sqrt(r()) * (R + .9), x = Math.cos(a) * d, z = Math.sin(a) * d, k = 1 - this.dirt(x, z) * 1.25; if (r() > k * ss(R + .9, R - .8, d)) continue; ip.set([X + x, land.ground(X + x, Z + z) - .01, Z + z], n * 3); ir.set([r(), r(), r(), (.10 + .17 * r()) * (.55 + .45 * k) * (.6 + .4 * ss(R + .9, R - 1, d))], n * 4); n++; }
     bl.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); bl.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4]); bl.setAttribute('iP', new THREE.InstancedBufferAttribute(ip, 3)); bl.setAttribute('iR', new THREE.InstancedBufferAttribute(ir, 4)); bl.instanceCount = M;
     this.grass = new THREE.Mesh(bl, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared,
       vertexShader: COMMON + /* glsl */ `attribute vec3 iP; attribute vec4 iR; varying vec3 vC, vW; varying float vL; void main(){ float an = iR.x*6.283, y = position.y; vec2 d = vec2(cos(an),sin(an)); float g = textureLod(tNoise,(iP.xz-uWind*uTime*2.1)/118.,0.).b;

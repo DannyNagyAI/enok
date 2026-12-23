@@ -62,9 +62,13 @@ export class Voice {
   line: Line | null = null; t = 0; mouth = 0;
   private buf = new Map<Line, AudioBuffer>(); private src?: AudioBufferSourceNode; private gain?: GainNode; private an?: AnalyserNode; private a = new Float32Array(512); private asked = false; private t0 = 0;
   constructor(private audio: () => { c: AudioContext; out: AudioNode } | null, private say: (s: string) => void, private pick: (k: string) => boolean = k => !/^[rl]_/.test(k)) {}
+  private fil = new Map<Line, Promise<ArrayBuffer | null>>();
+  private hamta(k: Line) { let p = this.fil.get(k); if (!p) this.fil.set(k, p = fetch(`${import.meta.env.BASE_URL}rost/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)); return p; }
+  /** Hämtar de första replikerna i förväg, så att hälsningen kommer direkt. */
+  forbered(...k: Line[]) { for (const l of k) void this.hamta(l); }
   preload() {
     const A = this.audio(); if (!A || this.asked) return; this.asked = true;
-    void (async () => { for (const k of (Object.keys(LINES) as Line[]).filter(this.pick)) try { const r = await fetch(`${import.meta.env.BASE_URL}rost/${k}.mp3`); if (r.ok) this.buf.set(k, await A.c.decodeAudioData(await r.arrayBuffer())); } catch { /* spelet går utan röst */ } })();
+    void (async () => { for (const k of (Object.keys(LINES) as Line[]).filter(this.pick)) try { const r = await this.hamta(k); this.fil.delete(k); if (r) this.buf.set(k, await A.c.decodeAudioData(r)); } catch { /* spelet går utan röst */ } })();
   }
   play(k: Line) {
     this.stop(); this.line = k; this.t = 0; this.say(LINES[k][1].map(p => p[1]).join(' '));

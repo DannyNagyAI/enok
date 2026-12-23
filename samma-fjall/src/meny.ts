@@ -22,7 +22,7 @@ export class Menu {
     for (const b of document.querySelectorAll<HTMLButtonElement>('.om')) b.onclick = () => om.showModal();
     for (const b of document.querySelectorAll<HTMLButtonElement>('.stang')) b.onclick = () => b.closest('dialog')!.close();
     $('spela').onclick = () => this.start(); $('paus').onclick = () => this.pause(paus);
-    $('byt').onclick = () => location.reload();
+    $('byt').onclick = () => { document.querySelector<HTMLDialogElement>('dialog[open]')?.close(); this.paused = true; document.body.classList.add('bort'); setTimeout(() => location.reload(), still ? 0 : 380); };
     paus.addEventListener('close', () => { this.paused = false; input.open = true; sound.pause(false); $('fjall').focus(); });
     addEventListener('keydown', e => {
       if (e.repeat || document.querySelector('dialog[open]')) return;
@@ -39,7 +39,7 @@ export class Menu {
   /** Det andra djuret har en egen värld, som laddas om bakom menyn. Filerna finns redan i webbläsaren. */
   private pick(d: Djur) {
     if (d === this.djur) return; for (const b of document.querySelectorAll<HTMLButtonElement>('[data-djur]')) b.setAttribute('aria-pressed', String(b.dataset.djur === d)); $('meny').classList.add('byter');
-    const u = new URL(location.href); u.searchParams.delete('rav'); u.searchParams.delete('lammel'); u.hash = d === 'orn' ? '' : d; history.replaceState(null, '', u); location.reload();
+    const u = new URL(location.href); u.searchParams.delete('rav'); u.searchParams.delete('lammel'); u.hash = d === 'orn' ? '' : d; history.replaceState(null, '', u); document.body.classList.add('bort'); setTimeout(() => location.reload(), this.still ? 0 : 380);
   }
   /** Före start står djuret bredvid menyn: ovanför på höjden, till höger på bredden. */
   frame(dt: number, c: THREE.PerspectiveCamera) {

@@ -10,7 +10,7 @@ function paint() {
   const L = p.getTotalLength(), a = p.getPointAtLength(shown * L), b = p.getPointAtLength(Math.min(L, shown * L + 10)), w = Math.atan2(b.y - a.y, Math.max(1, b.x - a.x)) * 28;
   g.setAttribute('transform', `translate(${a.x.toFixed(1)} ${(a.y - 13).toFixed(1)}) rotate(${w.toFixed(1)})`);
 }
-function tick() { shown += (goal - shown) * (still ? 1 : .16); paint(); raf = goal - shown > .002 ? requestAnimationFrame(tick) : 0; }
+function tick() { if (goal > .9 && goal < .985) goal += .0006; shown += (goal - shown) * (still ? 1 : .16); paint(); raf = goal - shown > .002 || goal > .9 && goal < .985 ? requestAnimationFrame(tick) : 0; }
 const to = (v: number) => { goal = Math.max(goal, Math.min(1, v)); if (!raf) raf = requestAnimationFrame(tick); };
 
 /** Släpper igenom strömmen och räknar byte på vägen. */

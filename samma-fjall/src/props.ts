@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Steg } from './jamn';
 import { COMMON, FRAG, NEST_AT } from './glsl';
 import type { Land, Shared } from './data';
 
@@ -14,6 +15,11 @@ export class Shape {
   vert(x: number, y: number, z: number, c: V3) { this.p.push(x, y, z); this.c.push(...c); return this.p.length / 3 - 1; }
   grid(nu: number, nv: number, f: (u: number, v: number) => number) {
     const id: number[][] = []; for (let i = 0; i <= nu; i++) { id.push([]); for (let j = 0; j <= nv; j++) id[i].push(f(i / nu, j / nv)); }
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [a, b, c, d] = [id[i][j], id[i + 1][j], id[i + 1][j + 1], id[i][j + 1]]; this.ix.push(a, b, c, a, c, d); }
+  }
+  /** Samma nät, en rad i taget. */
+  *grids(nu: number, nv: number, f: (u: number, v: number) => number): Steg {
+    const id: number[][] = []; for (let i = 0; i <= nu; i++, yield) { id.push([]); for (let j = 0; j <= nv; j++) id[i].push(f(i / nu, j / nv)); }
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [a, b, c, d] = [id[i][j], id[i + 1][j], id[i + 1][j + 1], id[i][j + 1]]; this.ix.push(a, b, c, a, c, d); }
   }
   /** Klot som kan dras ut, vridas i höjdled och färgas efter läge på ytan. */
@@ -97,9 +103,12 @@ export class Home {
   /** Jakten styr riporna själv när de är i luften. */ air = false; /** hur långt bort djuren syns */ reach = 160;
   /** 0 höst, 1 äggen i mars, 2 ungarna i maj */ memory = 0;
   lemmings: Beast[] = []; grouse: Beast[] = [];
-  private eggs: THREE.Mesh; private chicks: THREE.Mesh[] = []; private e = 0; private c = 0; private r = rnd(4711); private at = new THREE.Vector2(); private sunDir = new THREE.Vector3();
+  private eggs!: THREE.Mesh; private chicks: THREE.Mesh[] = []; private e = 0; private c = 0; private r = rnd(4711); private at = new THREE.Vector2(); private sunDir = new THREE.Vector3();
 
-  constructor(shared: Shared, private land: Land) {
+  constructor(private shared: Shared, private land: Land) {}
+  /** Klippan, boet och djuren, bit för bit. */
+  *bygg(): Steg {
+    const { shared, land } = this;
     const top = NEST.y = land.ground(NEST.x, NEST.z) + NEST.tall;
     land.extra = (x, z, h) => { const dx = x - NEST.x, dz = z - NEST.z; return dx * dx + dz * dz < 900 ? Math.max(h, top + cragY(dx, dz)) : h; };
     this.nest.set(NEST.x + LEAN[0], top, NEST.z + LEAN[1]); this.perch.set(NEST.x - .75, top, NEST.z - .45);
@@ -109,34 +118,35 @@ export class Home {
     const cr = new Shape(), STEP = .36, wob = (a: number) => 1 + .14 * Math.sin(a * 3 + 1) + .07 * Math.sin(a * 7 + 2) + .05 * Math.sin(a * 13);
     const cell = (a: number, b: number) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) - .5; };
     const stone = (a: number, y: number, k: number) => mix3(mix3([.225, .20, .19], [.15, .14, .155], .5 + .5 * Math.sin(y * 4.3 + a * 1.3)), [.30, .25, .205], k);
-    cr.grid(6, 120, (u, v) => { const a = (v % 1) * Math.PI * 2, q = u * 2.7 * wob(a), x = Math.cos(a) * q, z = Math.sin(a) * q; return cr.vert(x, cragY(x, z), z, stone(a, 0, .3)); });
-    cr.grid(54, 120, (u, v) => {
+    yield* cr.grids(6, 120, (u, v) => { const a = (v % 1) * Math.PI * 2, q = u * 2.7 * wob(a), x = Math.cos(a) * q, z = Math.sin(a) * q; return cr.vert(x, cragY(x, z), z, stone(a, 0, .3)); });
+    yield* cr.grids(54, 120, (u, v) => {
       const k = Math.round(u * 54), a = (v % 1) * Math.PI * 2, y = -k * STEP, w = wob(a); let q = 2.7; while (q < 27 && cragY(Math.cos(a) * q * w, Math.sin(a) * q * w) > y - .06) q += .03;
       const ly = Math.floor((k - 1) / 4), n = 8 + ((ly * 5) % 4), p = a / 6.2832 * n + cell(ly, 3) * 2, i = ((Math.floor(p) % n) + n) % n, f = p - Math.floor(p), crack = 1 - ss(0, .06, f) * ss(1, .94, f), joint = (k - 1) % 4 === 0 ? 1 : 0;
       const o = k < 1 ? 0 : cell(i, ly * 7 + 1) * .85 - crack * .13 - joint * .20 + Math.sin(a * 17 + k * .9) * .045 + Math.sin(a * 41 - k * 1.7) * .025; return cr.vert(Math.cos(a) * (q * w + o), k < 1 ? cragY(Math.cos(a) * 2.7 * w, Math.sin(a) * 2.7 * w) : y, Math.sin(a) * (q * w + o), stone(a, y, (cell(i, ly) + .5) * (1 - crack * .8))); });
     // nedrasade block runt foten
-    for (let b = 0; b < 26; b++) {
+    for (let b = 0; b < 26; b++) { yield;
       const a = R() * 6.283, d = mix(7, 17, Math.pow(R(), 1.4)) * (1 + .5 * Math.max(0, Math.cos(a - UP))), sz = mix(.35, 1.7, Math.pow(R(), 2.2)), x = Math.cos(a) * d, z = Math.sin(a) * d, y = land.ground(NEST.x + x, NEST.z + z) - top, k = R() * 6, g = new THREE.Vector3(), c = stone(a, y, R());
       cr.grid(9, 7, (u, v) => { const e = (u % 1) * 6.283, f = v * Math.PI; g.set(Math.sin(f) * Math.cos(e), Math.cos(f), Math.sin(f) * Math.sin(e)); let m = 9; for (let q = 0; q < 9; q++) { const n = new THREE.Vector3(cell(q, b), cell(q, b + 50) * .9 + (q === 0 ? 1 : 0), cell(q, b + 90)).normalize(), t = g.dot(n); if (t > .05) m = Math.min(m, mix(.62, .9, cell(b, q) + .5) / t); } m = Math.min(m, 1.25) * sz; return cr.vert(x + g.x * m * Math.cos(k) - g.z * m * Math.sin(k), y + g.y * m * .75 + sz * .15, z + g.x * m * Math.sin(k) + g.z * m * Math.cos(k), c); });
     }
-    this.add(new THREE.Mesh(cr.geo(), rock), NEST.x, top, NEST.z);
+    yield; this.add(new THREE.Mesh(cr.geo(), rock), NEST.x, top, NEST.z); yield;
     const cs = shadow(shared, land, .55); cs.set(NEST.x - .3, NEST.z, 5.2, 68, (x, z) => land.height(x, z), .35); this.group.add(cs.mesh);
     // boet: grenar lagda runt, runt, med mjukt gräs i mitten
     const ns = new Shape(), A = new THREE.Vector3(), B = new THREE.Vector3();
-    for (let i = 0; i < 620; i++) {
+    for (let i = 0; i < 620; i++) { if (i % 60 === 0) yield;
       const lay = R(), a = R() * 6.283, rr = mix(.40, .84, Math.pow(R(), .8)) * mix(1.08, .92, lay), y = mix(.02, .36, lay) + R() * .04 - Math.abs(rr - .68) * .35, l = mix(.12, .40, R()), k = a + Math.PI / 2 + (R() - .5) * 1.25;
       A.set(Math.cos(a) * rr - Math.cos(k) * l, Math.max(.01, y + (R() - .5) * .10), Math.sin(a) * rr - Math.sin(k) * l); B.set(Math.cos(a) * rr + Math.cos(k) * l, Math.max(.01, y + (R() - .4) * .14), Math.sin(a) * rr + Math.sin(k) * l);
       const t = R(); ns.stick(A, B, mix(.004, .0125, R() * R()), t < .55 ? mix3([.13, .092, .066], [.24, .185, .14], R()) : t < .9 ? mix3([.20, .175, .155], [.30, .27, .24], R()) : [.10, .075, .06]);
     }
     ns.grid(8, 26, (u, v) => { const a = v * 6.283, r = u * .56; return ns.vert(Math.cos(a) * r, .13 + .16 * Math.pow(u, 2.2) + .012 * Math.sin(a * 9 + u * 20), Math.sin(a) * r, mix3([.15, .105, .05], [.07, .05, .03], R())); });
-    for (let i = 0; i < 950; i++) { const a = R() * 6.283, r = Math.sqrt(R()) * .50, k = R() * 6.283, l = mix(.05, .13, R()), y = .145 + .16 * Math.pow(r / .62, 2.2); A.set(Math.cos(a) * r - Math.cos(k) * l, y, Math.sin(a) * r - Math.sin(k) * l); B.set(Math.cos(a) * r + Math.cos(k) * l, y + R() * .03, Math.sin(a) * r + Math.sin(k) * l); ns.stick(A, B, .0022, mix3([.42, .31, .14], [.25, .19, .08], R())); }
+    for (let i = 0; i < 950; i++) { if (i % 90 === 0) yield; const a = R() * 6.283, r = Math.sqrt(R()) * .50, k = R() * 6.283, l = mix(.05, .13, R()), y = .145 + .16 * Math.pow(r / .62, 2.2); A.set(Math.cos(a) * r - Math.cos(k) * l, y, Math.sin(a) * r - Math.sin(k) * l); B.set(Math.cos(a) * r + Math.cos(k) * l, y + R() * .03, Math.sin(a) * r + Math.sin(k) * l); ns.stick(A, B, .0022, mix3([.42, .31, .14], [.25, .19, .08], R())); }
     this.add(new THREE.Mesh(ns.geo(), lit(shared)), this.nest.x, top - .02, this.nest.z);
     const n2 = shadow(shared, land, .5); n2.set(this.nest.x, this.nest.z, .85, 2.3, undefined, .05); this.group.add(n2.mesh);
+    yield;
     // två ägg, vitaktiga med bruna fläckar
     const eg = new Shape(); for (const [x, z, t] of [[-.045, .02, .3], [.05, -.03, -.5]] as V3[]) { const ct = Math.cos(t), st = Math.sin(t); eg.grid(30, 22, (u, v) => { const a = u * 6.283, b = v * Math.PI, w = Math.sin(b) * (1 + .10 * Math.cos(b)), X = w * Math.cos(a) * .0295, Y = w * Math.sin(a) * .0295, Z = Math.cos(b) * .0385; const sp = Math.sin(a * 7 + b * 13 + x * 90) * Math.sin(a * 3 - b * 9 + 2) + .5 * Math.sin(a * 17 + b * 23); return eg.vert(x + X * ct - Z * st, .172 + Y, z + X * st + Z * ct, mix3([.80, .74, .63], [.33, .17, .09], ss(.72, .95, sp) * .85)); }); }
     this.eggs = this.add(new THREE.Mesh(eg.geo(), lit(shared)), this.nest.x, top - .02, this.nest.z); this.eggs.visible = false;
     // två duniga ungar
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 2; i++) { yield;
       const c = new Shape(), W: V3 = [.50, .475, .45], G: V3 = [.33, .31, .30], fl2 = new THREE.Vector3(), fm = new THREE.Vector3();
       const fluff = (o: V3, r: number, n: number, l: number) => { for (let q = 0; q < n; q++) { const y = 1 - 2 * (q + .5) / n, w = Math.sqrt(1 - y * y), a = q * 2.39996; if (o[1] > .15 && w * Math.sin(a) < -.55 && y < .5) continue; fm.set(Math.cos(a) * w, y, Math.sin(a) * w); fl2.set(o[0], o[1], o[2]).addScaledVector(fm, r * .93); fm.y -= 1.0; c.stick(fl2, fl2.clone().addScaledVector(fm, l * (.6 + R() * .8)), .0013, mix3(W, [.62, .60, .57], R())); } };
       c.ball([0, .085, .02], [.075, .085, .095], n => mix3(W, G, ss(.3, -.8, n.y)), 14, 12, -.25); c.ball([0, .185, -.045], [.046, .046, .052], () => W, 14, 12);
@@ -145,6 +155,7 @@ export class Home {
       c.ball([0, .177, -.104], [.0095, .0105, .026], n => n.z < -.1 ? [.035, .033, .038] : [.42, .29, .07], 11, 9, .38); c.ball([0, .164, -.094], [.011, .006, .022], () => [.40, .12, .10], 8, 6, .55);
       const m = this.add(new THREE.Mesh(c.geo(), lit(shared, { fur: 9 })), this.nest.x + (i ? .13 : -.12), top + .13, this.nest.z + (i ? -.06 : .09)); m.visible = false; this.chicks.push(m);
     }
+    yield;
     // ripor i höstdräkt: brunspräckliga med vita vingar och vit mage
     const K: V3 = [.022, .018, .016], gr = new Shape(), Bn: V3 = [.24, .135, .070], Dk: V3 = [.07, .045, .032], Wh: V3 = [.72, .69, .66];
     gr.ball([0, .125, .02], [.078, .082, .135], n => { const m = Math.sin(n.x * 24 + n.z * 31) * Math.sin(n.y * 27 - n.z * 19); let c = mix3(Bn, Dk, ss(.1, .5, m) * .75); c = mix3(c, Wh, ss(-.25, -.55, n.y)); return mix3(c, Wh, ss(.62, .78, Math.abs(n.x)) * ss(-.5, -.1, n.z) * ss(.55, .3, n.y)); }, 28, 20, .22);

@@ -4,14 +4,15 @@ import { Terrain } from './terrain';
 import { makeSky } from './sky';
 import { Flora } from './flora';
 import { Input } from './input';
-import { Sound } from './sound';
+import { Sound, brus } from './sound';
 import { ready, leave } from './start';
 import { Quality } from './quality';
 import { Eagle, type Pose } from './eagle';
 import { Voice, type Line } from './voice';
 import { Text } from './text';
-import { Fox } from './rav';
-import { Lemming } from './lammel';
+import { Fox, form as ravform } from './rav';
+import { Lemming, form } from './lammel';
+import { bild, jamn, varm, varmResten } from './jamn';
 import { HAL, HEM, MOSSA, RAV, STRA, bygg } from './ang';
 import { Bohal } from './bohal';
 import { Menu } from './meny';
@@ -32,15 +33,17 @@ export async function play(sun: THREE.Vector3, test: boolean) {
   const canvas = $<HTMLCanvasElement>('fjall'), calm = matchMedia('(prefers-reduced-motion: reduce)'), q = new URLSearchParams(location.search);
   canvas.setAttribute('aria-label', 'Du är en fjällämmel vid Helags. Dra med tummen, eller använd piltangenterna, åt det håll du vill springa. Tryck till, eller tryck mellanslag, för att pipa.');
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0xc99a82);
-  const { land, shared } = await load(r, sun, true), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(56, 1, .025, 62000);
-  const ang = bygg(shared, land), terrain = new Terrain(land, shared), sky = makeSky(shared), flora = new Flora(shared), O = ang.O, puff = new Puff(shared), eagle = new Eagle(shared); let bo!: Bohal, rav!: Fox;
+  const forr = jamn(form(1)), sen = forr.then(() => jamn(brus())).then(() => jamn(form(1.6), 8, true)).then(() => jamn(ravform(), 8, true)), { land, shared } = await load(r, sun, true); await forr; const ang = await jamn(bygg(shared, land)); const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(56, 1, .025, 62000);
+  const terrain = new Terrain(land, shared), sky = makeSky(shared), flora = new Flora(shared), O = ang.O, puff = new Puff(shared), eagle = new Eagle(shared); let bo!: Bohal, rav!: Fox;
   const L = new Lemming(shared, (x, z) => inne ? bo.golv(x, z) : ang.mark(x, z)), P = L.pos, input = new Input(canvas), sound = new Sound();
   scene.add(terrain.mesh, sky, flora.group, ang.group, puff.mesh, eagle.mesh, L.group); const ute: THREE.Object3D[] = [terrain.mesh, sky, flora.group, ang.group]; eagle.mesh.visible = false;
   const w = (p: P2, o = new THREE.Vector3()) => { o.set(O.x + p[0], 0, O.z + p[1]); o.y = ang.mark(o.x, o.z); return o; }, lx = (v: XZ): P2 => [v.x - O.x, v.z - O.z];
-  const UD = [3, 4, 4, 5, 6, 7, 8]; let level = -1; /** Räven, boet och ungarna byggs först när startbilden syns. */
-  let ungar: Lemming[] = []; const resten = () => {
-    if (bo) return; rav = new Fox(shared, land, 'vuxen', 12); rav.floor = ang.mark; bo = new Bohal(shared, O); scene.add(rav.group, bo.group); rav.group.visible = bo.group.visible = false;
-    ungar = Array.from({ length: 5 }, (_, i) => { const f = new Lemming(shared, bo.golv, .175 + (i % 3) * .012, 7, true), a = i * 1.32 + .5; bo.put(f.pos, bo.skal[0] + Math.cos(a) * .040, bo.skal[1] + Math.sin(a) * .036); f.yaw = toward(f.pos, bo.put(new THREE.Vector3(), .2, .02)) + (i - 2) * .22; f.inne = 1; scene.add(f.group); return f; }); for (const f of ungar) { f.group.visible = false; f.detail(UD[Math.max(0, level)]); }
+  const UD = [3, 4, 4, 5, 6, 7, 8]; let level = -1, ungar: Lemming[] = [], hemma = false;
+  /** Räven, boet och ungarna behövs först längre fram. De byggs lite i taget medan menyn syns. */
+  const resten = async () => {
+    await sen; const b = new Bohal(shared, O); await jamn(b.bygg(), 6); bo = b; rav = new Fox(shared, land, 'vuxen', 12); rav.floor = ang.mark; await bild();
+    ungar = Array.from({ length: 5 }, (_, i) => { const f = new Lemming(shared, bo.golv, .175 + (i % 3) * .012, 7, true), a = i * 1.32 + .5; bo.put(f.pos, bo.skal[0] + Math.cos(a) * .040, bo.skal[1] + Math.sin(a) * .036); f.yaw = toward(f.pos, bo.put(new THREE.Vector3(), .2, .02)) + (i - 2) * .22; f.inne = 1; scene.add(f.group); return f; }); for (const f of ungar) f.group.visible = false; for (const f of ungar) { f.group.visible = false; f.detail(UD[Math.max(0, level)]); }
+    scene.add(rav.group, bo.group); rav.group.visible = bo.group.visible = false; hemma = true; if (!test) await varmResten(r, scene, camera);
   };
 
   // strået som bärs hem, och tussen som äts
@@ -118,7 +121,7 @@ export async function play(sun: THREE.Vector3, test: boolean) {
     } else if (act === 'mums') { // sitter upp och äter ur händerna
       L.sit = 1; L.eat = tA > .5 && tA < 4.6 ? 1 : 0; L.look = V && tA > 4.6 ? camera.position : null; chew = ss(4.6, .6, tA); if (L.eat && (gnagT -= dt) < 0) { gnagT = .13; sound.gnag(); }
       if (tA > 5 && !V) { rakna++; sound.chime(rakna); if (visits) { nyMat(); const keep = tA; go('fri'); void keep; } else { go('vidare'); } }
-    } else if (act === 'vidare') { if (d < .75) { go('rav'); vel = 0; say('l_rav'); sound.tass(false, 1); const p = lx(P), a = Math.atan2(RAV[1] + .5 - p[1], RAV[0] + .3 - p[0]); w([p[0] + Math.cos(a) * .66, p[1] + Math.sin(a) * .66], tmp); t2.copy(tmp); rav.pos.copy(tmp).add(new THREE.Vector3(Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5)); rav.yaw = toward(rav.pos, P); rav.group.visible = true; ravTill.copy(t2); } }
+    } else if (act === 'vidare') { if (d < .75 && hemma) { go('rav'); vel = 0; say('l_rav'); sound.tass(false, 1); const p = lx(P), a = Math.atan2(RAV[1] + .5 - p[1], RAV[0] + .3 - p[0]); w([p[0] + Math.cos(a) * .66, p[1] + Math.sin(a) * .66], tmp); t2.copy(tmp); rav.pos.copy(tmp).add(new THREE.Vector3(Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5)); rav.yaw = toward(rav.pos, P); rav.group.visible = true; ravTill.copy(t2); } }
     else if (act === 'rav' || act === 'skrik') {
       yv += turn(toward(P, rav.pos) - yv) * Math.min(1, dt * 7); L.yaw = yv; rav.head(tmp); L.look = tmp;
       if (act === 'rav') { L.duck = tA < 2.6 ? .9 : .3; if (tA > 11 && !V) { skrik(); go('skrik'); } }
@@ -132,7 +135,7 @@ export async function play(sun: THREE.Vector3, test: boolean) {
     } else if (act === 'duck') { L.duck = 1; L.blund = tA > .5 && tA < 1.4 ? 1 : 0; L.shake = calm.matches ? 0 : .12; if (tA > .8 && tA - dt <= .8) { sound.svep(1.2); puff.burst(P.x, P.y + .02, P.z, .12); } if (tA > 1.9) L.look = eagle.mesh.position; if (tA > 2.3) { missar++; go('fly'); if (missar === 1 && !visits) say('l_miss'); } }
     else if (act === 'ner') { // sista steget sköter lämmeln själv
       const to = tA < .5 && away(P, Hw[hal]) > .10 && facing() ? utv(hal, .10, tmp) : utv(hal, -.10, tmp), a = toward(P, to), l = away(P, to); yv += turn(a - yv) * Math.min(1, dt * 16); L.yaw = yv; vel = damp(vel, .8, 8, dt); L.v = vel; if (l > .015) { P.x -= Math.sin(yv) * Math.min(l, vel * dt); P.z -= Math.cos(yv) * Math.min(l, vel * dt); } L.lift = -.02 * ss(.05, -.05, inat());
-      if (inat() < -.05 || tA > 2) { if (hal === 0) blink(() => { flytta(true); go('bo'); visits++; }); else { go('gomd'); } if (vantar) tA = 0; }
+      if (inat() < -.05 || tA > 2) { if (hal === 0 && !hemma) { /* boet är strax klart */ } else if (hal === 0) blink(() => { flytta(true); go('bo'); visits++; }); else { go('gomd'); } if (vantar) tA = 0; }
     } else if (act === 'gomd') { L.v = vel = 0; L.group.visible = tA > 2.6; utv(hal, tA > 2.6 ? mix(-.08, .06, ss(2.6, 3.8, tA)) : -.12, P); yv = Math.atan2(-HAL[hal].ut[0], -HAL[hal].ut[1]); L.yaw = yv; L.v = tA > 2.6 && tA < 3.8 ? .15 : 0; if (tA > 3) L.look = tmp.copy(P).add(t2.set(HAL[hal].ut[0], 1.2, HAL[hal].ut[1])); if (tA > 4.8) { sound.chime(rakna); go('fri'); cYaw = yv; } }
     else if (act === 'bo') {
       const forsta = visits === 1, [bx, bz] = bo.skal; if (tA < 2.4) { bo.put(tmp, bx - .058, bz - .092); const l = away(P, tmp); if (l > .02) { yv += turn(toward(P, tmp) - yv) * Math.min(1, dt * 9); vel = Math.min(.2, l * 4); P.x -= Math.sin(yv) * vel * dt; P.z -= Math.cos(yv) * vel * dt; L.v = vel; } }
@@ -176,7 +179,7 @@ export async function play(sun: THREE.Vector3, test: boolean) {
   };
 
   const quality = new Quality(r, terrain, flora, test ? Number(q.get('dpr') ?? 1) : 0); const size = () => { quality.resize(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', size); size();
-  input.onFirst = () => document.body.classList.add('flyger'); const begin = () => { sound.start(); resten(); voice.preload(); input.open = true; tA = 0; document.body.classList.add('igang'); leave(); }; const meny = new Menu('lammel', input, sound, begin, calm.matches, test);
+  input.onFirst = () => document.body.classList.add('flyger'); const begin = () => { quality.vila(1.5); sound.start(); voice.preload(); input.open = true; tA = 0; document.body.classList.add('igang'); leave(); }; const meny = new Menu('lammel', input, sound, begin, calm.matches, test);
   const step = (dt: number) => { time += dt; input.update(dt); control(dt); story(dt); orn(dt); L.update(dt); };
   const draw = (dt: number, snap = false) => {
     meny.frame(dt, camera); cam(dt, snap); shared.uTime.value = time; (shared.uCam.value as THREE.Vector3).copy(camera.position); (ang.uni.uKam.value as THREE.Vector3).copy(camera.position).sub(O); const H = innerHeight * r.getPixelRatio(), pr = H / (2 * Math.tan(camera.fov / 114.6)), px = 1 / pr;
@@ -184,9 +187,9 @@ export async function play(sun: THREE.Vector3, test: boolean) {
     L.fit(camera.position.distanceTo(P), px); for (const f of ungar) if (inne) f.fit(camera.position.distanceTo(f.pos), px); if (rav?.group.visible) rav.fit(camera.position.distanceTo(rav.pos), px);
     puff.update(dt * slow, pr); ang.fron(vag && !shot(camera.aspect < 1) ? vag : null, dt, pr); if (inne) bo.update(camera.position, pr); else { terrain.update(camera); flora.update(camera.position.y - land.height(camera.position.x, camera.position.z), 1); } r.render(scene, camera);
   };
-  utv(0, .15, P); yv = L.yaw = Math.atan2(-HAL[0].ut[0], -HAL[0].ut[1]); base.copy(P); cYaw = yv; step(1 / 60); draw(1, true); document.body.classList.add('klar'); ready(); performance.mark('forsta-bilden'); if (test) resten(); else setTimeout(() => { resten(); void r.compileAsync(scene, camera); }, 120);
+  utv(0, .15, P); yv = L.yaw = Math.atan2(-HAL[0].ut[0], -HAL[0].ut[1]); base.copy(P); cYaw = yv; await varm(r, scene, camera, shared); step(1 / 60); draw(1, true); const klar = () => { document.body.classList.add('klar'); ready(); performance.mark('forsta-bilden'); quality.vila(1.2); voice.forbered('l_hej', 'l_ut'); }; if (test) { await resten(); klar(); }
   if (test) {
-    Object.assign(window, { prov: { r, L, get rav() { return rav; }, input, camera, quality, voice, ang, draw, sound, eagle, get ungar() { return ungar; }, E, scen: scene, flora, terrain, land, say, get act() { return act; }, get goal() { const g = goal(); return g && { x: O.x + g[0], z: O.z + g[1] }; }, get fram() { return framfor && { x: O.x + framfor[0], z: O.z + framfor[1] }; }, get camYaw() { return cYaw; }, get lage() { const g = goal(); return { act, tA, inne, visits, missar, rakna, vel, d: g ? ang.langd(...lx(P), g) : -1, V: voice.line, p: lx(P), rop: r.info.render.calls, tri: r.info.render.triangles }; }, tap: () => input.onTap(), begin() { input.open = true; tA = 0; },
+    Object.assign(window, { prov: { r, L, rav, input, camera, quality, voice, ang, draw, sound, eagle, ungar, E, scen: scene, flora, terrain, land, say, get act() { return act; }, get goal() { const g = goal(); return g && { x: O.x + g[0], z: O.z + g[1] }; }, get fram() { return framfor && { x: O.x + framfor[0], z: O.z + framfor[1] }; }, get camYaw() { return cYaw; }, get lage() { const g = goal(); return { act, tA, inne, visits, missar, rakna, vel, d: g ? ang.langd(...lx(P), g) : -1, V: voice.line, p: lx(P), rop: r.info.render.calls, tri: r.info.render.triangles }; }, tap: () => input.onTap(), begin() { input.open = true; tA = 0; },
       till(a: string) { document.body.classList.add('igang'); told = sagt = true; voice.stop(); queue = []; if (inne) flytta(false); const s = (p: P2, b: Act) => { w(p, P); go(b); base.copy(P); vel = 0; vagT = 0; control(1e-4); cYaw = yv = framfor ? toward(P, { x: O.x + framfor[0], z: O.z + framfor[1] }) : yv; L.yaw = yv; }; if (a === 'ut') s([HEM[0] + .3, HEM[1] - .26], 'ut'); if (a === 'mossa') s([-.95, -1.75], 'ut'); if (a === 'rav') s([1.5, -2.35], 'vidare'); if (a === 'gras') s([3.7, 1.0], 'gras'); if (a === 'hem') { carrying = true; s(STRA, 'hem'); } if (a === 'bo') { carrying = true; visits = 1; flytta(true); go('bo'); } if (a === 'fri') { visits = 1; rakna = 1; nyMat(); s([HEM[0] + .3, HEM[1] - .26], 'fri'); } draw(1, true); },
       sim(s: number, x = 0, y = 0, rita = true) { input.open = input.used = true; for (let i = 0; i < s * 60; i++) { input.x = x; input.y = y; const u = input.update; input.update = () => {}; step(1 / 60); input.update = u; cam(1 / 60); } if (rita) draw(1 / 60); } } });
     if (!q.has('spela')) return;
@@ -195,4 +198,5 @@ export async function play(sun: THREE.Vector3, test: boolean) {
     const raw = (now - last) / 1000; last = now; if (document.hidden || meny.paused) return; const dt = Math.min(raw, .05); if (raw < .5) quality.tick(raw);
     const n = dt > .025 ? 2 : 1; for (let i = 0; i < n; i++) step(dt / n * slow); draw(dt); sound.update(dt, 4 + vel * 3, 60, 0, P.y);
   });
+  if (!test) { await bild(); await bild(); klar(); await resten(); }
 }

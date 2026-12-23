@@ -7,7 +7,7 @@ import { Flora } from './flora';
 import { Eagle } from './eagle';
 import { Flight, type Thermal } from './flight';
 import { Input } from './input';
-import { Sound } from './sound';
+import { Sound, brus } from './sound';
 import { Motes } from './motes';
 import { ready, leave } from './start';
 import { Quality } from './quality';
@@ -17,6 +17,7 @@ import { Text } from './text';
 import { Hunt } from './jakt';
 import { Thoughts } from './tankar';
 import { Menu } from './meny';
+import { bild, jamn, varm, varmResten } from './jamn';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const q = new URLSearchParams(location.search), test = q.has('prov');
@@ -28,9 +29,9 @@ async function main() {
   const canvas = $<HTMLCanvasElement>('fjall');
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false });
   r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0xc99a82);
-  const { land, shared } = await load(r, sun);
+  const ljud = jamn(brus()), { land, shared } = await load(r, sun), home = new Home(shared, land); await jamn(home.bygg()); await ljud;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, .8, 62000);
-  const terrain = new Terrain(land, shared), flora = new Flora(shared), eagle = new Eagle(shared), motes = new Motes(shared), home = new Home(shared, land), foot = shadow(shared, land);
+  const terrain = new Terrain(land, shared), flora = new Flora(shared), eagle = new Eagle(shared), motes = new Motes(shared), foot = shadow(shared, land);
   scene.add(terrain.mesh, makeSky(shared), flora.group, eagle.mesh, motes.mesh);
   scene.traverse(o => { o.matrixAutoUpdate = o === eagle.mesh; }); scene.add(home.group, foot.mesh);
   const hunt = new Hunt(shared, land, home), mind = new Thoughts(), text = new Text($('text')); scene.add(hunt.group, mind.group);
@@ -126,7 +127,7 @@ async function main() {
   addEventListener('resize', size); size();
   input.onFirst = () => document.body.classList.add('flyger');
   // mobiler släpper ljudet först vid släppt finger, därför börjar spelet med ett tryck
-  const go = () => { sound.start(); voice.preload(); input.open = true; document.body.classList.add('igang'); leave(); };
+  const go = () => { quality.vila(1.5); sound.start(); voice.preload(); input.open = true; document.body.classList.add('igang'); leave(); };
   const meny = new Menu('orn', input, sound, go, calm.matches, test);
 
   // --- kamera: hänger efter, tittar in i svängen
@@ -217,8 +218,8 @@ async function main() {
     r.render(scene, camera);
   };
   let litS = 1;
-  step(1 / 60); draw(1, true);
-  document.body.classList.add('klar'); ready(); performance.mark('forsta-bilden');
+  await varm(r, scene, camera, shared); step(1 / 60); draw(1, true);
+  const klar = () => { document.body.classList.add('klar'); ready(); performance.mark('forsta-bilden'); quality.vila(1.2); voice.forbered('hem', 'bo'); }; if (test) klar();
 
   if (test) {
     Object.assign(window, { prov: { r, fl, input, land, terrain, camera, thermals: fl.thermals, quality, voice, home, NEST, peak, eagle, hunt, tell, get act() { return act; }, set act(v: number) { act = v; }, say(l: Line, t: number) { voice.play(l); voice.t = t; queue = []; },
@@ -232,6 +233,7 @@ async function main() {
     const n = dt > .025 ? 2 : 1; for (let i = 0; i < n; i++) step(dt / n * slow, dt / n);
     prev.copy(fl.pos).addScaledVector(fl.dir, 0); draw(dt); sound.update(dt, fl.speed, fl.agl, fl.lift, fl.pos.y);
   });
+  if (!test) { await bild(); await bild(); klar(); await varmResten(r, scene, camera); }
 }
 // ?rav eller #rav öppnar fjällräven, ?lammel eller #lammel lämmeln. De hämtas bara då, så att örnen startar lika fort som förut.
 (q.has('rav') || location.hash === '#rav' ? import('./ravspel').then(m => m.play(sun, test)) : q.has('lammel') || location.hash === '#lammel' ? import('./lammelspel').then(m => m.play(sun, test)) : main()).catch(e => { console.error(e); $('fel').hidden = false; $('start')?.remove(); });

@@ -4,7 +4,7 @@ import { Terrain } from './terrain';
 import { makeSky } from './sky';
 import { Flora } from './flora';
 import { Input } from './input';
-import { Sound } from './sound';
+import { Sound, brus } from './sound';
 import { ready, leave } from './start';
 import { Quality } from './quality';
 import { Eagle, type Pose } from './eagle';
@@ -12,7 +12,8 @@ import { lemming, lit, shadow } from './props';
 import { Voice, type Line } from './voice';
 import { Text } from './text';
 import { DEN_AT, SNOW_AT } from './glsl';
-import { Fox } from './rav';
+import { Fox, form } from './rav';
+import { bild, jamn, varm, varmResten } from './jamn';
 import { Den } from './lya';
 import { Hem } from './hem';
 import { Menu } from './meny';
@@ -31,13 +32,13 @@ export async function play(sun: THREE.Vector3, test: boolean) {
   const canvas = $<HTMLCanvasElement>('fjall'), calm = matchMedia('(prefers-reduced-motion: reduce)'), q = new URLSearchParams(location.search);
   canvas.setAttribute('aria-label', 'Du är en fjällräv vid Helags. Dra med tummen, eller använd piltangenterna, åt det håll du vill gå. Dra lite för att smyga och långt för att springa. Tryck till, eller tryck mellanslag, för att hoppa.');
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0xc99a82);
-  const { land, shared } = await load(r, sun, true), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .12, 62000);
-  const den = new Den(shared, land), terrain = new Terrain(land, shared), sky = makeSky(shared), flora = new Flora(shared), prints = new Prints(shared, land), under = new Under(shared, land), puff = new Puff(shared), trail = new Trail(shared), eagle = new Eagle(shared);
+  const forr = jamn(form()).then(() => jamn(brus())), { land, shared } = await load(r, sun, true), den = new Den(shared, land); await forr; await jamn(den.bygg()); const hem = new Hem(shared, den); await jamn(hem.bygg()); const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .12, 62000);
+  const terrain = new Terrain(land, shared), sky = makeSky(shared), flora = new Flora(shared), prints = new Prints(shared, land), under = new Under(shared, land), puff = new Puff(shared), trail = new Trail(shared), eagle = new Eagle(shared);
   const fox = new Fox(shared, land), foot = shadow(shared, land, .46), red = new Fox(shared, land, 'rod', 9), redS = shadow(shared, land), input = new Input(canvas), sound = new Sound();
   const catchM = new THREE.Mesh(lemming(), lit(shared, { fur: 14 })), catchS = shadow(shared, land, .5); catchM.frustumCulled = false; catchM.matrixAutoUpdate = false; catchM.visible = catchS.mesh.visible = false;
   scene.add(terrain.mesh, sky, flora.group, den.group, prints.mesh, under.mesh, puff.mesh, trail.mesh, eagle.mesh, fox.group, foot.mesh, red.group, redS.mesh, catchM, catchS.mesh); const outdoors: THREE.Object3D[] = [terrain.mesh, sky, flora.group, den.group, prints.mesh];
   eagle.mesh.visible = red.group.visible = redS.mesh.visible = false;
-  const Z = den.front, P = fox.pos, hem = new Hem(shared, den), ute = land.extra; scene.add(hem.group);
+  const Z = den.front, P = fox.pos, ute = land.extra; scene.add(hem.group);
 
   // snön: de närmaste platserna runt lyan där det är snö åt alla håll
   const spots: THREE.Vector3[] = []; for (let d = 55; d < 230 && spots.length < 4; d += 6) for (let k = 0; k < 40 && spots.length < 4; k++) {
@@ -266,7 +267,7 @@ export async function play(sun: THREE.Vector3, test: boolean) {
   const quality = new Quality(r, terrain, flora, test ? Number(q.get('dpr') ?? 1) : 0); let level = -1;
   const size = () => { quality.resize(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', size); size();
   input.onFirst = () => document.body.classList.add('flyger');
-  const begin = () => { sound.start(); voice.preload(); input.open = true; tA = 0; document.body.classList.add('igang'); leave(); };
+  const begin = () => { quality.vila(1.5); sound.start(); voice.preload(); input.open = true; tA = 0; document.body.classList.add('igang'); leave(); };
   const meny = new Menu('rav', input, sound, begin, calm.matches, test);
 
   const step = (dt: number, real = dt) => { time += dt; input.update(dt); control(dt); story(act === 'hopp' ? dt : real); fox.update(dt); family(dt); eagleFly(dt); };
@@ -277,7 +278,7 @@ export async function play(sun: THREE.Vector3, test: boolean) {
     foot.set(P.x, P.z, inne ? .10 : .15, inne ? .5 : 1.6); foot.mesh.visible = act !== 'hopp' || fox.lift < .3; puff.update(dt * slow, pr); const g = goal(); trail.update(dt, P, g && !resa && (inne ? away(P, g) > .7 : away(P, g) > (act === 'fri' && !visits ? .8 : 5) && !shot(false)) ? g : null, pr, inne ? hem.floor(P.x, P.z) : 0);
     if (inne) hem.update(pr); else { terrain.update(camera); flora.update(camera.position.y - land.height(camera.position.x, camera.position.z), 1); } r.render(scene, camera);
   };
-  shift(true); hem.put(P, -.30, -.18); hem.put(tmp, .30, .98); yv = fox.yaw = toward(P, tmp) + .25; base.copy(P); step(1 / 60); draw(1, true); document.body.classList.add('klar'); ready(); performance.mark('forsta-bilden');
+  shift(true); hem.put(P, -.30, -.18); hem.put(tmp, .30, .98); yv = fox.yaw = toward(P, tmp) + .25; base.copy(P); await varm(r, scene, camera, shared); step(1 / 60); draw(1, true); const klar = () => { document.body.classList.add('klar'); ready(); performance.mark('forsta-bilden'); quality.vila(1.2); voice.forbered('r_hej'); }; if (test) klar();
   if (test) {
     Object.assign(window, { prov: { r, scen: scene, fox, input, land, terrain, camera, quality, voice, den, hem, under, cubs, red, spots, draw, sound, get act() { return act; }, set act(v: Act) { go(v); }, get ta() { return tA; }, get lage() { return { act, inne, resa: !!resa, visits, slept, tA, misses, scared, rounds, carrying, vel, spot: away(P, spot), hem: away(P, Z), rop: r.info.render.calls, tri: r.info.render.triangles }; }, say, tap: () => input.onTap(), get goal() { return act === 'smyg' || act === 'redo' ? under.pos : goal(); }, get camYaw() { return cYaw; }, begin() { input.open = true; tA = 0; },
       /** hoppa fram i berättelsen */ till(a: string) { told = greeted = true; voice.stop(); resa = null; visits = 0; shift(a === 'inne'); if (a === 'inne') { rounds = 1; hem.put(P, .3, .3); go('inne'); } queue = []; if (a === 'sno') { P.set(spot.x - 12 * Math.sin(1), 0, spot.z); go('till'); } if (a === 'hem') { P.copy(spot); carrying = true; met = false; go('hem'); } if (a === 'mat') { slot(.1, 3.6, P); yv = toward(P, Z); carrying = true; met = true; go('hem'); } base.copy(P); vel = 0; if (!inne) cYaw = yv = a === 'mat' ? yv : toward(P, goal() ?? Z); fox.yaw = yv; draw(1, true); },
@@ -288,4 +289,5 @@ export async function play(sun: THREE.Vector3, test: boolean) {
     const raw = (now - last) / 1000; last = now; if (document.hidden || meny.paused) return; const dt = Math.min(raw, .05); if (raw < .5) quality.tick(raw);
     const n = dt > .025 ? 2 : 1; for (let i = 0; i < n; i++) step(dt / n * slow, dt / n); draw(dt); sound.update(dt, 4 + vel * 1.6, 60, 0, P.y);
   });
+  if (!test) { await bild(); await bild(); klar(); await varmResten(r, scene, camera); }
 }

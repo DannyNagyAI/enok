@@ -1,5 +1,14 @@
+import { direkt, type Steg } from './jamn';
 /** Vindens styrka i vanliga fall och medan örnen talar. Tillsammans med rösten (.8) ska summan aldrig nå 1. */
 const LOUD = .5, SOFT = .2;
+
+const TAKT = 44100; let brusat: Float32Array<ArrayBuffer> | null = null;
+/** Elva sekunder vind. Räknas fram medan spelet laddas, så att trycket på Spela inte hackar. */
+export function* brus(): Steg<Float32Array<ArrayBuffer>> {
+  if (brusat) return brusat; const d = new Float32Array(TAKT * 11); let b = 0;
+  for (let i = 0; i < d.length; i++) { if (i % 20000 === 0) yield; b = b * .96 + (Math.random() * 2 - 1) * .2; d[i] = b; }
+  for (let i = 0; i < 4000; i++) { const t = i / 4000; d[i] = d[i] * t + d[d.length - 4000 + i] * (1 - t); } return brusat = d;
+}
 
 /** All ljudbild skapas här, utan ljudfiler. Startar först vid tryck. */
 export class Sound {
@@ -13,10 +22,8 @@ export class Sound {
     const A = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!A) return;
     const c = this.c = new A({ latencyHint: 'balanced' }); void c.resume(); this.out = c.createGain(); this.out.gain.value = this.tyst ? 0 : 1; this.out.connect(c.destination);
     this.master = c.createGain(); this.master.gain.value = 0; this.master.gain.setTargetAtTime(LOUD, c.currentTime, 1); this.master.connect(this.out);
-    const n = this.noise = c.createBuffer(1, c.sampleRate * 11, c.sampleRate), d = n.getChannelData(0); let b = 0;
-    for (let i = 0; i < d.length; i++) { b = b * .96 + (Math.random() * 2 - 1) * .2; d[i] = b; }
-    for (let i = 0; i < 4000; i++) { const t = i / 4000; d[i] = d[i] * t + d[d.length - 4000 + i] * (1 - t); }
-    const src = c.createBufferSource(); src.buffer = n; src.loop = true; src.loopEnd = 11 - 4000 / c.sampleRate; src.start();
+    const b = direkt(brus()), n = this.noise = c.createBuffer(1, b.length, TAKT); n.getChannelData(0).set(b);
+    const src = c.createBufferSource(); src.buffer = n; src.loop = true; src.loopEnd = 11 - 4000 / TAKT; src.start();
     this.wind = c.createBiquadFilter(); this.wind.type = 'bandpass'; this.wind.Q.value = .7; this.wg = c.createGain(); this.wg.gain.value = 0; src.connect(this.wind).connect(this.wg).connect(this.master);
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170; this.low = c.createGain(); this.low.gain.value = 0; src.connect(lp).connect(this.low).connect(this.master);
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600; this.air = c.createGain(); this.air.gain.value = 0; src.connect(hp).connect(this.air).connect(this.master);
