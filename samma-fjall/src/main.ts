@@ -16,6 +16,7 @@ import { Voice, type Line } from './voice';
 import { Text } from './text';
 import { Hunt } from './jakt';
 import { Thoughts } from './tankar';
+import { Menu } from './meny';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const q = new URLSearchParams(location.search), test = q.has('prov');
@@ -125,14 +126,14 @@ async function main() {
   addEventListener('resize', size); size();
   input.onFirst = () => document.body.classList.add('flyger');
   // mobiler släpper ljudet först vid släppt finger, därför börjar spelet med ett tryck
-  const go = () => { sound.start(); voice.preload(); if (input.open || !document.body.classList.contains('klar')) return; input.open = true; document.body.classList.add('igang'); leave(); };
-  addEventListener('pointerup', go); addEventListener('keyup', e => { if (e.key !== 'Tab') go(); });
-  document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
+  const go = () => { sound.start(); voice.preload(); input.open = true; document.body.classList.add('igang'); leave(); };
+  const meny = new Menu('orn', input, sound, go, calm.matches, test);
 
   // --- kamera: hänger efter, tittar in i svängen
   const home0 = fl.pos.y;
   const cp = new THREE.Vector3(), look = new THREE.Vector3(), tgt = new THREE.Vector3(), up = new THREE.Vector3(), lookV = new THREE.Vector3(); let cYaw = fl.yaw, cPitch = 0, roll = 0, fov = 58, intro = calm.matches ? 0 : 1, zoom = 1, gr = 0, orbit = 0, sw = 0, sf = 40, shotKey = '';
   const sl = new THREE.Vector3(), dp = new THREE.Vector3(), dl = new THREE.Vector3();
+  const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
   const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
   /** Bildval medan örnen berättar: ansiktet, boet, och maten där nere. Styr man själv följer kameran örnen som vanligt. */
   const shot = (): string => {
@@ -151,7 +152,10 @@ async function main() {
   };
   const cam = (dt: number, snap = false) => {
     const k = snap ? 1e6 : 1, soft = calm.matches, tall = camera.aspect < 1;
-    const dy = Math.atan2(Math.sin(fl.yaw - cYaw), Math.cos(fl.yaw - cYaw)); cYaw += dy * (1 - Math.exp(-3.1 * k * dt));
+    // i jakten ställer den sig bakom örnen på linjen mot ripan, så att båda syns
+    preyW = damp(preyW, fl.prey ? 1 : 0, fl.prey ? 2.5 : 3, dt); if (fl.prey) preyAt.copy(fl.prey);
+    const off = turn(Math.atan2(-(preyAt.x - fl.pos.x), -(preyAt.z - fl.pos.z)) - fl.yaw), pw = preyW * Math.max(0, Math.min(1, 2 - Math.abs(off) / .8)) * Math.min(1, preyAt.distanceTo(fl.pos) / 8);
+    const dy = turn(fl.yaw + Math.max(-.6, Math.min(.6, off)) * pw - cYaw); cYaw += dy * (1 - Math.exp(-3.1 * k * dt));
     const land1 = fl.mode === 'luft' ? 0 : fl.mode === 'landar' ? .75 : 1; gr = damp(gr, land1, (land1 ? 1.7 : 1.1) * k, dt); orbit = fl.mode === 'mark' && fl.idle > 3 && !soft ? orbit + dt * .10 : damp(orbit, 0, 2.5, dt);
     cPitch = damp(cPitch, (fl.mode === 'landar' ? .1 : 1) * fl.pitch * (fl.pitch < 0 ? .42 : .55), 2.6 * k, dt); roll = damp(roll, soft ? 0 : -fl.bank * .34, 3 * k, dt);
     const fast = Math.min(1, Math.max(0, (fl.speed - 24) / 32));
@@ -167,8 +171,12 @@ async function main() {
     if (snap) lookV.copy(look); else { tgt.copy(look).sub(fl.pos); lookV.add(up.copy(fl.pos).sub(camAt)); /* följ med hela vägen sedan förra bilden */ lookV.sub(fl.pos).lerp(tgt, 1 - Math.exp(-7 * dt)).add(fl.pos); }
     if (voice.line === 'hem' && !soft) { hemW = damp(hemW, Math.min(1, voice.t) * (voice.t > 3.4 ? 0 : 1), 2, dt); } else hemW = damp(hemW, 0, 1.5, dt);
     dl.copy(lookV); if (hemW > .002) { tgt.copy(home.nest).sub(cp).normalize().multiplyScalar(up.copy(lookV).sub(cp).length()).add(cp); dl.lerp(tgt, hemW * .45); }
-    preyW = damp(preyW, fl.prey ? .5 : 0, fl.prey ? 2.5 : 1.5, dt); if (fl.prey) preyAt.copy(fl.prey); // under jakten hålls både örnen och ripan i bild
-    if (preyW > .004) { tgt.copy(preyAt).sub(cp).normalize().multiplyScalar(up.copy(dl).sub(cp).length()).add(cp); dl.lerp(tgt, preyW); }
+    if (pw > .004) { tgt.copy(preyAt).sub(cp).normalize().multiplyScalar(up.copy(dl).sub(cp).length()).add(cp); dl.lerp(tgt, pw * .5); }
+    // örnen får aldrig glida ur bild, vad kameran än tittar mot
+    if (fl.mode === 'luft') {
+      tgt.copy(dl).sub(cp); up.copy(fl.pos).sub(cp); const l = tgt.length(), hv = fov * Math.PI / 360, hh = Math.atan(Math.tan(hv) * camera.aspect), ey = Math.atan2(up.x, up.z), ep = Math.atan2(up.y, Math.hypot(up.x, up.z)), my = hh * (tall ? .36 : .5), mp = hv * .5;
+      const y = ey + Math.max(-my, Math.min(my, turn(Math.atan2(tgt.x, tgt.z) - ey))), pt = ep + Math.max(-mp, Math.min(mp, Math.atan2(tgt.y, Math.hypot(tgt.x, tgt.z)) - ep)); dl.set(Math.sin(y) * Math.cos(pt), Math.sin(pt), Math.cos(y) * Math.cos(pt)).multiplyScalar(l).add(cp);
+    }
     sl.copy(dl); const key = shot(), first = sw < .004; sw = soft ? (key ? 1 : 0) : damp(sw, key ? 1 : 0, key ? 2.1 : 3, dt); let near = .8 - g * .55;
     if (key || sw > .003) {
       if (key) { const fresh = first && !soft; if (fresh || soft && key !== shotKey) { shP.copy(fresh ? cp : dp); shL.copy(fresh ? sl : dl); } const q = 1 - Math.exp(-(soft ? 60 : key === shotKey ? 2.6 : 2.0) * dt); shP.lerp(dp, q); shL.lerp(dl, 1 - Math.exp(-(soft ? 60 : 4.5) * dt)); shotKey = key; const f = land.ground(shP.x, shP.z) + .16; if (shP.y < f) shP.y = f; }
@@ -176,7 +184,7 @@ async function main() {
     }
     if (camera.near !== near) camera.near = near;
     camera.position.copy(cp); camera.up.set(0, 1, 0); camera.lookAt(sl); camera.rotateZ(roll * (1 - e));
-    const F = key ? sf * (tall ? 1.12 : 1) : 0; fov = damp(fov, F ? F : (tall ? 64 : 52) - g * 6 + (soft ? 0 : fast * 15) - (fl.prey ? tall ? 14 : 7 : 0), 2 * k, dt); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); camAt.copy(fl.pos);
+    const F = key ? sf * (tall ? 1.12 : 1) : 0; fov = damp(fov, F ? F : (tall ? 64 : 52) - g * 6 + (soft ? 0 : fast * 15) - (fl.prey ? tall ? 3 : 6 : 0), 2 * k, dt); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); camAt.copy(fl.pos);
   };
   const camAt = fl.pos.clone(); const preyAt = new THREE.Vector3(); let hemW = 0, lineW = 0, preyW = 0; const shP = new THREE.Vector3(), shL = new THREE.Vector3();
   const prev = new THREE.Vector3().copy(fl.pos);
@@ -191,7 +199,7 @@ async function main() {
     if (intro > 0) intro = Math.max(input.open || input.used ? 0 : Math.min(intro, .5), intro - dt / (input.open || input.used ? 2.4 : 7.5));
   };
   const draw = (dt: number, snap = false) => {
-    cam(dt, snap);
+    meny.frame(dt, camera); cam(dt, snap);
     if (peek) { camera.position.copy(peek).applyAxisAngle(up.set(0, 1, 0), fl.yaw).add(fl.pos); camera.up.set(0, 1, 0); camera.lookAt(fl.pos); camera.fov = 45; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
     shared.uTime.value = time; (shared.uCam.value as THREE.Vector3).copy(camera.position);
     eagle.mesh.position.copy(fl.pos); eagle.mesh.quaternion.copy(fl.quat);
@@ -219,7 +227,7 @@ async function main() {
     if (!q.has('spela')) return;
   }
   r.setAnimationLoop(now => {
-    const raw = (now - last) / 1000; last = now; if (document.hidden) return;
+    const raw = (now - last) / 1000; last = now; if (document.hidden || meny.paused) return;
     const dt = Math.min(raw, .05); if (raw < .5) quality.tick(raw);
     const n = dt > .025 ? 2 : 1; for (let i = 0; i < n; i++) step(dt / n * slow, dt / n);
     prev.copy(fl.pos).addScaledVector(fl.dir, 0); draw(dt); sound.update(dt, fl.speed, fl.agl, fl.lift, fl.pos.y);

@@ -5,11 +5,14 @@ const LOUD = .5, SOFT = .2;
 export class Sound {
   private c?: AudioContext; private wind!: BiquadFilterNode; private wg!: GainNode; private low!: GainNode; private master!: GainNode; private air!: GainNode; private noise!: AudioBuffer; private wet!: GainNode;
   private next = 7; private pad: GainNode[] = []; private padT = 0; private step = 0;
+  private out!: GainNode; private tyst = false; private held = false;
+  /** Ljud av eller på, för allt. */
+  quiet(m: boolean) { this.tyst = m; if (this.c) this.out.gain.setTargetAtTime(m ? 0 : 1, this.c.currentTime, .04); }
   start() {
-    if (this.c) { void this.c.resume(); return; }
+    if (this.c) { if (!this.held) void this.c.resume(); return; }
     const A = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!A) return;
-    const c = this.c = new A({ latencyHint: 'balanced' }); void c.resume();
-    this.master = c.createGain(); this.master.gain.value = 0; this.master.gain.setTargetAtTime(LOUD, c.currentTime, 1); this.master.connect(c.destination);
+    const c = this.c = new A({ latencyHint: 'balanced' }); void c.resume(); this.out = c.createGain(); this.out.gain.value = this.tyst ? 0 : 1; this.out.connect(c.destination);
+    this.master = c.createGain(); this.master.gain.value = 0; this.master.gain.setTargetAtTime(LOUD, c.currentTime, 1); this.master.connect(this.out);
     const n = this.noise = c.createBuffer(1, c.sampleRate * 11, c.sampleRate), d = n.getChannelData(0); let b = 0;
     for (let i = 0; i < d.length; i++) { b = b * .96 + (Math.random() * 2 - 1) * .2; d[i] = b; }
     for (let i = 0; i < 4000; i++) { const t = i / 4000; d[i] = d[i] * t + d[d.length - 4000 + i] * (1 - t); }
@@ -24,7 +27,7 @@ export class Sound {
   /** Ljudet, bara när det verkligen spelar. Mobiler håller det låst tills fingret lyfts, och då står klockan still: allt som startas under tiden skulle spelas i en klump efteråt. */
   get live() { return this.c?.state === 'running' ? this.c : null; }
   /** Rösten går vid sidan om vinden, som dämpas medan örnen talar. */
-  voiceOut() { return this.c ? { c: this.c, out: this.c.destination as AudioNode } : null; }
+  voiceOut() { return this.c ? { c: this.c, out: this.out as AudioNode } : null; }
   /** Dämpningen ligger kvar en stund efter sista ordet, så att vinden inte pumpar mellan meningarna. */
   duck(on: boolean) {
     if (!this.c) return; const t = this.c.currentTime; if (on) this.hold = t + 2.6; const d = t < this.hold; if (d === this.ducked) return;
@@ -32,7 +35,7 @@ export class Sound {
   }
   private hold = 0; private tick = 0;
   private ducked = false;
-  pause(p: boolean) { if (this.c) void (p ? this.c.suspend() : this.c.resume()); }
+  pause(p: boolean) { this.held = p; if (this.c) void (p ? this.c.suspend() : this.c.resume()); }
   flap(a: number) {
     const c = this.live; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
     s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(230, t); f.frequency.exponentialRampToValueAtTime(560, t + .12); f.frequency.exponentialRampToValueAtTime(170, t + .34);
@@ -40,7 +43,7 @@ export class Sound {
   }
   private puff(f0: number, f1: number, vol: number, len: number, type: BiquadFilterType = 'bandpass') {
     const c = this.live; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = this.noise; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 2, len + .05);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 2, len + .05);
   }
   tramp() { this.puff(1500 + Math.random() * 900, 700, .16, .07); }
   thud() { this.puff(260, 70, .9, .22, 'lowpass'); this.puff(1800, 600, .3, .16); }

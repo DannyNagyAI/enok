@@ -19,9 +19,11 @@ export class Input {
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('contextmenu', e => e.preventDefault());
     const K = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space'];
-    addEventListener('keydown', e => { if (K.includes(e.code)) { e.preventDefault(); if (!this.open) return; if (e.code === 'Space' && !e.repeat) this.onTap(); this.keys.add(e.code); first(); } });
+    addEventListener('keydown', e => { if (K.includes(e.code)) { if (!this.open) return; e.preventDefault(); if (e.code === 'Space' && !e.repeat) this.onTap(); this.keys.add(e.code); first(); } });
     addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); this.id = -1; this.tx = this.ty = 0; });
   }
+  /** Paus: släpp allt. */
+  halt() { this.open = false; this.id = -1; this.tx = this.ty = 0; this.keys.clear(); }
   update(dt: number) {
     const k = (a: string, b: string) => (this.keys.has(a) || this.keys.has(b) ? 1 : 0);
     let x = this.tx + k('ArrowRight', 'KeyD') - k('ArrowLeft', 'KeyA'), y = this.ty + Math.max(k('ArrowUp', 'KeyW'), k('Space', 'Space')) - k('ArrowDown', 'KeyS');

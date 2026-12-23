@@ -9,7 +9,7 @@ export const LINES = {
   ripa: [5, [[0, 'Och där går riporna.'], [1.78, 'Här på fjället är det mest ripa jag äter.']]],
   upp: [6.3, [[0, 'Nu ska du få se mitt berg.'], [2.16, 'Följ med, ända upp på Helags!'], [4.8, 'Det är en bit att flyga.']]],
   luft: [6.9, [[0, 'Känner du?'], [1.2, 'Varm luft stiger längs berget.'], [3.76, 'Då kan jag glida uppåt,'], [5.32, 'och behöver knappt flaxa.']]],
-  fint: [5.9, [[0, 'Åh, vad fint!'], [2, 'Fjällen är härliga.'], [3.75, 'Här finns så mycket att upptäcka!']]],
+  fint: [4.1, [[0, 'Åh, vad fint!'], [1.97, 'Här finns så mycket att upptäcka!']]],
   topp: [7.4, [[0, 'Nu står vi högst upp på Helags.'], [2.87, 'Det finns inget högre berg i hela Sverige, söder om Lappland.']]],
   jakt: [5.3, [[0, 'Nu är jag hungrig.'], [1.68, 'Där nere på heden går riporna.'], [3.76, 'Häng med, så jagar vi!']]],
   miss: [3.5, [[0, 'Oj, den hann undan!'], [2.32, 'Vi försöker igen.']]],

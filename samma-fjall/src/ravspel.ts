@@ -15,6 +15,7 @@ import { DEN_AT, SNOW_AT } from './glsl';
 import { Fox } from './rav';
 import { Den } from './lya';
 import { Hem } from './hem';
+import { Menu } from './meny';
 import { Prints, Puff, Trail, Under } from './sno';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -28,7 +29,7 @@ type Cub = { f: Fox; sh: ReturnType<typeof shadow>; to: THREE.Vector3; wait: num
 
 export async function play(sun: THREE.Vector3, test: boolean) {
   const canvas = $<HTMLCanvasElement>('fjall'), calm = matchMedia('(prefers-reduced-motion: reduce)'), q = new URLSearchParams(location.search);
-  $('tryck').textContent = 'Tryck för att smyga'; canvas.setAttribute('aria-label', 'Du är en fjällräv vid Helags. Dra med tummen, eller använd piltangenterna, åt det håll du vill gå. Dra lite för att smyga och långt för att springa. Tryck till, eller tryck mellanslag, för att hoppa.');
+  canvas.setAttribute('aria-label', 'Du är en fjällräv vid Helags. Dra med tummen, eller använd piltangenterna, åt det håll du vill gå. Dra lite för att smyga och långt för att springa. Tryck till, eller tryck mellanslag, för att hoppa.');
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0xc99a82);
   const { land, shared } = await load(r, sun, true), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .12, 62000);
   const den = new Den(shared, land), terrain = new Terrain(land, shared), sky = makeSky(shared), flora = new Flora(shared), prints = new Prints(shared, land), under = new Under(shared, land), puff = new Puff(shared), trail = new Trail(shared), eagle = new Eagle(shared);
@@ -265,12 +266,12 @@ export async function play(sun: THREE.Vector3, test: boolean) {
   const quality = new Quality(r, terrain, flora, test ? Number(q.get('dpr') ?? 1) : 0); let level = -1;
   const size = () => { quality.resize(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', size); size();
   input.onFirst = () => document.body.classList.add('flyger');
-  const begin = () => { sound.start(); voice.preload(); if (input.open || !document.body.classList.contains('klar')) return; input.open = true; tA = 0; document.body.classList.add('igang'); leave(); };
-  addEventListener('pointerup', begin); addEventListener('keyup', e => { if (e.key !== 'Tab') begin(); }); document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
+  const begin = () => { sound.start(); voice.preload(); input.open = true; tA = 0; document.body.classList.add('igang'); leave(); };
+  const meny = new Menu('rav', input, sound, begin, calm.matches, test);
 
   const step = (dt: number, real = dt) => { time += dt; input.update(dt); control(dt); story(act === 'hopp' ? dt : real); fox.update(dt); family(dt); eagleFly(dt); };
   const draw = (dt: number, snap = false) => {
-    cam(dt, snap); shared.uTime.value = time; (shared.uCam.value as THREE.Vector3).copy(camera.position); const px = 2 * Math.tan(camera.fov / 114.6) / (innerHeight * r.getPixelRatio()), pr = innerHeight * r.getPixelRatio() / (2 * Math.tan(camera.fov / 114.6));
+    meny.frame(dt, camera); cam(dt, snap); shared.uTime.value = time; (shared.uCam.value as THREE.Vector3).copy(camera.position); const px = 2 * Math.tan(camera.fov / 114.6) / (innerHeight * r.getPixelRatio()), pr = innerHeight * r.getPixelRatio() / (2 * Math.tan(camera.fov / 114.6));
     if (level !== quality.level) { level = quality.level; fox.detail([6, 7, 9, 11, 13, 15, 16][level]); for (const c of cubs) c.f.detail([4, 4, 5, 6, 8, 9, 10][level]); den.detail(level / 6); }
     fox.fit(camera.position.distanceTo(P), px); for (const c of cubs) { const d = camera.position.distanceTo(c.f.pos); c.f.fit(d, px); c.f.detail(d > 12 ? 3 : [4, 4, 5, 6, 8, 9, 10][level]); } if (red.group.visible) red.fit(camera.position.distanceTo(red.pos), px);
     foot.set(P.x, P.z, inne ? .10 : .15, inne ? .5 : 1.6); foot.mesh.visible = act !== 'hopp' || fox.lift < .3; puff.update(dt * slow, pr); const g = goal(); trail.update(dt, P, g && !resa && (inne ? away(P, g) > .7 : away(P, g) > (act === 'fri' && !visits ? .8 : 5) && !shot(false)) ? g : null, pr, inne ? hem.floor(P.x, P.z) : 0);
@@ -284,7 +285,7 @@ export async function play(sun: THREE.Vector3, test: boolean) {
     if (!q.has('spela')) return;
   }
   let last = 0; r.setAnimationLoop(now => {
-    const raw = (now - last) / 1000; last = now; if (document.hidden) return; const dt = Math.min(raw, .05); if (raw < .5) quality.tick(raw);
+    const raw = (now - last) / 1000; last = now; if (document.hidden || meny.paused) return; const dt = Math.min(raw, .05); if (raw < .5) quality.tick(raw);
     const n = dt > .025 ? 2 : 1; for (let i = 0; i < n; i++) step(dt / n * slow, dt / n); draw(dt); sound.update(dt, 4 + vel * 1.6, 60, 0, P.y);
   });
 }
