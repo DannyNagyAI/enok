@@ -49,7 +49,7 @@ function geometry() {
     c = lerp3(c, GOLD, ss(-.15, -.31, z) * ss(-.55, .5, cy) * (1 - ss(-.385, -.425, z) * .75)); // guldnacke, mörkare ansikte
     if (z < -.45) c = lerp3(c, [.42, .27, .06], ss(-.455, -.459, z)); // vaxhud
     if (z < -.464) c = lerp3(c, [.022, .022, .028], ss(-.464, -.469, z)); // näbb
-    const gap = cy < 0 ? ss(-.440, -.452, z) : 0; if (gap > .5) c = [.16, .035, .03];
+    const gap = cy < 0 ? ss(-.440, -.452, z) : 0; if (gap > .5 && z > -.480 && cy < -.35) c = [.16, .035, .03];
     return B.vert([sx * rx, y + cy * ry * (1 - gap * .92), z], c, [0, 18, 1], [1 - neck, neck * (1 - skull), neck * skull], [u * 15, v * 12, -1, 0]);
   });
   // ögon: en kula som tittar snett framåt, med iris, pupill och ögonlock i skuggningen, under ett bestämt ögonbryn
@@ -104,7 +104,7 @@ function geometry() {
     B.grid(26, 12, (u, v) => {
       const z = mix(-.215, .40, u), a = mix(mix(.10, .50, u), mix(2.25, 1.75, u) * (1 - ss(.55, 1, u) * .12), v), end = Math.sqrt(Math.min(1, u * 7 + .01));
       const th = Math.pow(Math.sin(Math.PI * Math.min(1, v * .94 + .03)), .5) * end * (mix(.040, .018, u) + .016 * Math.exp(-Math.pow((u - .13) / .12, 2))), rx = Math.max(at(z, 2), .040) * mix(.9, 1, end) + th, ry = Math.max(at(z, 3), .036) * mix(.9, 1, end) + th;
-      let c = lerp3(BROWN, TAWNY, ss(.22, .4, u) * ss(.72, .5, u) * ss(.15, .4, v) * ss(1, .7, v) * 1.15); c = lerp3(c, DARK, Math.max(ss(.55, .85, u), ss(.75, 1, v) * .5)); c = lerp3(c, GOLD, ss(.16, .02, u) * .35);
+      let c = lerp3(BROWN, TAWNY, ss(.22, .4, u) * ss(.72, .5, u) * ss(.15, .4, v) * ss(1, .7, v) * 1.15); c = lerp3(c, DARK, Math.max(ss(.55, .85, u), ss(.75, 1, v) * .5)); c = lerp3(c, GOLD, ss(.16, .02, u) * .12);
       return B.vert([s * Math.sin(a) * rx, at(z, 1) + Math.cos(a) * ry, z], c, [o, 0, 0], [1, 0, 0], [u * 15, v * 9, -1, 0]);
     }, s < 0);
     for (let i = 0; i < 7; i++) feather([.052 - i * .005, .028 + i * .0035, .06 + i * .022], Math.PI / 2 + .07 + i * .012, .37 + i * .012, .026, -.012, 35, 0,
@@ -218,9 +218,11 @@ export class Eagle {
           if (flight) {                                                   /* skaft, strålar och vattrade band */
             float c = abs(vF.y); a *= 1.+.22*sin((vF.x*1.6+c*.55)*46.)*(1.-c*.5);
             a = mix(a, a*1.6, smoothstep(.09,.02,c)); a *= mix(1.,.55,smoothstep(.70,1.,c));
-          } else if (!eye) {                                              /* fjällmönster av täckfjädrar */
-            vec2 q = vF.xy; q.y += .5*mod(floor(q.x),2.); vec2 f = fract(q)-vec2(0.,.5); float e = f.x+f.y*f.y*1.5;
-            float edge = smoothstep(.55,.98,e)*(1.-smoothstep(.98,1.12,e)); a *= .80+.32*fract(sin(dot(floor(q),vec2(12.99,78.2)))*437.5); a = mix(a, a*1.5, edge*.6);
+          } else if (!eye) {                                              /* täckfjädrar i lager: den främre ligger alltid överst */
+            float fj = step(vC.b,vC.r*.8)*step(vC.r,.40)*step(vC.r*.3,vC.g); vec2 q = vF.xy*vec2(2.1,2.); vec2 fw = fwidth(q); float nog = fj*smoothstep(.75,.22,max(fw.x,fw.y)), t = .45, c = .5, k = .4, rad = floor(q.x);
+            for (int i = 2; i >= 0; i--) { float r = rad-float(i), y = q.y+.5*mod(r,2.)+.12*sin(r*2.4), l = (q.x-r)/2.7, d = (fract(y)-.5)*2., b = (l < .35 ? 1. : pow(max(0.,1.-(l-.35)/.65),.62))*(1.+.10*sin(l*61.+r*5.)); if (abs(d) < b*1.02) { t = l; c = d; k = fract(sin(dot(vec2(r,floor(y)),vec2(12.99,78.2)))*437.5); break; } }
+            float kant = smoothstep(.62,.98,length(vec2(max(t-.5,0.)*2.,c))), skaft = smoothstep(.10,.02,abs(c))*smoothstep(1.,.6,t), str = sin((t*1.7-abs(c)*.8)*52.+k*9.);
+            float ton = (.66+.55*k)*mix(.72,1.08,smoothstep(.20,.70,t))*(1.+.17*str)*(1.+.30*skaft); vec3 af = a*ton; af = mix(af, a*1.42+vec3(.006,.004,.002), kant*.30*(.5+.5*k)); a = mix(a*.95, af, nog);
           }
           float nl = dot(n,uSun), dif = max(nl*.86+.14,0.); dif *= dif*.35+.65;
           float ndv = max(dot(-v,n),0.), sd = max(dot(v,uSun),0.);

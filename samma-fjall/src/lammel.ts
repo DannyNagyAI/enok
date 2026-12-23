@@ -89,11 +89,11 @@ export class Lemming {
     // hela kroppen: gungar i farten, reser sig när den sitter
     const pit = this.slope + sit * .92 + Math.cos(c) * .13 * run - dk * .05; this.B.makeRotationFromEuler(this.e.set(pit, 0, Math.sin(c) * .06 * go * (1 - run) + bend * .3 + sk * .05, 'YXZ')); this.B.setPosition(0, .075 + bob - dk * .026 - sit * .004 + this.lift / S, .085); this.B.multiply(this.T.makeTranslation(0, -.075, -.085));
     m[0].copy(this.B); m[0].scale(this.w.set(1 + dk * .07 + sit * .05, 1 - dk * .12 + br * 3, 1)); // rumpan plattas ut
-    this.hinge(m[1], this.B, CHEST, sit * .10 + Math.sin(c) * -.10 * run, bend * .55, 0);
-    let ty = bend * 1.4, tp = -sit * .1; if (this.look) { this.a.copy(this.look).sub(P); this.a.y -= (.11 + sit * .12) * S; const lx = this.a.x * cs - this.a.z * sn, lz = this.a.x * sn + this.a.z * cs; ty = Math.max(-1.0, Math.min(1.0, Math.atan2(-lx, -lz))); if (Math.abs(Math.atan2(-lx, -lz)) > 2.3) ty *= .6; tp = Math.max(-.5, Math.min(.85, Math.atan2(this.a.y, Math.hypot(lx, lz)))); }
+    const upp = go * (1 - sit) * (1 - dk) * .20; /* bär huvudet högt i farten */ this.hinge(m[1], this.B, CHEST, sit * .10 + upp + Math.sin(c) * -.10 * run, bend * .55, 0);
+    let ty = bend * 1.4, tp = -sit * .1 + upp * .9; if (this.look) { this.a.copy(this.look).sub(P); this.a.y -= (.11 + sit * .12) * S; const lx = this.a.x * cs - this.a.z * sn, lz = this.a.x * sn + this.a.z * cs; ty = Math.max(-1.0, Math.min(1.0, Math.atan2(-lx, -lz))); if (Math.abs(Math.atan2(-lx, -lz)) > 2.3) ty *= .6; tp = Math.max(-.5, Math.min(.85, Math.atan2(this.a.y, Math.hypot(lx, lz)))); }
     this.hy = damp(this.hy, ty, 9, dt); this.hp = damp(this.hp, tp, 9, dt); const nib = k.eat * Math.sin(t * 26) * .035, sniff = Math.max(0, Math.sin(t * .8)) * Math.sin(t * 34) * .012 * (1 - go);
     this.hinge(m[2], m[1], NECK, this.hp - pit * .92 - sit * .10 + nib + sniff - k.eat * .16 + this.mouth * .10 - dk * .05, this.hy, this.hy * -.18 + sk * .10); this.hinge(m[3], m[2], [0, .082, -.140], -(this.mouth * .55 + k.eat * (.16 + .16 * Math.sin(t * 26))), 0, 0);
-    for (const i of [0, 1]) { const s = i ? 1 : -1, fl = Math.max(0, Math.sin(t * .7 + i * 2) - .96) * 25 * Math.sin(t * 45); this.hinge(m[8 + i], m[2], [EAR[0] * s, EAR[1] - .01, EAR[2]], .15 + run * .5 + fl * .2, 0, -s * .1); }
+    for (const i of [0, 1]) { const s = i ? 1 : -1, fl = Math.max(0, Math.sin(t * .7 + i * 2) - .96) * 25 * Math.sin(t * 45); this.hinge(m[8 + i], m[2], [EAR[0] * s, EAR[1] - .01, EAR[2]], .15 + run * .2 + fl * .2, 0, -s * .1); }
     // tassar: korta snabba steg, eller mat i händerna
     const I = this.T.clone().identity(), reach = Math.min(.085, v / fq / S * .55 + .02) * go, down = Math.sin(c) > 0;
     for (const i of [0, 1]) {

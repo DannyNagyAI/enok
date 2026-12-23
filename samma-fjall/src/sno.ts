@@ -29,8 +29,8 @@ export class Under {
       vertexShader: COMMON + 'attribute vec3 aU; varying vec3 vW; varying vec2 vU; varying float vL; void main(){ vW = position; vU = aU.xz; vL = textureLod(tSun,position.xz/NEAR+.5,0.).r*cloudShadow(position.xz); gl_Position = projectionMatrix*viewMatrix*vec4(position,1.); }',
       fragmentShader: FRAG + COMMON + /* glsl */ `varying vec3 vW; varying vec2 vU; varying float vL; uniform float uA, uR, uT0; void main(){ float r = length(vU); vec3 n = normalize(cross(dFdx(vW),dFdy(vW))); if (n.y < 0.) n = -n;
         vec2 t = texture2D(tNoise,vW.xz/.31).rb, t2 = texture2D(tNoise,vW.xz/.09).rb; n = normalize(n+vec3(t.x-.5,0.,t2.y-.5)*.55); float d = max(dot(n,uSun),0.)*3.6, bump = smoothstep(.38,.16,r+(t.x-.5)*.14)*uA;
-        vec3 c = vec3(.90,.90,.92)*(SUNC*vL*min(d,1.35)+skyAmb(1.)*vec3(1.05,.98,.9)); float ring = 0.; for (int i = 0; i < 3; i++) { float k = fract(uTime*.42+float(i)/3.), q = k*1.55; ring += smoothstep(.05+.07*k,0.,abs(r-q))*(1.-k)*smoothstep(0.,.12,k); } ring *= uR;
-        c = mix(c, vec3(.20,.25,.62), clamp(ring,0.,1.)*(1.-bump)); c *= 1.-.45*smoothstep(.30,.16,r)*smoothstep(.10,.20,r)*uA*step(.5,t2.x+.1); gl_FragColor = vec4(finish(haze(c,vW)), clamp(bump+ring*.62,0.,1.)); }` }));
+        vec3 c = vec3(.90,.90,.92)*(SUNC*vL*min(d,1.35)+skyAmb(1.)*vec3(1.05,.98,.9)); float ring = 0.; for (int i = 0; i < 3; i++) { float k = fract(uTime*.42+float(i)/3.), q = k*1.55; ring += smoothstep(.075+.085*k,0.,abs(r-q))*(1.-k)*smoothstep(0.,.12,k); } ring *= uR;
+        c = mix(c, vec3(.13,.19,.58), clamp(ring,0.,1.)*(1.-bump)); c *= 1.-.45*smoothstep(.30,.16,r)*smoothstep(.10,.20,r)*uA*step(.5,t2.x+.1); gl_FragColor = vec4(finish(haze(c,vW)), clamp(bump+ring*.92,0.,1.)); }` }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 4; this.mesh.visible = false;
   }
   place(x: number, z: number) { this.home.set(x, z); this.pos.set(x, 0, z); this.to.set(x, z); this.v = 0; this.r = 0; }

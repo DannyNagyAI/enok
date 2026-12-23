@@ -16,7 +16,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 @font-face { font-family: Nunito; src: url(/nunito.woff2) format('woff2'); font-weight: 800; font-display: swap; }
 #text { position: fixed; left: 0; right: 0; bottom: 0; height: 34vh; pointer-events: none; }
 #text p { position: absolute; left: 50%; bottom: max(7.5vh, calc(env(safe-area-inset-bottom) + 30px)); width: min(88vw, 21em); margin: 0; transform: translate(-50%, 10px); text-align: center; text-wrap: balance; font: 800 clamp(1.5rem, 6.4vw, 1.75rem)/1.24 Nunito, ui-rounded, system-ui, sans-serif; color: #fff8e9; opacity: 0; transition: opacity .35s, transform .5s cubic-bezier(.2, .8, .3, 1); text-shadow: 0 0 1px #2b1620, 0 1px 3px #2b1620cc, 0 2px 14px #2b1620b0, 0 0 34px #2b162088; }
-#text p::before { content: ''; position: absolute; inset: -2.2em -3em; z-index: -1; background: radial-gradient(closest-side, #2b16206b, #2b162000); }
+#text p::before { content: ''; position: absolute; inset: -3em -5em; z-index: -1; background: radial-gradient(closest-side, #2b162059, #2b16204a 35%, #2b16201f 68%, #2b162000); }
 #text p.syns { opacity: 1; transform: translate(-50%, 0); } #text p.ut { transform: translate(-50%, -8px); transition-duration: .22s; }
 #text span { opacity: .5; transition: opacity .18s; } #text span.sagt { opacity: 1; }
 @media (min-width: 700px) { #text p { font-size: clamp(1.7rem, 2.9vw, 2.6rem); } } @media (max-height: 480px) { #text p { font-size: 1.4rem; width: 82vw; bottom: 5vh; } }
