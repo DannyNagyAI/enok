@@ -29,9 +29,12 @@ export const STIGAR: P2[][] = VAGAR.map(v => { const c = new THREE.CatmullRomCur
 
 /** Gemensamt för allt på ängen: ljusfläckar, örnens skugga och lämmelns egen skugga. */
 const ANG = /* glsl */ `
-uniform sampler2D tHojd, tKarta; uniform vec2 uO; uniform vec4 uMe, uFag; uniform vec2 uFagD; uniform vec3 uKam; uniform float uSkym, uH;
+uniform sampler2D tHojd, tKarta; uniform vec2 uO; uniform vec4 uMe, uFag; uniform vec2 uFagD; uniform vec3 uKam; uniform float uSkym, uH, uLangt;
 float hoj(vec2 p){ return textureLod(tHojd, p/${SIDA}.+.5, 0.).r; }
 vec4 karta(vec2 p){ return textureLod(tKarta, p/${SIDA}.+.5, 0.); }
+/* på håll smälter ängen in i heden runt om: kanten löses upp och färgen blir hedens */
+float kant(vec2 p){ return smoothstep(0.,.35,mix(8.6,2.2,uLangt)+(textureLod(tNoise,p/7.3,0.).r-.5)*4.5*min(1.,uLangt*4.)-length(p)*step(.001,uLangt)); }
+vec3 hed(vec3 c, vec2 p){ return mix(c, vec3(.80,.59,.27)*(.72+.5*textureLod(tNoise,p/3.1,0.).b), min(1.,uLangt*1.25)*.92); }
 /* kvällssolen silas mellan stråna: långa strimmor bort från solen, som vaggar med vinden */
 float ljus(vec2 p, float y){
   vec2 s = normalize(uSun.xz), t = vec2(-s.y,s.x); vec2 q = vec2(dot(p,t)+sin(uTime*.9+dot(p,s)*1.7)*.012, dot(p,s));
@@ -67,7 +70,7 @@ export function* bygg(shared: Shared, land: Land) {
   const kt = new THREE.DataTexture(kd, K, K); kt.minFilter = kt.magFilter = THREE.LinearFilter; kt.needsUpdate = true;
   const h2 = new Uint16Array(K * K); for (let j = 0; j < K; j++, yield) for (let i = 0; i < K; i++) h2[j * K + i] = THREE.DataUtils.toHalfFloat(mark(X + ((i + .5) / K - .5) * SIDA, Z + ((j + .5) / K - .5) * SIDA) - H0);
   const ht = new THREE.DataTexture(h2, K, K, THREE.RedFormat, THREE.HalfFloatType); ht.minFilter = ht.magFilter = THREE.LinearFilter; ht.needsUpdate = true;
-  const uni: Shared = { ...shared, tHojd: { value: ht }, tKarta: { value: kt }, uO: { value: new THREE.Vector2(X, Z) }, uMe: { value: new THREE.Vector4(0, 0, 0, 0) }, uFag: { value: new THREE.Vector4() }, uFagD: { value: new THREE.Vector2(1, 0) }, uKam: { value: new THREE.Vector3() }, uSkym: { value: 1 }, uH: { value: H0 } };
+  const uni: Shared = { ...shared, tHojd: { value: ht }, tKarta: { value: kt }, uO: { value: new THREE.Vector2(X, Z) }, uMe: { value: new THREE.Vector4(0, 0, 0, 0) }, uFag: { value: new THREE.Vector4() }, uFagD: { value: new THREE.Vector2(1, 0) }, uKam: { value: new THREE.Vector3() }, uSkym: { value: 1 }, uH: { value: H0 }, uLangt: { value: 0 } };
   const add = (m: THREE.Mesh | THREE.Points) => { m.frustumCulled = false; m.position.copy(O); group.add(m); return m; };
 
   yield; { // marken
@@ -75,7 +78,7 @@ export function* bygg(shared: Shared, land: Land) {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; ix.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
     add(new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: COMMON + 'varying vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: FRAG + COMMON + ANG + LJUS + /* glsl */ `varying vec3 vP, vN; vec2 n2(vec2 u){ return texture2D(tNoise,u).rb; }
-      void main(){ vec2 p = vP.xz; vec4 k = texture2D(tKarta,p/${SIDA}.+.5); vec2 sd = normalize(uSun.xz); vec3 w = vP+vec3(uO.x,uH,uO.y); float dist = distance(vP,uKam);
+      void main(){ vec2 p = vP.xz; if (uLangt > .001 && kant(p) < .5) discard; vec4 k = texture2D(tKarta,p/${SIDA}.+.5); vec2 sd = normalize(uSun.xz); vec3 w = vP+vec3(uO.x,uH,uO.y); float dist = distance(vP,uKam);
         float n0 = n2(p/5.1).y, n1 = n2(p/1.7).x; vec2 a = n2(p/.61), a1 = n2((p+sd*.010)/.61), b = n2(p/.17), b1 = n2((p+sd*.0025)/.17), c = n2(p/.052), c1 = n2((p+sd*.0008)/.052);
         float fin = exp(-dist*1.1), gang = smoothstep(.17,.07,k.r+(a.x-.5)*.10);
         vec3 mossa = mix(vec3(.050,.066,.016), vec3(.112,.118,.038), a.x*.6+b.y*.5); mossa = mix(mossa, vec3(.17,.115,.042), smoothstep(.45,.7,n0+(a.y-.5)*.4)*.75);
@@ -88,7 +91,7 @@ export function* bygg(shared: Shared, land: Land) {
         vec2 q = p-uMe.xy; vec2 l = vec2(dot(q,vec2(-sd.y,sd.x)),dot(q,sd)); float sk = 1.-smoothstep(.022,.060,length(vec2(l.x,l.y+(l.y<0.?0.:l.y*2.)-min(l.y,0.)*.72))); L *= 1.-sk*.85*uMe.w; float ao = 1.-uMe.w*.62*smoothstep(.085,.02,length(q));
         ao *= mix(1.,mix(.50,1.,gang),1.-exp(-dist*.3)*.2);
         vec3 col = al*(SUNC*L*min(sol,2.2)*(.75+.8*pow(max(dot(v,uSun),0.),3.))+himmel(.72)*ao);
-        gl_FragColor = vec4(finish(haze(col,w)),1.); }` })));
+        gl_FragColor = vec4(hed(finish(haze(col,w)),p),1.); }` })));
   }
 
   // --- strån: ett fält som följer kameran, varje strå har sin fasta plats
@@ -100,7 +103,7 @@ export function* bygg(shared: Shared, land: Land) {
         float h1(vec2 p){ return textureLod(tNoise,p,0.).r; } float h3(vec2 p){ return textureLod(tNoise,p,0.).b; }
         void main(){ vec2 o = iR.xy*uBox, p = o+floor((uKam.xz-o)/uBox+.5)*uBox; vec4 k = karta(p); float D = distance(p,uKam.xz), an = fract(iR.z*7.3)*6.283, y = position.y, R = iR.w; vec2 w = p+uO;
           float H, B, lean; vec3 lo, hi; vec2 dir = vec2(cos(an),sin(an)); ${vs}
-          H *= smoothstep(uBox*.5,uBox*.40,D)*step(max(abs(p.x),abs(p.y)),${SIDA / 2 - .3}); 
+          H *= (1.-.75*uLangt)*kant(p); H *= smoothstep(uBox*.5,uBox*.40,D)*step(max(abs(p.x),abs(p.y)),${SIDA / 2 - .3}); 
           float H0 = H; /* inget strå får skymma lämmeln */ vec2 e = uMe.xy-uKam.xz; float t = clamp(dot(p-uKam.xz,e)/max(dot(e,e),1e-4),0.,1.); float skym = smoothstep(.032,.085,distance(p,uKam.xz+e*t)); H *= mix(.12,1.,mix(skym,1.,step(.999,t))); ${n < 20000 ? 'H = H0*smoothstep(.05,.11,distance(p,uKam.xz));' : ''}
           float gu = textureLod(tNoise,(w-uWind*uTime*1.1)/47.,0.).b, blast = uMe.z; vec2 wd = normalize(uWind); vec2 b = dir*lean+wd*(smoothstep(.3,.75,gu)*.34+sin(uTime*(2.6+R*2.4)+iR.z*40.)*.035);
           vec2 fr = p-uFag.xy; b += normalize(fr+1e-3)*blast*smoothstep(1.6,.1,length(fr))*(1.1+.25*sin(uTime*31.+R*30.));
@@ -111,7 +114,7 @@ export function* bygg(shared: Shared, land: Land) {
           gl_Position = projectionMatrix*modelViewMatrix*vec4(P,1.); }`,
       fragmentShader: FRAG + COMMON + ANG + LJUS + /* glsl */ `varying vec3 vC, vP; varying vec4 vI; void main(){ vec3 v = normalize(vP-uKam), n = normalize(cross(dFdx(vP),dFdy(vP))); float nl = abs(dot(n,uSun)), mot = pow(max(dot(v,uSun),0.),2.5);
         float L = vI.x*vI.z; vec3 c = vC*(SUNC*L*(.22+.62*nl+(1.35*nl+.65)*mot)+himmel(.75)*(.22+.78*vI.w)); c += vC*vec3(1.1,.75,.25)*SUNC*L*mot*vI.y*.35;
-        gl_FragColor = vec4(finish(haze(c,vP+vec3(uO.x,uH,uO.y))),1.); }` }))) as THREE.Mesh; return { g, n, m };
+        gl_FragColor = vec4(hed(finish(haze(c,vP+vec3(uO.x,uH,uO.y))),vP.xz),1.); }` }))) as THREE.Mesh; return { g, n, m };
   };
   const gras = falt(24000, 31, 6.4, 5, /* glsl */ `float tal = h3(w/9.7)*.6+h1(w/2.3)*.6; H = (.10+.21*R*R+.07*R)*mix(.55,1.35,smoothstep(.35,.8,tal))*smoothstep(.09,.24,k.r+(R-.5)*.05)*(1.-k.g)*(1.-k.b*.9); H *= mix(1.,.62,k.a);
           B = mix(.0011,.0026,fract(R*17.))*mix(1.,.05,y*y)*(1.+D*.28); lean = .18+.75*fract(iR.z*31.); if (k.r < .30) dir = normalize(mix(dir,normalize(vec2(h1((w+vec2(.3,0.))/1.9)-.5,h1((w+vec2(0.,.3))/1.9)-.5)+1e-3),.2));

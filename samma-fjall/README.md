@@ -2,7 +2,7 @@
 
 Samma svenska fjäll, samma dag, tre liv: lämmel, fjällräv och kungsörn. Ett projekt av Danne.
 
-**Nu: steg 3.** I startmenyn väljer man kungsörn, fjällräv eller lämmel (`#rav` och `#lammel` i adressen öppnar djuret direkt). Lämmeln springer på sina stigar i gräset, äter mossa, skriker åt räven, bär hem gräs och springer till hålet när örnens skugga kommer.
+**Nu: steg 4.** Dagen hänger ihop: från menyn bär det av över fjället ner i gräset till lämmeln, och när djuret är hemma följer man örnen vidare till nästa, utan att sidan laddas om. Till sist flyger man tillbaka över platserna man har levt på. I startmenyn väljer man vilket djur man börjar som (`#rav`, `#orn` och `#lammel` i adressen väljer åt en). Lämmeln springer på sina stigar i gräset, äter mossa, skriker åt räven, bär hem gräs och springer till hålet när örnens skugga kommer.
 
 **Steg 2.** Rävens spel börjar nere i lyan. Kryp ut, lyssna, smyg, hoppa och ta maten hem till valparna. Kryp ner igen när du vill och vila i boet.
 
@@ -28,6 +28,8 @@ Tryck på Spela för att börja (då får mobilen också spela ljud). Dra sedan 
 - `src/voice.ts` örnens röst och näbbens rörelse. Texterna står där, ljudfilerna i `public/rost/` (en syntetisk röst från ElevenLabs)
 - `src/text.ts` texten på skärmen, som lyser upp ord för ord med rösten (typsnitt: Nunito, SIL OFL)
 - `src/jakt.ts` ripjakten, `src/tankar.ts` bilderna som ritas i skyn när örnen berättar om hoten
+- `src/main.ts` start, `src/varld.ts` det gemensamma fjället, `src/resa.ts` menyn, resorna mellan djuren och slutet
+- `src/ornspel.ts` kungsörnens spel
 - `src/ravspel.ts` fjällrävens spel, `src/rav.ts` rävens form, päls och rörelser (även valparna och rödräven)
 - `src/lammelspel.ts` lämmelns spel, `src/lammel.ts` lämmelns form, päls och rörelser, `src/ang.ts` gräsängen med stigar och hål, `src/bohal.ts` boet under stenen
 - `src/lya.ts` kullen med öppningarna, `src/hem.ts` hemmet under marken, `src/sno.ts` spåren, lämmeln under snön och snön som yr
@@ -36,4 +38,4 @@ Tryck på Spela för att börja (då får mobilen också spela ljud). Dra sedan 
 - `src/quality.ts` sänker och höjer kvaliteten efter uppmätt bildtid
 - [`FAKTA.md`](FAKTA.md) kontrollerade djurfakta
 
-Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från konsolen), eller `?prov&spela` för att köra spelet med samma verktyg.
+Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från konsolen), eller `?prov&spela` för att köra spelet med samma verktyg. `?prov&hela` ger hela dagen, med `resa` i konsolen.

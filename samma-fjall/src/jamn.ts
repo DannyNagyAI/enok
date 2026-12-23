@@ -20,9 +20,10 @@ export async function varm(r: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
   await Promise.all(former(scene, true).map(o => r.compileAsync(o, camera, scene)));
 }
 /** Det som är dolt i början, till exempel räven i gräset, ritas en gång på en osynlig yta medan menyn syns. Då hackar det inte när det dyker upp. */
-export async function varmResten(r: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+export async function varmResten(r: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, rot: THREE.Object3D = scene, upptagen = () => false) {
   const yta = new THREE.WebGLRenderTarget(2, 2);
-  for (const m of former(scene, false)) {
+  const dolda: THREE.Object3D[] = []; rot.traverse(o => { if ((o as THREE.Mesh).geometry && !syns(o)) dolda.push(o); });
+  for (const m of dolda) { while (upptagen()) await bild();
     await bild(); await r.compileAsync(m, camera, scene); await bild(); if (syns(m)) continue; const spar: [THREE.Object3D, boolean][] = []; scene.traverse(o => { spar.push([o, o.visible]); if ((o as THREE.Mesh).geometry) o.visible = false; });
     for (let o: THREE.Object3D | null = m; o; o = o.parent) o.visible = true; const c = m.frustumCulled; m.frustumCulled = false;
     r.setRenderTarget(yta); r.render(scene, camera); r.setRenderTarget(null); m.frustumCulled = c; for (const [o, v] of spar) o.visible = v;

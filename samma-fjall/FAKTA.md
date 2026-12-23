@@ -1,6 +1,6 @@
 # Fakta
 
-Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23. Lämmel fylls på i steg 3.
+Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23. 
 
 ## Kungsörn (steg 1)
 
@@ -86,6 +86,10 @@ Bra att veta inför steg 2 och 3:
 | "Men då behöver vi vintrar med bra snö" | Gynnsamt snötäcke två år i rad fick stammen att öka, enligt professor Birger Hörnfeldt, SLU | [SVT 2011](https://www.svt.se/nyheter/lokalt/vasterbotten/lammelar-i-fjallen-1) |
 
 Varför topparna kommer är inte helt klarlagt ([Sveriges Radio 2008](https://www.sverigesradio.se/artikel/2179397)). Därför säger lämmeln inte att snön är enda orsaken.
+
+## Övergångarna och slutet (steg 4)
+
+Inga nya djurfakta. Att lämmel, fjällräv och kungsörn bor så nära varandra, och att allt händer samma dag, är en förenkling för berättelsens skull.
 
 ## Platsen
 

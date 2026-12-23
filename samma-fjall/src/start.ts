@@ -23,5 +23,7 @@ export function ready() {
   goal = shown = 1; paint(); const s = document.getElementById('start'); if (!s) return;
   s.classList.add('framme');
 }
-/** Första trycket: loggan lättar och örnen är din. */
-export function leave() { const s = document.getElementById('start'); if (s) { s.classList.add('borta'); setTimeout(() => s.remove(), 900); } }
+/** Resan börjar: loggan lättar. */
+export function leave() { document.getElementById('start')?.classList.add('borta'); }
+/** Loggan kommer tillbaka, när man har varit alla tre eller vill byta djur. */
+export function tillbaka(klar: boolean) { const s = document.getElementById('start'); if (s) { s.classList.remove('borta'); s.querySelector('b')!.textContent = klar ? 'Du har varit alla tre!' : 'Samma fjäll'; } }

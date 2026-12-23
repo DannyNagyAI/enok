@@ -23,6 +23,9 @@ export const LINES = {
   ut: [6.6, [[0, 'Nu är det din tur.'], [1.42, 'Gå ut och titta, lyssna och smyg.'], [4.75, 'Vilka djur bor nära dig?']]],
   gang: [6.1, [[0, 'Mina vingar är ungefär två meter breda.'], [3.69, 'Men på marken går jag lite vaggande.']]],
   dyk: [4.9, [[0, 'När jag dyker från skyn kan jag nå nästan tvåhundra kilometer i timmen.']]],
+  // slutet: örnen ser hela fjället
+  dar: [5.3, [[0, 'Ser du?'], [1.1, 'Där nere bor lämmeln.'], [2.88, 'Och där sover räven med sina valpar.']]],
+  alla: [8.3, [[0, 'Samma fjäll och samma dag.'], [3.04, 'Men tre helt olika liv.'], [5.68, 'Och du har levt dem alla tre!']]],
   // fjällräven
   r_hej: [7.9, [[0, 'Hej! Jag är en fjällräv.'], [2.7, 'Här under marken har jag min lya.'], [4.9, 'Och där är mina valpar.'], [6.75, 'Nu är de hungriga!']]],
   r_ut: [4.7, [[0, 'Vi fjällrävar äter helst lämmel.'], [2.65, 'Kom, så springer vi bort till snön!']]],

@@ -15,6 +15,8 @@ export class Quality {
     const [d, range, g] = STEPS[this.level]; this.ter.range = range; this.flo.density = g;
     this.r.setPixelRatio(this.fixed || Math.min(d, Math.max(1, devicePixelRatio) * Math.min(1, d))); this.resize();
   }
+  /** Sätter gräs och räckvidd igen, om ett djur har ändrat dem. */
+  stall() { const [, range, g] = STEPS[this.level]; this.ter.range = range; this.flo.density = g; }
   resize() { this.r.setSize(innerWidth, innerHeight, false); }
   /** Räkna inte en stund, till exempel när spelet just börjar. */
   vila(s: number) { this.hold = Math.max(this.hold, s); }

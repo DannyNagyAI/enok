@@ -1,23 +1,15 @@
 import * as THREE from 'three';
-import { load } from './data';
-import { Terrain } from './terrain';
-import { makeSky } from './sky';
-import { Flora } from './flora';
-import { Input } from './input';
-import { Sound, brus } from './sound';
-import { ready, leave } from './start';
-import { Quality } from './quality';
-import { Eagle, type Pose } from './eagle';
+import { brus } from './sound';
+import type { Pose } from './eagle';
 import { lemming, lit, shadow } from './props';
 import { Voice, type Line } from './voice';
-import { Text } from './text';
-import { DEN_AT, SNOW_AT } from './glsl';
 import { Fox, form } from './rav';
-import { bild, jamn, varm, varmResten } from './jamn';
+import { jamn } from './jamn';
 import { Den } from './lya';
 import { Hem } from './hem';
-import { Menu } from './meny';
 import { Prints, Puff, Trail, Under } from './sno';
+import { DEN_AT, SNOW_AT } from './glsl';
+import type { Spel, Varld } from './varld';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -28,17 +20,16 @@ const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), toward = (a: {
 type Act = 'lya' | 'till' | 'lyssna' | 'smyg' | 'redo' | 'hopp' | 'dyk' | 'upp' | 'hem' | 'skugga' | 'mat' | 'fri' | 'inne';
 type Cub = { f: Fox; sh: ReturnType<typeof shadow>; to: THREE.Vector3; wait: number; v: number; pip: number; seed: number };
 
-export async function play(sun: THREE.Vector3, test: boolean) {
-  const canvas = $<HTMLCanvasElement>('fjall'), calm = matchMedia('(prefers-reduced-motion: reduce)'), q = new URLSearchParams(location.search);
-  canvas.setAttribute('aria-label', 'Du är en fjällräv vid Helags. Dra med tummen, eller använd piltangenterna, åt det håll du vill gå. Dra lite för att smyga och långt för att springa. Tryck till, eller tryck mellanslag, för att hoppa.');
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0xc99a82);
-  const forr = jamn(form()).then(() => jamn(brus())), { land, shared } = await load(r, sun, true), den = new Den(shared, land); await forr; await jamn(den.bygg()); const hem = new Hem(shared, den); await jamn(hem.bygg()); const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .12, 62000);
-  const terrain = new Terrain(land, shared), sky = makeSky(shared), flora = new Flora(shared), prints = new Prints(shared, land), under = new Under(shared, land), puff = new Puff(shared), trail = new Trail(shared), eagle = new Eagle(shared);
-  const fox = new Fox(shared, land), foot = shadow(shared, land, .46), red = new Fox(shared, land, 'rod', 9), redS = shadow(shared, land), input = new Input(canvas), sound = new Sound();
+/** Rävens berättelse. */
+export async function rav(v: Varld): Promise<Spel> {
+  const { r, land, shared, scene, camera, terrain, flora, eagle, sound, input, calm, quality, text, sun, test } = v, canvas = r.domElement, grupp = new THREE.Group();
+  const den = await v.en('lya', async () => { const d = new Den(shared, land); await jamn(form()); await jamn(d.bygg()); return d; }), hem = await v.en('lyrum', async () => { const h = new Hem(shared, den); await jamn(h.bygg()); return h; }); await jamn(brus());
+  const prints = new Prints(shared, land), under = new Under(shared, land), puff = new Puff(shared), trail = new Trail(shared);
+  const fox = new Fox(shared, land), foot = shadow(shared, land, .46), red = new Fox(shared, land, 'rod', 9), redS = shadow(shared, land);
   const catchM = new THREE.Mesh(lemming(), lit(shared, { fur: 14 })), catchS = shadow(shared, land, .5); catchM.frustumCulled = false; catchM.matrixAutoUpdate = false; catchM.visible = catchS.mesh.visible = false;
-  scene.add(terrain.mesh, sky, flora.group, den.group, prints.mesh, under.mesh, puff.mesh, trail.mesh, eagle.mesh, fox.group, foot.mesh, red.group, redS.mesh, catchM, catchS.mesh); const outdoors: THREE.Object3D[] = [terrain.mesh, sky, flora.group, den.group, prints.mesh];
-  eagle.mesh.visible = red.group.visible = redS.mesh.visible = false;
-  const Z = den.front, P = fox.pos, ute = land.extra; scene.add(hem.group);
+  scene.add(grupp); grupp.add(den.group, prints.mesh, under.mesh, puff.mesh, trail.mesh, fox.group, foot.mesh, red.group, redS.mesh, catchM, catchS.mesh); const outdoors: THREE.Object3D[] = [...v.ute, den.group, prints.mesh];
+  red.group.visible = redS.mesh.visible = false;
+  const Z = den.front, P = fox.pos; let ute = land.extra; grupp.add(hem.group); hem.group.visible = false;
 
   // snön: de närmaste platserna runt lyan där det är snö åt alla håll
   const spots: THREE.Vector3[] = []; for (let d = 55; d < 230 && spots.length < 4; d += 6) for (let k = 0; k < 40 && spots.length < 4; k++) {
@@ -46,17 +37,17 @@ export async function play(sun: THREE.Vector3, test: boolean) {
     for (let a = 0; a < 12 && ok; a++) for (const R of [5, 10, 14]) if (land.snowAt(x + Math.cos(a * .524) * R, z + Math.sin(a * .524) * R) < .72) ok = false; if (ok) spots.push(new THREE.Vector3(x, land.ground(x, z), z));
   }
   if (!spots.length) spots.push(new THREE.Vector3(SNOW_AT[0], 0, SNOW_AT[1]));
-  let spot = spots[0]; const clear = () => (flora.uPath.value as THREE.Vector4).set(DEN_AT[0], DEN_AT[1], spot.x, spot.z); clear();
+  let spot = spots[0]; const clear = () => (flora.uPath.value as THREE.Vector4).set(DEN_AT[0], DEN_AT[1], spot.x, spot.z);
   const next = () => { rounds++; scared = misses = 0; spot = spots[rounds % spots.length]; clear(); };
   const onSnow = (x: number, z: number) => land.snowAt(x, z) > .5;
 
   // --- familjen
   const out = den.out, slot = (a: number, d: number, o = new THREE.Vector3()) => { const w = Math.atan2(out.y, out.x) + a; return o.set(Z.x + Math.cos(w) * d, 0, Z.z + Math.sin(w) * d); };
   slot(.55, .25, P); fox.yaw = toward(P, { x: P.x + out.x * 5 - out.y * 1.5, z: P.z + out.y * 5 + out.x * 1.5 });
-  const cubs: Cub[] = [0, 1, 2].map(i => { const f = new Fox(shared, land, 'valp', 8), sh = shadow(shared, land, .5); slot(-1.1 - i * .7, .5 + i * .35, f.pos); f.yaw = i * 2; f.size = [.52, .49, .46][i]; f.floor = den.floor; scene.add(f.group, sh.mesh); return { f, sh, to: f.pos.clone(), wait: i * .8, v: 0, pip: 2 + i * 1.3, seed: i * 7.3 }; });
+  const cubs: Cub[] = [0, 1, 2].map(i => { const f = new Fox(shared, land, 'valp', 8), sh = shadow(shared, land, .5); slot(-1.1 - i * .7, .5 + i * .35, f.pos); f.yaw = i * 2; f.size = [.52, .49, .46][i]; f.floor = den.floor; grupp.add(f.group, sh.mesh); return { f, sh, to: f.pos.clone(), wait: i * .8, v: 0, pip: 2 + i * 1.3, seed: i * 7.3 }; });
 
   // --- berättelsen
-  const sr = $('rost'), text = new Text($('text')), voice = new Voice(() => sound.voiceOut(), t => { sr.textContent = t; }, k => k.startsWith('r_')); let queue: Line[] = [], gap = 0;
+  const sr = $('rost'), voice = new Voice(() => sound.voiceOut(), t => { sr.textContent = t; }, k => k.startsWith('r_')); let queue: Line[] = [], gap = 0;
   let act: Act = 'lya', tA = 0, time = 40, yv = 0, vel = 0, idle = 9, still = 0, noise = 0, scared = 0, misses = 0, carrying = false, met = false, rounds = 0, hit = false, slow = 1 , told = false, early = false, inne = false, resa: { ut: boolean; bytt: boolean; blinkar?: boolean } | null = null, armed = false, visits = 0, slept = false, hopp = false;
   const p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), meal = new THREE.Vector3(), aim = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(); let mealOn = 0, chew = 0;
   const go = (a: Act) => { act = a; tA = 0; document.body.classList.toggle('lyfthjalp', a === 'redo'); };
@@ -73,7 +64,7 @@ export async function play(sun: THREE.Vector3, test: boolean) {
     else if (act === 'smyg') { const d = away(P, under.pos); if (d < 3.6 + misses * 1.1) leap(under.pos, true); else { early = true; const a = toward(P, under.pos), l = Math.min(d - 1.4, 2.6); leap(tmp2.set(P.x - Math.sin(a) * l, 0, P.z - Math.cos(a) * l), false); } }
     else if (!inne && (act === 'till' || act === 'fri')) { early = false; leap(tmp2.set(P.x - Math.sin(fox.yaw) * 1.9, 0, P.z - Math.cos(fox.yaw) * 1.9), false); }
   };
-  let back: Act | null = null; input.onTap = () => { const a = act; back = null; tap(); if (act === 'hopp' && (a === 'till' || a === 'fri')) back = a; };
+  let back: Act | null = null; const onTap = () => { const a = act; back = null; tap(); if (act === 'hopp' && (a === 'till' || a === 'fri')) back = a; };
 
   // --- örnen drar förbi mellan räven och solen
   const EP: Pose = { flap: 0, amp: .04, fold: .06, turn: .12, lookYaw: 0, lookPitch: -.3, tail: 0, load: 1, time: 0, stand: 0, wing: 0, legs: 0, step: 0, walk: 0, crouch: 0, mouth: 0 }, eAt = new THREE.Vector3(), eDir = new THREE.Vector2(); let eT = 9;
@@ -90,7 +81,7 @@ export async function play(sun: THREE.Vector3, test: boolean) {
   };
   const nära = () => act === 'hem' && away(P, Z) < 11;
   const control = (dt: number) => {
-    const locked = resa !== null || act === 'lya' || act === 'mat' && tA < 7.6 || act === 'hem' && nära() || act === 'hopp' || act === 'dyk' || act === 'upp' || !input.used && !input.open; let ix = locked ? 0 : input.x, iy = locked ? 0 : input.y, mag = Math.min(1, Math.hypot(ix, iy)); if (mag < .07) mag = 0;
+    const locked = resa !== null || act === 'inne' && rounds > 0 && (slept || tA > 30) /* till slut blir räven sömnig och lägger sig själv */ || act === 'lya' || act === 'mat' && tA < 7.6 || act === 'hem' && nära() || act === 'hopp' || act === 'dyk' || act === 'upp' || !input.used && !input.open; let ix = locked ? 0 : input.x, iy = locked ? 0 : input.y, mag = Math.min(1, Math.hypot(ix, iy)); if (mag < .07) mag = 0;
     idle = mag ? 0 : idle + dt; still = mag < .16 && vel < .5 ? still + dt : 0; if (act === 'hopp' || act === 'dyk' || act === 'upp') return;
     let want = mag ? cYaw - Math.atan2(ix, iy) : yv, speed = mag ? (mag < .42 ? mix(.45, 1.5, mag / .42) : mix(1.5, carrying ? 6.2 : 7, (mag - .42) / .58)) : 0; const g = goal(), prey = act === 'smyg' || act === 'redo';
     // hjälp: räven drar åt rätt håll, mer ju längre tid det har gått
@@ -264,30 +255,30 @@ export async function play(sun: THREE.Vector3, test: boolean) {
   };
   const eye = new THREE.Vector3(), at = new THREE.Vector3(); let ease = 1;
 
-  const quality = new Quality(r, terrain, flora, test ? Number(q.get('dpr') ?? 1) : 0); let level = -1;
-  const size = () => { quality.resize(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', size); size();
-  input.onFirst = () => document.body.classList.add('flyger');
-  const begin = () => { quality.vila(1.5); sound.start(); voice.preload(); input.open = true; tA = 0; document.body.classList.add('igang'); leave(); };
-  const meny = new Menu('rav', input, sound, begin, calm.matches, test);
+  let level = -1, slutT = 0;
 
-  const step = (dt: number, real = dt) => { time += dt; input.update(dt); control(dt); story(act === 'hopp' ? dt : real); fox.update(dt); family(dt); eagleFly(dt); };
+  const step = (dt: number, real = dt) => { time += dt; slutT = slept && !voice.line && inne && !resa ? slutT + real : 0; input.update(dt); control(dt); story(act === 'hopp' ? dt : real); fox.update(dt); family(dt); eagleFly(dt); };
   const draw = (dt: number, snap = false) => {
-    meny.frame(dt, camera); cam(dt, snap); shared.uTime.value = time; (shared.uCam.value as THREE.Vector3).copy(camera.position); const px = 2 * Math.tan(camera.fov / 114.6) / (innerHeight * r.getPixelRatio()), pr = innerHeight * r.getPixelRatio() / (2 * Math.tan(camera.fov / 114.6));
+    v.ram(dt); cam(dt, snap); v.efter?.(dt); shared.uTime.value = time; (shared.uCam.value as THREE.Vector3).copy(camera.position); const px = 2 * Math.tan(camera.fov / 114.6) / (innerHeight * r.getPixelRatio()), pr = innerHeight * r.getPixelRatio() / (2 * Math.tan(camera.fov / 114.6));
     if (level !== quality.level) { level = quality.level; fox.detail([6, 7, 9, 11, 13, 15, 16][level]); for (const c of cubs) c.f.detail([4, 4, 5, 6, 8, 9, 10][level]); den.detail(level / 6); }
     fox.fit(camera.position.distanceTo(P), px); for (const c of cubs) { const d = camera.position.distanceTo(c.f.pos); c.f.fit(d, px); c.f.detail(d > 12 ? 3 : [4, 4, 5, 6, 8, 9, 10][level]); } if (red.group.visible) red.fit(camera.position.distanceTo(red.pos), px);
     foot.set(P.x, P.z, inne ? .10 : .15, inne ? .5 : 1.6); foot.mesh.visible = act !== 'hopp' || fox.lift < .3; puff.update(dt * slow, pr); const g = goal(); trail.update(dt, P, g && !resa && (inne ? away(P, g) > .7 : away(P, g) > (act === 'fri' && !visits ? .8 : 5) && !shot(false)) ? g : null, pr, inne ? hem.floor(P.x, P.z) : 0);
     if (inne) hem.update(pr); else { terrain.update(camera); flora.update(camera.position.y - land.height(camera.position.x, camera.position.z), 1); } r.render(scene, camera);
   };
-  shift(true); hem.put(P, -.30, -.18); hem.put(tmp, .30, .98); yv = fox.yaw = toward(P, tmp) + .25; base.copy(P); await varm(r, scene, camera, shared); step(1 / 60); draw(1, true); const klar = () => { document.body.classList.add('klar'); ready(); performance.mark('forsta-bilden'); quality.vila(1.2); voice.forbered('r_hej'); }; if (test) klar();
+  const in_ = () => {
+    ute = land.extra; grupp.visible = fox.group.visible = true; canvas.setAttribute('aria-label', 'Du är en fjällräv vid Helags. Dra med tummen, eller använd piltangenterna, åt det håll du vill gå. Dra lite för att smyga och långt för att springa. Tryck till, eller tryck mellanslag, för att hoppa.');
+    camera.near = .12; input.onTap = onTap; clear(); voice.forbered('r_hej', 'r_ut'); shift(true); hem.put(P, -.30, -.18); hem.put(tmp, .30, .98); yv = fox.yaw = toward(P, tmp) + .25; base.copy(P); level = -1;
+  };
   if (test) {
-    Object.assign(window, { prov: { r, scen: scene, fox, input, land, terrain, camera, quality, voice, den, hem, under, cubs, red, spots, draw, sound, get act() { return act; }, set act(v: Act) { go(v); }, get ta() { return tA; }, get lage() { return { act, inne, resa: !!resa, visits, slept, tA, misses, scared, rounds, carrying, vel, spot: away(P, spot), hem: away(P, Z), rop: r.info.render.calls, tri: r.info.render.triangles }; }, say, tap: () => input.onTap(), get goal() { return act === 'smyg' || act === 'redo' ? under.pos : goal(); }, get camYaw() { return cYaw; }, begin() { input.open = true; tA = 0; },
+    Object.assign(window, { prov: { r, v, scen: scene, fox, input, land, terrain, camera, quality, voice, den, hem, under, cubs, red, spots, draw, sound, get act() { return act; }, set act(v: Act) { go(v); }, get ta() { return tA; }, get lage() { return { act, inne, resa: !!resa, visits, slept, tA, misses, scared, rounds, carrying, vel, spot: away(P, spot), hem: away(P, Z), rop: r.info.render.calls, tri: r.info.render.triangles }; }, say, tap: () => input.onTap(), get goal() { return act === 'smyg' || act === 'redo' ? under.pos : goal(); }, get camYaw() { return cYaw; }, begin() { input.open = true; tA = 0; },
       /** hoppa fram i berättelsen */ till(a: string) { told = greeted = true; voice.stop(); resa = null; visits = 0; shift(a === 'inne'); if (a === 'inne') { rounds = 1; hem.put(P, .3, .3); go('inne'); } queue = []; if (a === 'sno') { P.set(spot.x - 12 * Math.sin(1), 0, spot.z); go('till'); } if (a === 'hem') { P.copy(spot); carrying = true; met = false; go('hem'); } if (a === 'mat') { slot(.1, 3.6, P); yv = toward(P, Z); carrying = true; met = true; go('hem'); } base.copy(P); vel = 0; if (!inne) cYaw = yv = a === 'mat' ? yv : toward(P, goal() ?? Z); fox.yaw = yv; draw(1, true); },
       sim(s: number, x = 0, y = 0, rita = true) { input.open = input.used = true; for (let i = 0; i < s * 60; i++) { input.x = x; input.y = y; const u = input.update; input.update = () => {}; step(1 / 60 * slow, 1 / 60); input.update = u; cam(1 / 60); } if (rita) draw(1 / 60); } } });
-    if (!q.has('spela')) return;
   }
-  let last = 0; r.setAnimationLoop(now => {
-    const raw = (now - last) / 1000; last = now; if (document.hidden || meny.paused) return; const dt = Math.min(raw, .05); if (raw < .5) quality.tick(raw);
-    const n = dt > .025 ? 2 : 1; for (let i = 0; i < n; i++) step(dt / n * slow, dt / n); draw(dt); sound.update(dt, 4 + vel * 1.6, 60, 0, P.y);
-  });
-  if (!test) { await bild(); await bild(); klar(); await varmResten(r, scene, camera); }
+  const dorr = () => { const a = Math.atan2(out.y, out.x) + .10, d = camera.aspect < 1 ? 4.2 : 3, c = new THREE.Object3D(); c.position.set(Z.x + Math.cos(a) * d, 0, Z.z + Math.sin(a) * d); c.position.y = land.ground(c.position.x, c.position.z) + .62; const m = new THREE.Matrix4().lookAt(c.position, tmp.set(Z.x - out.x * .9, land.ground(Z.x, Z.z) + .42, Z.z - out.y * .9), c.up); return { p: c.position, q: c.quaternion.setFromRotationMatrix(m), fov: 50 }; };
+  return {
+    djur: 'rav', grupp, in: in_, step, draw, ljud: dt => sound.update(dt, 4 + vel * 1.6, 60, 0, P.y), takt: () => slow, klar: () => slutT > 3.2, under: () => inne,
+    begin() { tA = 0; voice.preload(); },
+    dorr,
+    ut() { voice.stop(); if (inne) { shift(false); const d = dorr(); camera.position.copy(d.p); camera.quaternion.copy(d.q); camera.fov = d.fov; } fox.group.visible = foot.mesh.visible = red.group.visible = redS.mesh.visible = under.mesh.visible = trail.mesh.visible = puff.mesh.visible = catchM.visible = catchS.mesh.visible = false; for (const c of cubs) c.f.group.visible = c.sh.mesh.visible = false; },
+  };
 }

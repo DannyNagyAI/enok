@@ -110,7 +110,7 @@ export class Home {
   *bygg(): Steg {
     const { shared, land } = this;
     const top = NEST.y = land.ground(NEST.x, NEST.z) + NEST.tall;
-    land.extra = (x, z, h) => { const dx = x - NEST.x, dz = z - NEST.z; return dx * dx + dz * dz < 900 ? Math.max(h, top + cragY(dx, dz)) : h; };
+    const before = land.extra; land.extra = (x, z, h) => { const dx = x - NEST.x, dz = z - NEST.z; return dx * dx + dz * dz < 900 ? Math.max(h, top + cragY(dx, dz)) : before ? before(x, z, h) : h; };
     this.nest.set(NEST.x + LEAN[0], top, NEST.z + LEAN[1]); this.perch.set(NEST.x - .75, top, NEST.z - .45);
     const R = this.r, rock = lit(shared, { flat: true });
     // klippan

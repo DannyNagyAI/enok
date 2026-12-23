@@ -31,6 +31,8 @@ export class Hunt {
     this.down.frustumCulled = false; this.down.visible = false; this.group.add(this.down);
   }
 
+  /** Som ny, när man blir örn igen. */
+  om() { this.state = 'av'; this.t = 0; this.dt0 = 99; this.misses = 0; this.home.air = false; this.home.reach = 160; for (const w of this.birds) { w.b.mesh.scale.setScalar(1); w.b.mesh.rotation.set(0, 0, 0); w.wings[0].visible = w.wings[1].visible = false; w.gone = 0; } }
   /** Lägg flocken på heden. */
   start(x: number, z: number) { this.first.set(x, z); this.misses = 0; this.put(x, z); }
   private put(x: number, z: number) {
