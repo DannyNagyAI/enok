@@ -78,7 +78,7 @@ async function main() {
     voice.update(dt); text.update(dt, voice.line, voice.t); trail(dt); fl.mouth = voice.mouth; sound.duck(!!voice.line); const L = voice.line;
     if (!L && queue.length && fl.mode === 'mark' && (gap -= dt) <= 0) { const n = queue.shift()!; tell(n); gap = n === 'hot' ? .9 : .75; if (THREAT.includes(n)) feared = THREAT.indexOf(n) + 1; else if (spot === 'bo' && HOME.includes(n)) told = (HOME.indexOf(n) + 1) % HOME.length; }
     if (input.used) flown += dt;
-    if (!called && act === 0 && fl.mode === 'luft' && !fl.beenHome && flown > 7) { called = true; if (Math.hypot(fl.pos.x - NEST.x, fl.pos.z - NEST.z) > 190) voice.play('hem'); }
+    if (!called && act === 0 && fl.mode === 'luft' && !fl.beenHome && flown > (sound.live ? 7 : 16)) { called = true; if (Math.hypot(fl.pos.x - NEST.x, fl.pos.z - NEST.z) > 190) voice.play('hem'); }
     // lyfter man innan örnen har pratat klart fortsätter den i luften
     if (fl.mode === 'luft') { air += dt; if (!L && air > 2.4) { if (act === 0 && told + (fl.beenHome ? 1 : 0) > 0) tell('upp'); else if (act === 2) tell('jakt'); } }
     if (act === 1 && !halfway && !L && fl.mode === 'luft' && Math.hypot(fl.pos.x - goal.x, fl.pos.z - goal.z) < 1750) { halfway = true; tell('luft'); }

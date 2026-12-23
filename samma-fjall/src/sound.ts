@@ -8,7 +8,7 @@ export class Sound {
   start() {
     if (this.c) { void this.c.resume(); return; }
     const A = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!A) return;
-    const c = this.c = new A({ latencyHint: 'playback' }); void c.resume();
+    const c = this.c = new A({ latencyHint: 'balanced' }); void c.resume();
     this.master = c.createGain(); this.master.gain.value = 0; this.master.gain.setTargetAtTime(LOUD, c.currentTime, 1); this.master.connect(c.destination);
     const n = this.noise = c.createBuffer(1, c.sampleRate * 11, c.sampleRate), d = n.getChannelData(0); let b = 0;
     for (let i = 0; i < d.length; i++) { b = b * .96 + (Math.random() * 2 - 1) * .2; d[i] = b; }
@@ -21,6 +21,8 @@ export class Sound {
     this.wet = c.createGain(); this.wet.gain.value = .5;
     for (const [d, pan] of [[.31, -.6], [.47, .6]]) { const e = c.createDelay(1), f = c.createBiquadFilter(), fb = c.createGain(), p = c.createStereoPanner(); e.delayTime.value = d; f.type = 'lowpass'; f.frequency.value = 1500; fb.gain.value = .5; p.pan.value = pan; this.wet.connect(e).connect(f).connect(fb).connect(e); f.connect(p).connect(this.master); }
   }
+  /** Ljudet, bara när det verkligen spelar. Mobiler håller det låst tills fingret lyfts, och då står klockan still: allt som startas under tiden skulle spelas i en klump efteråt. */
+  get live() { return this.c?.state === 'running' ? this.c : null; }
   /** Rösten går vid sidan om vinden, som dämpas medan örnen talar. */
   voiceOut() { return this.c ? { c: this.c, out: this.c.destination as AudioNode } : null; }
   /** Dämpningen ligger kvar en stund efter sista ordet, så att vinden inte pumpar mellan meningarna. */
@@ -32,12 +34,12 @@ export class Sound {
   private ducked = false;
   pause(p: boolean) { if (this.c) void (p ? this.c.suspend() : this.c.resume()); }
   flap(a: number) {
-    const c = this.c; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    const c = this.live; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
     s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(230, t); f.frequency.exponentialRampToValueAtTime(560, t + .12); f.frequency.exponentialRampToValueAtTime(170, t + .34);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * a, t + .09); g.gain.exponentialRampToValueAtTime(.001, t + .38); s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 2, .45);
   }
   private puff(f0: number, f1: number, vol: number, len: number, type: BiquadFilterType = 'bandpass') {
-    const c = this.c; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = this.noise; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
+    const c = this.live; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = this.noise; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 2, len + .05);
   }
   tramp() { this.puff(1500 + Math.random() * 900, 700, .16, .07); }
@@ -48,7 +50,7 @@ export class Sound {
   grab() { this.puff(1400, 260, .7, .16); this.puff(180, 60, .8, .2, 'lowpass'); }
   /** En mjuk klang när man flyger genom de gyllene fröna. */
   chime(n: number) {
-    const c = this.c; if (!c) return; const t = c.currentTime, S = [587.33, 659.26, 739.99, 880, 987.77, 1174.66];
+    const c = this.live; if (!c) return; const t = c.currentTime, S = [587.33, 659.26, 739.99, 880, 987.77, 1174.66];
     for (const [k, d, v] of [[0, 0, .05], [2, .11, .035]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = S[(n + k) % 6]; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(v, t + d + .02); g.gain.exponentialRampToValueAtTime(.0005, t + d + 1.5); o.connect(g); g.connect(this.master); g.connect(this.wet); o.start(t + d); o.stop(t + d + 1.6); }
   }
   /** Ljungpipare: en ensam, klagande vissling långt bort. */

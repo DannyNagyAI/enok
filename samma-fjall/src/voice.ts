@@ -36,9 +36,14 @@ export class Voice {
   }
   play(k: Line) {
     this.stop(); this.line = k; this.t = 0; this.say(LINES[k][1].map(p => p[1]).join(' '));
-    const A = this.audio(), b = this.buf.get(k); if (!A || !b) return;
+    this.sound();
+  }
+  /** Startar ljudet för repliken som pågår. Är ljudet låst eller filen på väg hoppar rösten in senare, på samma ställe som texten. */
+  private sound() {
+    const A = this.audio(), k = this.line, b = k && this.buf.get(k); if (!A || !b || A.c.state !== 'running' || this.t > b.duration - .4) return;
     this.an ??= A.c.createAnalyser(); this.an.fftSize = 512;
-    const s = this.src = A.c.createBufferSource(), g = this.gain = A.c.createGain(); s.buffer = b; g.gain.value = .8; s.connect(g).connect(this.an); g.connect(A.out); s.start(); this.t0 = A.c.currentTime;
+    const s = this.src = A.c.createBufferSource(), g = this.gain = A.c.createGain(), t = A.c.currentTime; s.buffer = b; g.gain.setValueAtTime(this.t ? 0 : .8, t); g.gain.linearRampToValueAtTime(.8, t + .08);
+    s.connect(g).connect(this.an); g.connect(A.out); s.start(t, this.t); this.t0 = t - this.t;
   }
   stop() {
     this.line = null; const s = this.src, g = this.gain; this.src = undefined; if (!s || !g) return;
@@ -48,6 +53,7 @@ export class Voice {
   update(dt: number) {
     let m = 0;
     if (this.line) {
+      if (!this.src) this.sound();
       const c = this.src?.context; this.t = c && c.state === 'running' ? Math.max(0, c.currentTime - this.t0 - ((c as AudioContext).outputLatency || 0)) : this.t + dt; // ljudets egen klocka, så att text och bild håller takten även när bilden hackar
       if (this.t > LINES[this.line][0] + .1) { this.line = null; this.src = undefined; }
       else if (this.src && this.an) { this.an.getFloatTimeDomainData(this.a); let e = 0; for (const v of this.a) e += v * v; m = Math.min(1, Math.max(0, Math.sqrt(e / this.a.length) * 6.5 - .05)); }
