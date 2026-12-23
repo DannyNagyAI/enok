@@ -60,3 +60,10 @@ dialog::backdrop { background: #2b1620a0; } dialog h2 { margin: 0 0 8px; font: 8
 .val :is(#hjalp, #lyft, #dyk) { opacity: 0 !important; transition: opacity .3s; }
 @media (orientation: landscape) and (max-height: 480px) { #val { width: min(86vw, 560px); grid-template-columns: 1.25fr 1fr; align-items: end; bottom: 14px; gap: 10px 16px; } #val h2 { grid-column: 1 / -1; font-size: 1.35rem; margin: 0 0 4px; } #valdjur img { aspect-ratio: 1.5; } }
 @media (prefers-reduced-motion: reduce) { #val, .val #val { transform: translate(-50%, 0); transition: none; } }
+
+/* vägvisaren till boet, toppen och jakten */
+#mal { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .5s; will-change: transform; } #mal.syns { opacity: 1; }
+#mal svg { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; overflow: visible; filter: drop-shadow(0 2px 5px #2b162066); animation: gunga 1.8s ease-in-out infinite alternate; } #mal.ute svg { animation: none; }
+#mal circle { fill: #fffaf0; stroke: #1f3f22; stroke-width: 2.5; } #mal .pil path { fill: #ffc24a; stroke: #1f3f22; stroke-width: 2.5; stroke-linejoin: round; } #mal .agg { fill: #f3dcb4; stroke: #1f3f22; stroke-width: 1.4; } #mal .skal { fill: #7a4a22; } #mal .ris { fill: none; stroke: #c08a4c; stroke-width: 1.8; stroke-linecap: round; } #mal .berg { fill: #1f3f22; } #mal .sno { fill: #fffaf0; }
+#mal g:not(.pil) { display: none; } #mal[data-slag=bo] .bo, #mal[data-slag=topp] .topp, #mal[data-slag=ripa] .ripa { display: inline; }
+:is(.val, .resa) #mal { opacity: 0; } @keyframes gunga { to { transform: translateY(-6px); } } @media (prefers-reduced-motion: reduce) { #mal svg { animation: none; } }

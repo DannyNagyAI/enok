@@ -6,6 +6,7 @@ import { Home, NEST, shadow } from './props';
 import { Voice, type Line } from './voice';
 import { Hunt } from './jakt';
 import { Thoughts } from './tankar';
+import { Visare, type Mal } from './visare';
 import { jamn } from './jamn';
 import type { Spel, Varld } from './varld';
 
@@ -55,12 +56,29 @@ export async function orn(v: Varld): Promise<Spel> {
   };
   fl.onLift = () => { air = 0; if (fl.home && fl.beenHome) { fl.home = home.perch; fl.homeYaw = nestYaw; } sound.flap(1); queue = []; voice.stop(); home.memory = 0; document.body.classList.remove('landat', 'lyfthjalp'); helped = true; canvas.setAttribute('aria-label', 'Du är en kungsörn ovanför Helags. Dra för att svänga, stiga och dyka. Dyk nära marken för att landa.'); };
   fl.onStep = () => sound.tramp();
-  const gz = new THREE.Vector3();
+  // --- att hitta fram: en bild som visar vart, och en örn som drar åt rätt håll om man länge har flugit fel
+  const visare = new Visare(), malP = new THREE.Vector3(), mal: Mal = { slag: 'bo', p: malP, nog: 70 }; let vilse = 0, sist = 0, malAct = -1, paminn = 0;
+  const vart = (): Mal | null => {
+    if (fl.mode !== 'luft') return null;
+    if (act === 1) { mal.slag = 'topp'; mal.nog = 200; malP.copy(peak); return mal; }
+    if (act === 3) { mal.slag = 'ripa'; mal.nog = 430; malP.copy(hunt.center); return mal; }
+    if (act === 0 && !fl.beenHome || act === 4 || act === 5 || act === 7 && fri > 30) { mal.slag = 'bo'; mal.nog = 70; malP.copy(home.nest); return mal; }
+    return null;
+  };
+  /** Hur mycket örnen själv svänger mot målet, 0 till 1. Växer sakta när man inte kommer närmare. */
+  const hjalp = (dt: number, ix: number) => {
+    const m = act < 5 ? vart() : null; if (malAct !== act) { malAct = act; vilse = paminn = 0; sist = 0; } if (!m || !input.used) return ix;
+    const dx = m.p.x - fl.pos.x, dz = m.p.z - fl.pos.z, d = Math.hypot(dx, dz), fart = sist ? (sist - d) / dt : 0; sist = d; if (d < m.nog * 2) return ix;
+    vilse = Math.max(0, Math.min(45, vilse + dt * (fart < 5 ? 1 : -.4))); paminn += vilse > 14 ? dt : 0;
+    if (act === 0 && paminn > 30 && !voice.line && !queue.length) { paminn = 0; voice.play('hem'); }
+    const t = Math.max(0, Math.min(1, (vilse - 8) / 20)), k = t * t * (3 - 2 * t) * .85, off = turn(Math.atan2(-dx, -dz) - fl.yaw); return ix + (Math.max(-.9, Math.min(.9, -off * 1.6)) - ix) * k;
+  };
+  const gz = new THREE.Vector3(); let slutT = 0, fri = 0;
   const story = (dt: number) => {
     voice.update(dt); text.update(dt, voice.line, voice.t); trail(dt); fl.mouth = voice.mouth; sound.duck(!!voice.line); const L = voice.line;
     if (!L && queue.length && fl.mode === 'mark' && (gap -= dt) <= 0) { const n = queue.shift()!; tell(n); gap = n === 'hot' ? .9 : .75; if (THREAT.includes(n)) feared = THREAT.indexOf(n) + 1; else if (spot === 'bo' && HOME.includes(n)) told = (HOME.indexOf(n) + 1) % HOME.length; }
     if (input.used) flown += dt;
-    if (!called && act === 0 && fl.mode === 'luft' && !fl.beenHome && flown > (sound.live ? 7 : 16)) { called = true; if (Math.hypot(fl.pos.x - NEST.x, fl.pos.z - NEST.z) > 190) voice.play('hem'); }
+    if (!called && act === 0 && fl.mode === 'luft' && !fl.beenHome && flown > (sound.live ? 5 : 14)) { called = true; if (Math.hypot(fl.pos.x - NEST.x, fl.pos.z - NEST.z) > 190) voice.play('hem'); }
     // lyfter man innan örnen har pratat klart fortsätter den i luften
     if (fl.mode === 'luft') { air += dt; if (!L && air > 2.4) { if (act === 0 && told + (fl.beenHome ? 1 : 0) > 0) tell('upp'); else if (act === 2) tell('jakt'); } }
     if (act === 1 && !halfway && !L && fl.mode === 'luft' && Math.hypot(fl.pos.x - goal.x, fl.pos.z - goal.z) < 1750) { halfway = true; tell('luft'); }
@@ -75,14 +93,19 @@ export async function orn(v: Varld): Promise<Spel> {
     else if (spot === 'bo' && act === 5 && !L && queue[0] === 'hot') { gz.copy(home.nest); gz.x -= .62; gz.z -= .28; gz.y += Math.sin(time * 5.2) > 0 ? .1 : .75; fl.gaze = gz; } // äter
     else if (L && fl.mode === 'mark') { const a = fl.yaw + .62; gz.copy(camera.position); gz.x -= Math.cos(a) * .55; gz.z += Math.sin(a) * .55; fl.gaze = gz; } // snett förbi kameran, så att ögat syns
     else if (fl.mode === 'luft' && hunt.target && gz.copy(hunt.target).distanceTo(fl.pos) < 420) fl.gaze = gz;
-    if (fl.mode === 'mark' && (!helped || act === 1 || act === 3 || act === 7) && !voice.line && !queue.length && fl.idle > 5) document.body.classList.add('lyfthjalp'); else if (fl.idle < 1 || voice.line) document.body.classList.remove('lyfthjalp');
+    if (fl.mode === 'mark' && (!helped || act < 2 || act === 3 || act === 4 || act === 7) && !voice.line && !queue.length && fl.idle > 5) document.body.classList.add('lyfthjalp'); else if (fl.idle < 1 || voice.line) document.body.classList.remove('lyfthjalp');
   };
 
   /** Fröna flyttar sig framåt längs vägen, en ring i taget. */
   const trail = (dt: number) => {
     const P = fl.pos; fl.noLand = act === 3 && Math.hypot(P.x - hunt.center.x, P.z - hunt.center.z) < 900;
     if (slowT > 0) slowT -= dt; slow += ((slowT > 0 ? .32 : 1) - slow) * (1 - Math.exp(-(slowT > 0 ? 14 : 4) * dt));
-    if (act === 0) { beacon.x = NEST.x; beacon.z = NEST.z; beacon.r = 13; beacon.top = fl.beenHome ? -9999 : NEST.y + 330; }
+    if (act === 0) { // hem: en ring av frön i taget, alltid mellan örnen och boet
+      const dx = NEST.x - P.x, dz = NEST.z - P.z, d = Math.hypot(dx, dz), bx = beacon.x - P.x, bz = beacon.z - P.z, b = Math.hypot(bx, bz);
+      if (d < 620) { beacon.x = NEST.x; beacon.z = NEST.z; beacon.r = 13; beacon.top = NEST.y + 330; }
+      else if (beacon.r === 13 || b < 90 || b > 640 || bx * dx + bz * dz < 0) { if (b < 90 && beacon.r > 13) sound.chime(gates++); beacon.x = P.x + dx / d * 400; beacon.z = P.z + dz / d * 400; beacon.r = 26; beacon.top = 9999; }
+      if (fl.beenHome) beacon.top = -9999;
+    }
     else if (!fl.guide) beacon.top = -9999;
     else {
       if (act === 3) { goal.x = hunt.center.x; goal.z = hunt.center.z; }
@@ -167,7 +190,7 @@ export async function orn(v: Varld): Promise<Spel> {
     time += dt; input.update(dt); prev.copy(fl.pos);
     // före trycket kretsar örnen lugnt på samma höjd
     const ix = input.used ? input.x : input.open ? Math.sin(time * .22) * .12 : .16, iy = input.used || input.open ? input.y : Math.max(-.5, Math.min(.5, (home0 - fl.pos.y) * .02));
-    fl.update(dt, ix, iy, time);
+    fl.update(dt, fl.mode === 'luft' ? hjalp(dt, ix) : ix, iy, time);
     story(real); home.update(dt, time, camera.position, fl.pos, fl.mode === 'mark' || fl.mode === 'landar'); hunt.update(dt, time, fl); mind.update(dt, time, voice.line, voice.t, fl.pos, nestYaw, camera, camera.aspect < 1);
     if (intro > 0) intro = Math.max(input.open || input.used ? 0 : Math.min(intro, .5), intro - dt / (input.open || input.used ? 2.4 : 7.5));
   };
@@ -184,16 +207,15 @@ export async function orn(v: Varld): Promise<Spel> {
     const B = terrain.uni.uBird.value as THREE.Vector4; B.set(P.x - sun.x * sd, P.z - sun.z * sd, 1.35 + sd * .004, .85 * litS * Math.max(0, 1 - sd / 750));
     (terrain.uni.uBirdDir.value as THREE.Vector2).set(-Math.sin(fl.yaw), -Math.cos(fl.yaw));
     foot.mesh.visible = fl.mode === 'mark' || fl.mode === 'lyft'; if (foot.mesh.visible) { foot.set(P.x, P.z, .19, 1.9); B.w = 0; }
-    let near: Thermal | undefined, nd = 750; for (const t of fl.thermals) { if (t.top < 0) continue; const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < nd) { nd = d; near = t; } } const lead = act > 0 && beacon.top > 0; if (lead) near = beacon;
+    let near: Thermal | undefined, nd = 750; for (const t of fl.thermals) { if (t.top < 0) continue; const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < nd) { nd = d; near = t; } } const lead = beacon.top > 0; if (lead) near = beacon;
     motes.update(near, near ? land.ground(near.x, near.z) : 0, r.getPixelRatio(), lead ? 1.7 : 1);
     terrain.update(camera); flora.update(camera.position.y - land.height(camera.position.x, camera.position.z), gr < .02 ? 0 : Math.min(1, gr * 1.15));
-    r.render(scene, camera);
+    visare.update(dt, input.open && intro < .05 ? vart() : null, camera, act === 1 ? 0 : 14); r.render(scene, camera);
   };
   let litS = 1;
   if (test) Object.assign(window, { prov: { r, v, fl, input, land, terrain, camera, thermals: fl.thermals, quality, voice, home, NEST, peak, eagle, hunt, tell, get act() { return act; }, set act(n: number) { act = n; }, say(l: Line, t: number) { voice.play(l); voice.t = t; queue = []; },
     sim(s: number, x = 0, y = 0, rita = true) { input.used = true; intro = 0; for (let i = 0; i < s * 60; i++) { input.x = x; input.y = y; const u = input.update; input.update = () => {}; step(1 / 60); input.update = u; cam(1 / 60); camera.updateMatrixWorld(); } if (rita) draw(1 / 60); },
     titta(x: number, y: number, z: number) { peek = new THREE.Vector3(x, y, z); draw(1 / 60); }, setIntro(n: number) { intro = n; draw(1, true); }, draw } });
-  let slutT = 0, fri = 0;
   return {
     djur: 'orn', grupp, step: (dt, real) => { step(dt, real); fri += real; slutT = !voice.line && (act === 6 || act === 7 && fri > 30 && fl.mode === 'mark' && spot === 'bo' && !queue.length) ? slutT + real : 0; }, draw, ljud: dt => sound.update(dt, fl.speed, fl.agl, fl.lift, fl.pos.y), takt: () => slow, under: () => false,
     in() {
@@ -202,7 +224,7 @@ export async function orn(v: Varld): Promise<Spel> {
     },
     begin() { voice.preload(); },
     klar: () => slutT > 1.4, mer() { act = 7; slutT = fri = 0; },
-    ut() { voice.stop(); foot.mesh.visible = motes.mesh.visible = false; hunt.om(); fl.mouth = 0; for (const b of [...home.lemmings, ...home.grouse]) b.mesh.visible = b.sh.mesh.visible = false; },
+    ut() { visare.gom(); voice.stop(); foot.mesh.visible = motes.mesh.visible = false; hunt.om(); fl.mouth = 0; for (const b of [...home.lemmings, ...home.grouse]) b.mesh.visible = b.sh.mesh.visible = false; },
     /** Örnens plats i luften, så att resan kan lämna över mjukt. */ plats: fl,
   } as Spel & { plats: Flight };
 }

@@ -7,10 +7,10 @@ export type Steg<T = void> = Generator<void, T, void>;
 export const bild = () => new Promise<void>(k => { let f = false; const g = () => { if (!f) { f = true; k(); } }; requestAnimationFrame(g); setTimeout(g, 80); });
 /** Bygger allt på en gång. */
 export function direkt<T>(g: Steg<T>): T { for (;;) { const s = g.next(); if (s.done) return s.value; } }
-/** Bygger lite varje bild. Det som är märkt sen väntar medan något annat är bråttom. */
+/** Bygger lite varje bild, och ännu mindre när man redan spelar, så att flykten inte rycker. Det som är märkt sen väntar medan något annat är bråttom. */
 let brattom = 0;
 export async function jamn<T>(g: Steg<T>, ms = 22, sen = false): Promise<T> {
-  await bild(); if (!sen) brattom++; let t = performance.now(); for (;;) { while (sen && brattom) await bild(); const s = g.next(); if (s.done) { if (!sen) brattom--; return s.value; } if (performance.now() - t > ms) { await bild(); t = performance.now(); } }
+  await bild(); if (!sen) brattom++; let t = performance.now(); for (;;) { while (sen && brattom) await bild(); const s = g.next(); if (s.done) { if (!sen) brattom--; return s.value; } if (performance.now() - t > (document.body.classList.contains('igang') ? Math.min(ms, 6) : ms)) { await bild(); t = performance.now(); } }
 }
 const syns = (o: THREE.Object3D | null): boolean => !o || o.visible && syns(o.parent);
 const former = (scene: THREE.Scene, synliga: boolean) => { const l: THREE.Object3D[] = []; scene.traverse(o => { if ((o as THREE.Mesh).geometry && syns(o) === synliga) l.push(o); }); return l; };

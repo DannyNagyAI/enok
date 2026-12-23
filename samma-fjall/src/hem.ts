@@ -38,7 +38,7 @@ export class Hem {
       vec2 a = texture2D(tNoise,uv/2.6).rb, b = texture2D(tNoise,uv/.83).rb, b2 = texture2D(tNoise,(uv+vec2(.012))/.83).rb; vec3 c = vC*(.72+.40*a.x+.28*b.y); float st = smoothstep(.80,.90,a.y+b.x*.12); c = mix(c, vec3(.205,.19,.18)*(.6+.7*b.x), st*.35); float rt = smoothstep(.035,.0,abs(texture2D(tNoise,uv*vec2(1.,.35)/1.3+.4).g-.52)); c = mix(c, vec3(.21,.15,.10), rt*.25);
       n = normalize(n+vec3(b.x-b2.x,(b.y-b2.y),b2.x-b.x)*.55); gl_FragColor = vec4(finish(c*inne(q,n)*1.45),1.); }` });
     const things = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: U, vertexShader: VERT, fragmentShader: FRAG + COMMON + LIGHT + 'varying vec3 vC, vN, vW; void main(){ vec3 v = normalize(vW-uCam), n = normalize(vN); if (dot(n,v) > 0.) n = -n; gl_FragColor = vec4(finish(vC*inne(vW,n)*1.2),1.); }' });
-    this.add(new THREE.Mesh(c.geo(), walls));
+    this.add(new THREE.Mesh(yield* c.geos(), walls));
     // boet: torrt gräs, mossa och mammas vita vinterpäls
     const g = new Shape(), R = rnd(733), A = new THREE.Vector3(), B = new THREE.Vector3(), N = this.nest, y0 = this.y + DEEP;
     g.grid(10, 30, (u, v) => { const a = v * 6.2832, r = u * .56; return g.vert(N.x + Math.cos(a) * r, y0 + .012 + .085 * Math.pow(ss(.35, .85, u), 1) * ss(1.05, .85, u), N.z + Math.sin(a) * r, mix3([.17, .125, .058], [.10, .072, .036], R())); });
@@ -51,7 +51,7 @@ export class Hem {
     for (let i = 0; i < 34; i++) { const a = R() * 6.2832, r = mix(.75, 1.05, R()), [x, z] = W(Math.cos(a) * r, Math.sin(a) * r * 1.12), s = mix(.012, .045, R() * R()); g.ball([x, y0 + s * .3, z], [s * 1.2, s * .7, s], n => { const l = .7 + .3 * n.y; return [.21 * l, .19 * l, .18 * l]; }, 8, 6, R()); }
     for (let i = 0; i < 4; i++) { const [x, z] = W(mix(-.2, .7, R()), mix(.35, .95, R())), a = R() * 6; g.grid(6, 4, (u, v) => { const w = (v - .5) * .030 * Math.sin(Math.PI * Math.min(1, u * .92 + .06)), l = u * .10; return g.vert(x + Math.cos(a) * l - Math.sin(a) * w, y0 + .008 + .016 * u * u - Math.abs(v - .5) * .006, z + Math.sin(a) * l + Math.cos(a) * w, Math.abs(v - .5) < .1 ? [.45, .38, .28] : [.72, .69, .64]); }); }
     { const [x, z] = W(.28, .95), pt = (k: number) => new THREE.Vector3(x + o.x * k * -.42, y0 + .022 + Math.sin(k * 2.6) * .07, z + o.y * k * -.42).add(new THREE.Vector3(t.x, 0, t.y).multiplyScalar(Math.sin(k * 3) * .08)); const bone: V3 = [.40, .33, .25]; for (let k = 0; k < 9; k++) g.stick(pt(k / 9), pt((k + 1.25) / 9), .015 * (1 - k * .07), bone); for (const [k, s] of [[.3, 1], [.58, 1], [.78, -1]]) { const p = pt(k), e = p.clone().add(new THREE.Vector3(t.x * .07 * s, .075, t.y * .07 * s)); g.stick(p, e, .010, bone); } }
-    this.add(new THREE.Mesh(g.geo(), things));
+    this.add(new THREE.Mesh(yield* g.geos(), things));
     yield;
     // dagen utanför, och strålen med damm i
     const far = new THREE.Mesh(new THREE.CircleGeometry(.42, 32), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared, vertexShader: 'varying vec2 vU; void main(){ vU = uv-.5; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: FRAG + COMMON + 'varying vec2 vU; void main(){ gl_FragColor = vec4(finish(mix(vec3(2.6,1.75,.95),vec3(1.3,1.0,.85),smoothstep(-.3,.35,vU.y))),1.); }' })); this.add(far); far.position.set(U.uM.value.x, U.uM.value.y - .05, U.uM.value.z); far.rotation.y = Math.atan2(o.x, o.y);

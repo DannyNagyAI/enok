@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Steg } from './jamn';
 import { COMMON, FRAG } from './glsl';
-import { Shape, type V3 } from './props';
+import { normaler, Shape, type V3 } from './props';
 import type { Land, Shared } from './data';
 
 /* Ängen i lämmelns höjd: en bit av fjället på sexton gånger sexton meter, med gräs, mossa, dvärgbjörk, stenar och stigar.
@@ -75,7 +75,7 @@ export function* bygg(shared: Shared, land: Land) {
 
   yield; { // marken
     const g = new THREE.BufferGeometry(), p = new Float32Array((N + 1) ** 2 * 3), ix: number[] = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) p.set([i * C - SIDA / 2, h[j * (N + 1) + i], j * C - SIDA / 2], (j * (N + 1) + i) * 3);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; ix.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; ix.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); } const nn = yield* normaler(p, ix); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); yield; g.setIndex(ix); yield;
     add(new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: COMMON + 'varying vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: FRAG + COMMON + ANG + LJUS + /* glsl */ `varying vec3 vP, vN; vec2 n2(vec2 u){ return texture2D(tNoise,u).rb; }
       void main(){ vec2 p = vP.xz; if (uLangt > .001 && kant(p) < .5) discard; vec4 k = texture2D(tKarta,p/${SIDA}.+.5); vec2 sd = normalize(uSun.xz); vec3 w = vP+vec3(uO.x,uH,uO.y); float dist = distance(vP,uKam);
@@ -116,13 +116,14 @@ export function* bygg(shared: Shared, land: Land) {
         float L = vI.x*vI.z; vec3 c = vC*(SUNC*L*(.22+.62*nl+(1.35*nl+.65)*mot)+himmel(.75)*(.22+.78*vI.w)); c += vC*vec3(1.1,.75,.25)*SUNC*L*mot*vI.y*.35;
         gl_FragColor = vec4(hed(finish(haze(c,vP+vec3(uO.x,uH,uO.y))),vP.xz),1.); }` }))) as THREE.Mesh; return { g, n, m };
   };
-  const gras = falt(24000, 31, 6.4, 5, /* glsl */ `float tal = h3(w/9.7)*.6+h1(w/2.3)*.6; H = (.10+.21*R*R+.07*R)*mix(.55,1.35,smoothstep(.35,.8,tal))*smoothstep(.09,.24,k.r+(R-.5)*.05)*(1.-k.g)*(1.-k.b*.9); H *= mix(1.,.62,k.a);
+  yield; const gras = falt(24000, 31, 6.4, 5, /* glsl */ `float tal = h3(w/9.7)*.6+h1(w/2.3)*.6; H = (.10+.21*R*R+.07*R)*mix(.55,1.35,smoothstep(.35,.8,tal))*smoothstep(.09,.24,k.r+(R-.5)*.05)*(1.-k.g)*(1.-k.b*.9); H *= mix(1.,.62,k.a);
           B = mix(.0011,.0026,fract(R*17.))*mix(1.,.05,y*y)*(1.+D*.28); lean = .18+.75*fract(iR.z*31.); if (k.r < .30) dir = normalize(mix(dir,normalize(vec2(h1((w+vec2(.3,0.))/1.9)-.5,h1((w+vec2(0.,.3))/1.9)-.5)+1e-3),.2));
           float torr = smoothstep(.40,.75,fract(R*5.1+iR.z*3.)*.6+h1(w/3.1)*.55); lo = mix(vec3(.050,.062,.016),vec3(.125,.080,.030),torr); hi = mix(vec3(.150,.185,.035),vec3(.46,.30,.095),torr); hi = mix(hi, vec3(.36,.11,.035), step(.90,fract(R*13.7))*.7); hi = mix(hi, vec3(.62,.47,.18), k.a*.8);`);
-  const fin = falt(17000, 77, 1.9, 3, /* glsl */ `float mo = smoothstep(.40,.62,h1(w/1.3)*.6+h3(w/.5)*.5); mo = max(mo,k.b); H = (.010+.024*R)*mix(.6,1.25,mo)*smoothstep(.07,.17,k.r+(R-.5)*.06+k.b)*(1.-k.g); H *= 1.+k.b*.5;
+  yield; const fin = falt(17000, 77, 1.9, 3, /* glsl */ `float mo = smoothstep(.40,.62,h1(w/1.3)*.6+h3(w/.5)*.5); mo = max(mo,k.b); H = (.010+.024*R)*mix(.6,1.25,mo)*smoothstep(.07,.17,k.r+(R-.5)*.06+k.b)*(1.-k.g); H *= 1.+k.b*.5;
           B = .0013*mix(1.,.25,y); lean = .2+.9*fract(iR.z*31.); lo = vec3(.030,.040,.010); hi = mix(vec3(.21,.15,.055), vec3(.150,.200,.030), mo); hi = mix(hi, vec3(.21,.31,.035), k.b);`);
 
   // --- det som står still: stenar, hål, dvärgbjörk, ängsull
+  yield;
   const S = new Shape(), y0 = (x: number, z: number) => mark(X + x, Z + z) - H0, sten: { x: number; z: number; r: number }[] = [];
   const stone = (x: number, z: number, R: number, hh: number, sj = .25) => { const a = r() * 9, g0: V3 = [.150 + r() * .05, .135 + r() * .04, .130 + r() * .03]; S.ball([x, y0(x, z) + hh * (1 - sj) - hh * .1, z], [R, hh, R * (.75 + r() * .4)], n => { const l = Math.sin(n.x * 5 + a) * Math.sin(n.z * 6 - a) * .5 + .5, up = ss(.1, .8, n.y); let c = mix3(g0, [.27, .255, .17], up * l * .7); c = mix3(c, [.36, .20, .045], ss(.86, .95, Math.sin(n.x * 11 + a * 3) * Math.sin(n.z * 9 + a)) * .8); return mix3(c, [.055, .070, .018], ss(-.05, -.45, n.y)); }, 30, 20, r() * .3); for (let i = S.p.length / 3 - 31 * 21; i < S.p.length / 3; i++) { const o = i * 3, dx = S.p[o] - x, dz = S.p[o + 2] - z, k = 1 + .10 * Math.sin(dx * 9 / R + a) * Math.cos(dz * 7 / R - a) + .05 * Math.sin(S.p[o + 1] * 40 + a); S.p[o] = x + dx * k; S.p[o + 2] = z + dz * k; } sten.push({ x, z, r: R * 1.0 }); };
   for (const [i, { at: [x, z], ut: [ox, oz] }] of HAL.entries()) { yield;
@@ -146,7 +147,7 @@ export function* bygg(shared: Shared, land: Land) {
       float a = texture2D(tNoise,vP.xz/.31+vP.y*3.1).b, b = texture2D(tNoise,vP.zy/.083+vP.x*7.).r, c = texture2D(tNoise,vP.xy/.027+vP.z*9.).b; n = normalize(n+vec3(a-.5,b-.5,c-.5)*ste*.9); vec3 al = vC*mix(1.,(.75+.55*a+.4*b+.35*c),ste+.3*(1.-lov)*(1.-ste));
       float hg = vP.y-hoj(vP.xz), L = ljus(vP.xz,hg)*fagel(vP.xz)*cloudShadow(vP.xz+uO), nl = max(dot(n,uSun)*.85+.15,0.), mot = pow(max(dot(v,uSun),0.),2.5), k = step(.006,vC.r); nl = mix(nl, .35+.65*abs(dot(n,uSun)), lov);
       vec3 col = al*(SUNC*L*(nl+lov*mot*1.5+uMjuk*(.4+mot*1.6+pow(1.-abs(dot(n,v)),2.)*.8))+himmel(.5+.5*n.y)*(.45+.75*smoothstep(-.02,.10,hg))+SUNC*.10*fagel(vP.xz)*ste)*k*(.5+.5*fagel(vP.xz)); gl_FragColor = vec4(finish(haze(col,vP+vec3(uO.x,uH,uO.y))),1.); }` })));
-  yield; const S0 = S.geo(); yield; fast(S0, 0); fast(ull.geo(), 1); yield;
+  yield; const S0 = yield* S.geos(); yield; fast(S0, 0); yield; fast(yield* ull.geos(), 1); yield;
 
   // --- fröna som visar vägen
   const n = 90, sp = new Float32Array(n * 3).map((_, i) => { const v = Math.sin(i * 91.7 + 5) * 43758.5453; return v - Math.floor(v); }), fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(sp, 3));

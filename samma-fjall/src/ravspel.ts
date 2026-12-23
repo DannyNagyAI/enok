@@ -27,7 +27,7 @@ export async function rav(v: Varld): Promise<Spel> {
   const prints = new Prints(shared, land), under = new Under(shared, land), puff = new Puff(shared), trail = new Trail(shared);
   const fox = new Fox(shared, land), foot = shadow(shared, land, .46), red = new Fox(shared, land, 'rod', 9), redS = shadow(shared, land);
   const catchM = new THREE.Mesh(lemming(), lit(shared, { fur: 14 })), catchS = shadow(shared, land, .5); catchM.frustumCulled = false; catchM.matrixAutoUpdate = false; catchM.visible = catchS.mesh.visible = false;
-  scene.add(grupp); grupp.add(den.group, prints.mesh, under.mesh, puff.mesh, trail.mesh, fox.group, foot.mesh, red.group, redS.mesh, catchM, catchS.mesh); const outdoors: THREE.Object3D[] = [...v.ute, den.group, prints.mesh];
+  grupp.visible = false; scene.add(grupp); grupp.add(den.group, prints.mesh, under.mesh, puff.mesh, trail.mesh, fox.group, foot.mesh, red.group, redS.mesh, catchM, catchS.mesh); const outdoors: THREE.Object3D[] = [...v.ute, den.group, prints.mesh];
   red.group.visible = redS.mesh.visible = false;
   const Z = den.front, P = fox.pos; let ute = land.extra; grupp.add(hem.group); hem.group.visible = false;
 

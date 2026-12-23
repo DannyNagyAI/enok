@@ -28,7 +28,7 @@ export async function lammel(v: Varld): Promise<Spel> {
   const { r, land, shared, scene, camera, terrain, flora, eagle, sound, input, calm, quality, text, test } = v, canvas = r.domElement, grupp = new THREE.Group();
   const ang = await v.en('ang', async () => { await jamn(form(1)); return jamn(bygg(shared, land)); }), O = ang.O, puff = new Puff(shared); let bo!: Bohal, rav!: Fox; await jamn(brus());
   const L = new Lemming(shared, (x, z) => inne ? bo.golv(x, z) : ang.mark(x, z)), P = L.pos;
-  scene.add(grupp); grupp.add(ang.group, puff.mesh, L.group); const ute: THREE.Object3D[] = [...v.ute, ang.group];
+  grupp.visible = false; scene.add(grupp); grupp.add(ang.group, puff.mesh, L.group); const ute: THREE.Object3D[] = [...v.ute, ang.group];
   const w = (p: P2, o = new THREE.Vector3()) => { o.set(O.x + p[0], 0, O.z + p[1]); o.y = ang.mark(o.x, o.z); return o; }, lx = (v: XZ): P2 => [v.x - O.x, v.z - O.z];
   const UD = [3, 4, 4, 5, 6, 7, 8]; let level = -1, ungar: Lemming[] = [], hemma = false;
   /** Räven, boet och ungarna behövs först längre fram. De byggs lite i taget medan menyn syns. */

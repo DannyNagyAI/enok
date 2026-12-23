@@ -10,6 +10,17 @@ const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max
 const mix3 = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
+/** Ytornas riktning, uträknad lite i taget. */
+export function *normaler(p: Float32Array, ix: number[]): Steg<Float32Array<ArrayBuffer>> {
+  const n = new Float32Array(p.length); yield;
+  for (let i = 0; i < ix.length; i += 3) {
+    if (i % 24000 === 0) yield; const a = ix[i] * 3, b = ix[i + 1] * 3, c = ix[i + 2] * 3, ux = p[c] - p[b], uy = p[c + 1] - p[b + 1], uz = p[c + 2] - p[b + 2], vx = p[a] - p[b], vy = p[a + 1] - p[b + 1], vz = p[a + 2] - p[b + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    n[a] += x; n[a + 1] += y; n[a + 2] += z; n[b] += x; n[b + 1] += y; n[b + 2] += z; n[c] += x; n[c + 1] += y; n[c + 2] += z;
+  }
+  yield; for (let i = 0; i < n.length; i += 3) { if (i % 60000 === 0) yield; const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
+  return n;
+}
+
 export class Shape {
   p: number[] = []; c: number[] = []; ix: number[] = [];
   vert(x: number, y: number, z: number, c: V3) { this.p.push(x, y, z); this.c.push(...c); return this.p.length / 3 - 1; }
@@ -30,6 +41,11 @@ export class Shape {
   stick(a: THREE.Vector3, b: THREE.Vector3, r: number, c: V3) {
     const d = b.clone().sub(a).normalize(), e = new THREE.Vector3(.3, 1, .2).cross(d).normalize(), f = d.clone().cross(e), m = a.clone().lerp(b, .5).addScaledVector(e, r * 1.8);
     this.grid(2, 3, (u, v) => { const q = (u < .3 ? a : u > .7 ? b : m).clone(), an = v * Math.PI * 2, k = r * (1 - .55 * u); q.addScaledVector(e, Math.cos(an) * k).addScaledVector(f, Math.sin(an) * k); return this.vert(q.x, q.y, q.z, mix3(c, [c[0] * .6, c[1] * .6, c[2] * .6], v % 1)); });
+  }
+  /** Samma som geo, men ytornas riktning räknas ut lite i taget. */
+  *geos(): Steg<THREE.BufferGeometry> {
+    const p = new Float32Array(this.p), n = yield* normaler(p, this.ix), ix = this.ix;
+    yield; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); yield; g.setAttribute('aC', new THREE.Float32BufferAttribute(this.c, 3)); yield; g.setIndex(ix); return g;
   }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('aC', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.ix); g.computeVertexNormals(); return g; }
 }
@@ -128,7 +144,7 @@ export class Home {
       const a = R() * 6.283, d = mix(7, 17, Math.pow(R(), 1.4)) * (1 + .5 * Math.max(0, Math.cos(a - UP))), sz = mix(.35, 1.7, Math.pow(R(), 2.2)), x = Math.cos(a) * d, z = Math.sin(a) * d, y = land.ground(NEST.x + x, NEST.z + z) - top, k = R() * 6, g = new THREE.Vector3(), c = stone(a, y, R());
       cr.grid(9, 7, (u, v) => { const e = (u % 1) * 6.283, f = v * Math.PI; g.set(Math.sin(f) * Math.cos(e), Math.cos(f), Math.sin(f) * Math.sin(e)); let m = 9; for (let q = 0; q < 9; q++) { const n = new THREE.Vector3(cell(q, b), cell(q, b + 50) * .9 + (q === 0 ? 1 : 0), cell(q, b + 90)).normalize(), t = g.dot(n); if (t > .05) m = Math.min(m, mix(.62, .9, cell(b, q) + .5) / t); } m = Math.min(m, 1.25) * sz; return cr.vert(x + g.x * m * Math.cos(k) - g.z * m * Math.sin(k), y + g.y * m * .75 + sz * .15, z + g.x * m * Math.sin(k) + g.z * m * Math.cos(k), c); });
     }
-    yield; this.add(new THREE.Mesh(cr.geo(), rock), NEST.x, top, NEST.z); yield;
+    yield; this.add(new THREE.Mesh(yield* cr.geos(), rock), NEST.x, top, NEST.z); yield;
     const cs = shadow(shared, land, .55); cs.set(NEST.x - .3, NEST.z, 5.2, 68, (x, z) => land.height(x, z), .35); this.group.add(cs.mesh);
     // boet: grenar lagda runt, runt, med mjukt gräs i mitten
     const ns = new Shape(), A = new THREE.Vector3(), B = new THREE.Vector3();
@@ -139,7 +155,7 @@ export class Home {
     }
     ns.grid(8, 26, (u, v) => { const a = v * 6.283, r = u * .56; return ns.vert(Math.cos(a) * r, .13 + .16 * Math.pow(u, 2.2) + .012 * Math.sin(a * 9 + u * 20), Math.sin(a) * r, mix3([.15, .105, .05], [.07, .05, .03], R())); });
     for (let i = 0; i < 950; i++) { if (i % 90 === 0) yield; const a = R() * 6.283, r = Math.sqrt(R()) * .50, k = R() * 6.283, l = mix(.05, .13, R()), y = .145 + .16 * Math.pow(r / .62, 2.2); A.set(Math.cos(a) * r - Math.cos(k) * l, y, Math.sin(a) * r - Math.sin(k) * l); B.set(Math.cos(a) * r + Math.cos(k) * l, y + R() * .03, Math.sin(a) * r + Math.sin(k) * l); ns.stick(A, B, .0022, mix3([.42, .31, .14], [.25, .19, .08], R())); }
-    this.add(new THREE.Mesh(ns.geo(), lit(shared)), this.nest.x, top - .02, this.nest.z);
+    this.add(new THREE.Mesh(yield* ns.geos(), lit(shared)), this.nest.x, top - .02, this.nest.z);
     const n2 = shadow(shared, land, .5); n2.set(this.nest.x, this.nest.z, .85, 2.3, undefined, .05); this.group.add(n2.mesh);
     yield;
     // två ägg, vitaktiga med bruna fläckar
