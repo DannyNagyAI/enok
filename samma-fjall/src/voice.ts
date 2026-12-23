@@ -9,7 +9,7 @@ export const LINES = {
   ripa: [5, [[0, 'Och där går riporna.'], [1.78, 'Här på fjället är det mest ripa jag äter.']]],
   upp: [6.3, [[0, 'Nu ska du få se mitt berg.'], [2.16, 'Följ med, ända upp på Helags!'], [4.8, 'Det är en bit att flyga.']]],
   luft: [6.9, [[0, 'Känner du?'], [1.2, 'Varm luft stiger längs berget.'], [3.76, 'Då kan jag glida uppåt,'], [5.32, 'och behöver knappt flaxa.']]],
-  fint: [4.1, [[0, 'Åh, vad fint!'], [2.2, 'Fjällen är härliga.']]],
+  fint: [5.9, [[0, 'Åh, vad fint!'], [2, 'Fjällen är härliga.'], [3.75, 'Här finns så mycket att upptäcka!']]],
   topp: [7.4, [[0, 'Nu står vi högst upp på Helags.'], [2.87, 'Det finns inget högre berg i hela Sverige, söder om Lappland.']]],
   jakt: [5.3, [[0, 'Nu är jag hungrig.'], [1.68, 'Där nere på heden går riporna.'], [3.76, 'Häng med, så jagar vi!']]],
   miss: [3.5, [[0, 'Oj, den hann undan!'], [2.32, 'Vi försöker igen.']]],
@@ -20,6 +20,7 @@ export const LINES = {
   bly: [8.4, [[0, 'Och ibland finns det bly från jägares kulor kvar i maten.'], [4.32, 'Bly är giftigt.'], [6.32, 'Då orkar jag inte flyga lika högt.']]],
   forr: [6.7, [[0, 'En del jagar oss, fast det är förbjudet.'], [3.6, 'För hundra år sedan var vi nästan borta.']]],
   hopp: [9.4, [[0, 'Men så blev vi fridlysta.'], [2.4, 'Nu är vi ungefär sjuhundra par i Sverige.'], [5.28, 'Det går att hjälpa oss!'], [7.6, 'Tack för att du flög med mig.']]],
+  ut: [6.6, [[0, 'Nu är det din tur.'], [1.42, 'Gå ut och titta, lyssna och smyg.'], [4.75, 'Vilka djur bor nära dig?']]],
   gang: [6.1, [[0, 'Mina vingar är ungefär två meter breda.'], [3.69, 'Men på marken går jag lite vaggande.']]],
   dyk: [4.9, [[0, 'När jag dyker från skyn kan jag nå nästan tvåhundra kilometer i timmen.']]],
 } as const satisfies Record<string, readonly [number, readonly (readonly [number, string])[]]>;

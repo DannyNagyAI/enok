@@ -46,7 +46,7 @@ async function main() {
   // --- berättelsen: örnen talar bara när den har något att visa
   const sr = $('rost'), voice = new Voice(() => sound.voiceOut(), t => { sr.textContent = t; });
   // Resan: 0 hem till boet, 1 upp mot Helags, 2 på toppen, 3 jakten, 4 hem med maten, 5 det som hotar, 6 fri
-  let act = 0, air = 0, start = new THREE.Vector3(), leg = 0, gates = 0, dive = 0, slow = 1, slowT = 0; const goal = new THREE.Vector3(), THREAT: Line[] = ['hot', 'tag', 'ledning', 'bly', 'forr', 'hopp'], HED: [number, number] = [1300, 4400]; let feared = 0, halfway = false;
+  let act = 0, air = 0, start = new THREE.Vector3(), leg = 0, gates = 0, dive = 0, slow = 1, slowT = 0; const goal = new THREE.Vector3(), THREAT: Line[] = ['hot', 'tag', 'ledning', 'bly', 'forr', 'hopp', 'ut'], HED: [number, number] = [1300, 4400]; let feared = 0, halfway = false;
   const HOME: Line[] = ['bo', 'agg', 'ungar', 'lammel', 'ripa']; let queue: Line[] = [], gap = 0, told = 0, called = false, topT = -99, chat = 0, flown = 0, spot = '' as '' | 'bo' | 'topp' | 'mark', helped = false;
   const peak = new THREE.Vector3(184, 0, 1544); { let b = 0; for (let x = 90; x < 290; x += 6) for (let z = 1450; z < 1640; z += 6) { const h = land.ground(x, z); if (h > b) { b = h; peak.set(x, h, z); } } }
   const nestYaw = fl.homeYaw;
@@ -57,7 +57,7 @@ async function main() {
     if (l === 'upp') { act = 1; halfway = false; travel(peak.x, peak.y, peak.z); fl.home = peak; fl.homeYaw = Math.atan2(-(peak.x - NEST.x), -(peak.z - NEST.z)); fl.beenHome = false; }
     if (l === 'jakt') { act = 3; hunt.start(...HED); travel(HED[0], land.ground(...HED) + 40, HED[1], 17); fl.home = null; }
     if (l === 'fick') { act = 4; travel(NEST.x, NEST.y, NEST.z); fl.home = home.perch; fl.homeYaw = nestYaw; fl.beenHome = false; }
-    if (l === 'hot') hunt.done(); if (l === 'hopp') act = 6;
+    if (l === 'hot') hunt.done(); if (l === 'ut') act = 6;
   };
   hunt.onFlush = () => { sound.burst(); document.body.classList.remove('dykhjalp'); }; hunt.onCatch = () => { sound.grab(); slowT = calm.matches ? 0 : .75; tell('fick'); }; hunt.onMiss = () => tell('miss');
   fl.onLand = () => {
