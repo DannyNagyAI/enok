@@ -1,0 +1,8 @@
+Samma fjäll, ett projekt av Danne. Källor och licenser för landskapet:
+
+Höjder nära Helags: DEM(s) created by the Polar Geospatial Center from Maxar imagery. ArcticDEM Mosaics, version 4.1. CC BY 4.0.
+Höjder längre bort: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+Markfärg, sjöar och snöfläckar: Contains modified Copernicus Sentinel data 2022, 2024, 2025.
+
+Alla data är bearbetade för spelet.
+Data owners take no liability for this use of the data.

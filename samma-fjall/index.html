@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Samma fjäll</title>
+<meta name="description" content="Ett fjäll, en dag, tre liv. Ett spel av Danne.">
+<meta name="theme-color" content="#c99a82">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d9a07c'/%3E%3Cpath d='M2 26 13 9l5 7 3-4 9 14z' fill='%23413a55'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="/start-hog.webp" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="/start-bred.webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" as="fetch" crossorigin href="/data/hojd.bin">
+<link rel="preload" as="fetch" crossorigin href="/data/hojd_fjarran.bin">
+<link rel="preload" as="fetch" crossorigin href="/data/mark.webp">
+<link rel="preload" as="fetch" crossorigin href="/data/sol.webp">
+<link rel="preload" as="fetch" crossorigin href="/data/brus.webp">
+<link rel="preload" as="fetch" crossorigin href="/data/sol_fjarran.webp">
+<link rel="preload" as="fetch" crossorigin href="/data/mark_fjarran.webp">
+<link rel="preload" as="fetch" crossorigin href="/data/mask.webp">
+<link rel="preload" as="fetch" crossorigin href="/data/mask_fjarran.webp">
+<style>html{background:#c99a82 url(/start-hog.webp) center/cover}@media (orientation:landscape){html{background-image:url(/start-bred.webp)}}</style>
+</head>
+<body>
+<h1 class="dold">Samma fjäll</h1>
+<canvas id="fjall" tabindex="0" aria-label="Du är en kungsörn ovanför Helags. Dra med tummen, eller använd piltangenterna, för att svänga, stiga och dyka."></canvas>
+<svg id="hjalp" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="44"/><circle class="tumme" r="13"/></svg>
+<p id="fel" hidden>Fjället gick inte att ladda. Prova att ladda om sidan, eller öppna den i en nyare webbläsare.</p>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+/** All ljudbild skapas här, utan ljudfiler. Startar först vid tryck. */
+export class Sound {
+  private c?: AudioContext; private wind!: BiquadFilterNode; private wg!: GainNode; private low!: GainNode; private master!: GainNode; private air!: GainNode; private noise!: AudioBuffer; private wet!: GainNode;
+  private next = 7; private pad: GainNode[] = []; private padT = 0; private step = 0;
+  start() {
+    if (this.c) { void this.c.resume(); return; }
+    const A = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!A) return;
+    const c = this.c = new A(); void c.resume();
+    this.master = c.createGain(); this.master.gain.value = 0; this.master.gain.linearRampToValueAtTime(.8, c.currentTime + 3); this.master.connect(c.destination);
+    const n = this.noise = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = n.getChannelData(0); let b = 0;
+    for (let i = 0; i < d.length; i++) { b = b * .96 + (Math.random() * 2 - 1) * .2; d[i] = b; }
+    for (let i = 0; i < 4000; i++) { const t = i / 4000; d[i] = d[i] * t + d[d.length - 4000 + i] * (1 - t); }
+    const src = c.createBufferSource(); src.buffer = n; src.loop = true; src.loopEnd = 4 - 4000 / c.sampleRate; src.start();
+    this.wind = c.createBiquadFilter(); this.wind.type = 'bandpass'; this.wind.Q.value = .7; this.wg = c.createGain(); this.wg.gain.value = 0; src.connect(this.wind).connect(this.wg).connect(this.master);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170; this.low = c.createGain(); this.low.gain.value = 0; src.connect(lp).connect(this.low).connect(this.master);
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600; this.air = c.createGain(); this.air.gain.value = 0; src.connect(hp).connect(this.air).connect(this.master);
+    // fjällets rum: enkelt utklingande eko
+    const len = c.sampleRate * 3.5, ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const q = ir.getChannelData(ch); for (let i = 0; i < len; i++) q[i] = (Math.random() * 2 - 1) * Math.exp(-i / c.sampleRate * 1.7) * (i > 1500 ? 1 : 0); }
+    const rv = c.createConvolver(); rv.buffer = ir; this.wet = c.createGain(); this.wet.gain.value = .5; this.wet.connect(rv).connect(this.master);
+  }
+  pause(p: boolean) { if (this.c) void (p ? this.c.suspend() : this.c.resume()); }
+  flap(a: number) {
+    const c = this.c; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(230, t); f.frequency.exponentialRampToValueAtTime(560, t + .12); f.frequency.exponentialRampToValueAtTime(170, t + .34);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * a, t + .09); g.gain.exponentialRampToValueAtTime(.001, t + .38); s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 2, .45);
+  }
+  /** Ljungpipare: en ensam, klagande vissling långt bort. */
+  private plover() {
+    const c = this.c!, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + .05, p = c.createStereoPanner(), f = 1980 + Math.random() * 90;
+    p.pan.value = Math.random() * 1.6 - .8; o.frequency.setValueAtTime(f * .97, t); o.frequency.linearRampToValueAtTime(f * 1.04, t + .13); o.frequency.linearRampToValueAtTime(f * .93, t + .62);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022, t + .1); g.gain.setValueAtTime(.022, t + .35); g.gain.linearRampToValueAtTime(0, t + .66);
+    o.connect(g).connect(p); p.connect(this.wet); p.connect(this.master); o.start(t); o.stop(t + .7);
+  }
+  /** Glesa, långa toner som följer höjden. */
+  private tone(f: number, g0: number) {
+    const c = this.c!, g = c.createGain(), t = c.currentTime, lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = f * 3;
+    for (const [m, d, a] of [[1, -3, 1], [1, 4, 1], [2, 0, .25]]) { const o = c.createOscillator(), q = c.createGain(); o.type = 'triangle'; o.frequency.value = f * m; o.detune.value = d; q.gain.value = a; o.connect(q).connect(lp); o.start(t); o.stop(t + 13); }
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(g0, t + 4.5); g.gain.linearRampToValueAtTime(0, t + 12.5); lp.connect(g); g.connect(this.master); g.connect(this.wet); void this.pad;
+  }
+  update(dt: number, speed: number, agl: number, lift: number, alt: number) {
+    const c = this.c; if (!c || c.state !== 'running') return; const t = c.currentTime, k = Math.min(1, Math.max(0, (speed - 12) / 44));
+    this.wind.frequency.setTargetAtTime(260 + k * k * 1500, t, .15); this.wg.gain.setTargetAtTime(.10 + k * 1.1, t, .15); this.low.gain.setTargetAtTime(.22 + Math.max(0, lift) * .05 + k * .5, t, .4);
+    this.air.gain.setTargetAtTime(.02 + k * .22 + Math.max(0, 1 - agl / 25) * .22, t, .15);
+    this.next -= dt; if (this.next < 0) { this.next = 14 + Math.random() * 22; if (agl < 420) this.plover(); }
+    this.padT -= dt; if (this.padT < 0) {
+      this.padT = 6.5; const S = [146.83, 220, 164.81, 246.94, 196, 293.66, 185, 220], hi = alt > 1650 ? 2 : 1;
+      this.tone(S[this.step++ % S.length] * hi, .020); if (this.step % 4 === 1) this.tone(73.42, .035);
+    }
+  }
+}

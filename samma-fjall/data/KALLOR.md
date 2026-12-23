@@ -1,0 +1,22 @@
+# Källor och licenser
+
+Allt gäller en ruta runt Helags topp, i UTM 33N (EPSG:32633) med mitten i 370400 E, 6979000 N.
+
+| Fil | Innehåll | Källa | Licens |
+|---|---|---|---|
+| `hojd_arcticdem_10m_dm.tif` | Höjd, 24 x 24 km, 10 m, decimeter över ellipsoiden | [ArcticDEM Mosaics v4.1](https://www.pgc.umn.edu/data/arcticdem/), Polar Geospatial Center | CC BY 4.0 |
+| `hojd_copernicus_50m_dm.tif` | Höjd, 88 x 88 km, 50 m, decimeter över havet | [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/), ESA | Fri licens med krav på källtext |
+| `sentinel2_host*.tif` | Markfärg och vatten, 7 sept 2022 | [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/), ESA | Fri och öppen, källtext krävs |
+| `sentinel2_sommar.tif`, `sentinel2_snorik.tif` | Snöfläckar, 13 juli 2024 och 12 juli 2025 | Som ovan | Som ovan |
+
+Källtexterna följer med spelet i `public/KALLOR.txt`.
+
+## Vad som är riktigt och vad som är målat
+
+- Bergens form är mätdata utan överdriven höjd. Högsta punkten i spelet är 1 794 m, mot cirka 1 797 m i verkligheten, eftersom höjden är ett medelvärde per ruta.
+- Sjöar, snöfläckar och var marken är grön, roströd eller stenig följer satellitbilderna. Själva kulörerna är en egen palett.
+- Snön är hämtad från juli medan höstfärgerna är från september. Det är ett konstnärligt val.
+- Markfärg och snö utanför den närmaste rutan (16 x 16 km) är uppskattade ur höjd och lutning.
+- Solen står i 287 grader, 11,5 grader över horisonten, och är vald för ljusets skull.
+
+Lantmäteriets höjddata är finare men kräver ett konto. De kan ersätta ArcticDEM senare.

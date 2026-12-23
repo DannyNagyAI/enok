@@ -1,0 +1,29 @@
+/** En tumme var som helst på skärmen, eller tangentbord. */
+export class Input {
+  x = 0; y = 0; used = false; onFirst: () => void = () => {};
+  private id = -1; private ox = 0; private oy = 0; private tx = 0; private ty = 0; private keys = new Set<string>();
+  constructor(el: HTMLElement) {
+    const first = () => { if (!this.used) { this.used = true; this.onFirst(); } };
+    el.addEventListener('pointerdown', e => { if (this.id !== -1) return; this.id = e.pointerId; this.ox = e.clientX; this.oy = e.clientY; this.tx = this.ty = 0; try { el.setPointerCapture(e.pointerId); } catch { /* syntetiska tryck */ } first(); });
+    el.addEventListener('pointermove', e => {
+      if (e.pointerId !== this.id) return;
+      const R = Math.min(110, Math.min(innerWidth, innerHeight) * .24);
+      let dx = e.clientX - this.ox, dy = e.clientY - this.oy; const d = Math.hypot(dx, dy);
+      if (d > R) { this.ox += dx * (1 - R / d); this.oy += dy * (1 - R / d); dx *= R / d; dy *= R / d; } // navet följer med tummen
+      const c = (v: number) => Math.sign(v) * Math.pow(Math.min(1, Math.max(0, Math.abs(v) / R - .05) / .95), 1.25);
+      this.tx = c(dx); this.ty = -c(dy);
+    });
+    const end = (e: PointerEvent) => { if (e.pointerId === this.id) { this.id = -1; this.tx = this.ty = 0; } };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    const K = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space'];
+    addEventListener('keydown', e => { if (K.includes(e.code)) { e.preventDefault(); this.keys.add(e.code); first(); } });
+    addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); this.id = -1; this.tx = this.ty = 0; });
+  }
+  update(dt: number) {
+    const k = (a: string, b: string) => (this.keys.has(a) || this.keys.has(b) ? 1 : 0);
+    let x = this.tx + k('ArrowRight', 'KeyD') - k('ArrowLeft', 'KeyA'), y = this.ty + Math.max(k('ArrowUp', 'KeyW'), k('Space', 'Space')) - k('ArrowDown', 'KeyS');
+    x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y));
+    const f = 1 - Math.exp(-7 * dt); this.x += (x - this.x) * f; this.y += (y - this.y) * f;
+  }
+}
