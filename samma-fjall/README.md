@@ -2,7 +2,7 @@
 
 Samma svenska fjäll, samma dag, tre liv: lämmel, fjällräv och kungsörn. Ett projekt av Danne.
 
-**Nu: steg 1b.** Fjället och örnen, som flyger fritt, landar, går och berättar vid sitt bo.
+**Nu: steg 1c.** Örnen flyger hem till boet, upp på Helags, jagar ripa på heden och berättar vid boet vad som hotar den. Allt den säger syns som text i samma takt.
 
 ## Kör
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Dra med en tumme var som helst, eller använd piltangenter eller WASD. Uppåt stiger, nedåt dyker. Dyk nära marken för att landa. På marken går örnen dit man drar, och ett kort tryck (eller mellanslag) lyfter. Guldfröna i början visar vägen till boet.
+Dra med en tumme var som helst, eller använd piltangenter eller WASD. Uppåt stiger, nedåt dyker. Dyk nära marken för att landa. På marken går örnen dit man drar, och ett kort tryck (eller mellanslag) lyfter. Guldfröna visar vägen hela tiden: till boet, upp på Helags, ner till riporna och hem igen.
 
 ## Så hänger det ihop
 
@@ -22,6 +22,8 @@ Dra med en tumme var som helst, eller använd piltangenter eller WASD. Uppåt st
 - `src/eagle.ts` örnens form och vingar, `src/flight.ts` hur den flyger
 - `src/props.ts` klippan, boet, äggen, ungarna, lämlarna och riporna
 - `src/voice.ts` örnens röst och näbbens rörelse. Texterna står där, ljudfilerna i `public/rost/` (en syntetisk röst från ElevenLabs)
+- `src/text.ts` texten på skärmen, som lyser upp ord för ord med rösten (typsnitt: Nunito, SIL OFL)
+- `src/jakt.ts` ripjakten, `src/tankar.ts` bilderna som ritas i skyn när örnen berättar om hoten
 - `src/start.ts` laddningsbilden. Linjen är Helags kam ur höjddatan, och örnen flyger så långt som datan har kommit
 - `src/quality.ts` sänker och höjer kvaliteten efter uppmätt bildtid
 - [`FAKTA.md`](FAKTA.md) kontrollerade djurfakta

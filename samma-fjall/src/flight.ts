@@ -20,9 +20,12 @@ export class Flight {
   /** Örnens landningsplats hemma: dit hittar den själv när man flyger nära. */
   home: THREE.Vector3 | null = null; homeYaw = 0; beenHome = false; atHome = false; block: Spot | null = null;
   onLand: () => void = () => {}; onLift: () => void = () => {}; onStep: () => void = () => {};
+  /** Dit bär vinden: ett långt mål som luften hjälper till med, om man flyger ditåt. */ guide: THREE.Vector3 | null = null;
+  /** Bytet man är på väg mot. Örnen siktar själv de sista metrarna. */ prey: THREE.Vector3 | null = null; preyPull = 1;
+  /** Under jakten landar man inte av misstag. */ noLand = false; carry = false; /** medvindens styrka */ tailwind = 9;
   mouth = 0; gaze: THREE.Vector3 | null = null;
   private T = 1; private tt = 0; private p0 = new THREE.Vector3(); private v0 = new THREE.Vector3(); private p1 = new THREE.Vector3(); private y0 = 0; private y1 = 0; private pit0 = 0;
-  private clear = 1; private cool = 0; private low = 0; private edge = 0; private step = 0; private wing = 0; private legs = 0; private stand = 0; private crouch = 0; private gy = 0; private gp = 0; private gt = 0; private tiltP = 0; private tiltR = 0;
+  private push = 0; private clear = 1; private cool = 0; private low = 0; private edge = 0; private step = 0; private wing = 0; private legs = 0; private stand = 0; private crouch = 0; private gy = 0; private gp = 0; private gt = 0; private tiltP = 0; private tiltR = 0;
   onFlap: (a: number) => void = () => {};
   dir = new THREE.Vector3(); quat = new THREE.Quaternion();
   pose: Pose = { flap: 0, amp: 0, fold: 0, turn: 0, lookYaw: 0, lookPitch: 0, tail: 0, load: 0, time: 0, stand: 0, wing: 0, legs: 0, step: 0, walk: 0, crouch: 0, mouth: 0 };
@@ -52,7 +55,7 @@ export class Flight {
     this.T = clamp(2.1 * this.p0.distanceTo(this.p1) / Math.max(this.speed, 14), 1.7, 6); this.y0 = this.yaw; this.y1 = this.y0 + Math.atan2(Math.sin(yaw - this.y0), Math.cos(yaw - this.y0)); this.pit0 = this.pitch;
   }
   private seek(dt: number, iy: number) {
-    this.cool -= dt; if (this.cool > 0) return; const P = this.pos, H = this.home;
+    this.cool -= dt; if (this.cool > 0 || this.noLand) { this.low = 0; return; } const P = this.pos, H = this.home;
     if (H) {
       const dx = H.x - P.x, dz = H.z - P.z, d = Math.hypot(dx, dz), dy = P.y - H.y, to = Math.atan2(-dx, -dz), off = Math.abs(Math.atan2(Math.sin(to - this.yaw), Math.cos(to - this.yaw)));
       if (d < 135 && d > 22 && dy > -22 && dy < 85 && off < .95 && iy < (this.beenHome ? -.12 : .3)) { this.atHome = true; this.begin(H.x, H.z, this.homeYaw); return; }
@@ -118,19 +121,27 @@ export class Flight {
     if (this.mode === 'luft') this.seek(dt, iy);
     if (this.mode === 'landar') this.landing(dt, iy); else if (this.mode !== 'luft') this.onGround(dt, ix, iy, time);
     if (this.mode !== 'luft') { this.body(time); this.e.set(this.pitch + this.tiltP * this.stand, this.yaw, -this.bank + this.tiltR * this.stand); this.quat.setFromEuler(this.e); return; }
-    this.clear = Math.min(1, this.clear + dt / 2.2); this.stand = damp(this.stand, 0, 7, dt); this.legs = damp(this.legs, 0, 3.2, dt); if (this.legs < .02) this.legs = 0; this.wing = damp(this.wing, 0, 12, dt); this.crouch = damp(this.crouch, 0, 14, dt); this.walk = 0; this.tiltP = damp(this.tiltP, 0, 5, dt); this.tiltR = damp(this.tiltR, 0, 5, dt);
+    this.clear = Math.min(1, this.clear + dt / 2.2); this.stand = damp(this.stand, 0, 7, dt); const claw = this.prey && this.prey.distanceTo(P) < 22 ? 1 : this.carry ? .72 : 0; this.legs = damp(this.legs, claw, claw ? 5 : 3.2, dt); if (this.legs < .02) this.legs = 0; this.wing = damp(this.wing, 0, 12, dt); this.crouch = damp(this.crouch, 0, 14, dt); this.walk = 0; this.tiltP = damp(this.tiltP, 0, 5, dt); this.tiltR = damp(this.tiltR, 0, 5, dt);
     // världens kant: vinden vänder dig mjukt hemåt
     const edge = Math.max(Math.abs(P.x), Math.abs(P.z)), out = ss(6700, 7700, edge);
     if (out > 0) {
       const want = Math.atan2(P.x, P.z), d = Math.atan2(Math.sin(want - this.yaw), Math.cos(want - this.yaw));
       ix = ix * (1 - out) + clamp(-d * 1.4, -1, 1) * out;
     }
+    if (this.prey) {
+      const q = this.prey, dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz), o = Math.atan2(-dx, -dz) - this.yaw, off = Math.atan2(Math.sin(o), Math.cos(o));
+      const k = ss(95, 28, d) * ss(1.5, .9, Math.abs(off)) * this.preyPull * .85; if (k > 0) { ix = mix(ix, clamp(-off * 2.6, -1, 1), k); const e = Math.atan2(q.y + .5 - P.y, d); iy = mix(iy, clamp((e + .05) / (e > 0 ? .62 : .84), -1, .8), k); }
+    }
     // luta: kroppen rullar före svängen
     const bankT = clamp(ix, -1, 1) * 1.08, w = 4.1;
     this.bankV += ((bankT - this.bank) * w * w - this.bankV * 2 * w * .86) * dt; this.bank += this.bankV * dt;
 
     const h = L.ground(P.x, P.z); this.agl = P.y - h;
-    const up = this.uplift(P.x, P.y, P.z, h);
+    let up = this.uplift(P.x, P.y, P.z, h), push = 0;
+    if (this.guide) { // luften längs berget bär den som flyger åt rätt håll
+      const g = this.guide, gx = g.x - P.x, gz = g.z - P.z, d = Math.hypot(gx, gz), f = ss(.35, .85, -(gx * Math.sin(this.yaw) + gz * Math.cos(this.yaw)) / (d || 1)) * ss(60, 260, d);
+      push = this.tailwind * f * ss(8, 40, this.agl); up = Math.max(up, clamp((g.y + 34 - P.y) / Math.max(d - 160, 60) * (this.speed + push), 0, 11) * f * ss(-.55, -.1, iy));
+    }
     const jolt = Math.sin(time * 2.3) * Math.sin(time * 3.7 + 1) * .5; this.jolt = damp(this.jolt, jolt * clamp(Math.abs(up) * .12 + .12, 0, .6), 4, dt);
     this.lift = damp(this.lift, up, 1.3, dt);
 
@@ -168,7 +179,7 @@ export class Flight {
     const rate = G * Math.tan(clamp(this.bank, -1.2, 1.2)) / Math.max(this.speed, 18) * 1.35;
     this.yaw -= rate * dt;
     this.dir.set(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
-    P.addScaledVector(this.dir, this.speed * dt); P.y += (this.lift + this.jolt * 1.2) * dt;
+    P.addScaledVector(this.dir, this.speed * dt); this.push = damp(this.push, push, .8, dt); P.x += this.dir.x * this.push * dt; P.z += this.dir.z * this.push * dt; P.y += (this.lift + this.jolt * 1.2) * dt;
     const floor = L.ground(P.x, P.z) + mix(STAND, 2.4, this.clear); if (P.y < floor) { P.y = damp(P.y, floor + .2, 14, dt); this.pitch = Math.max(this.pitch, .05); this.pitchV = Math.max(0, this.pitchV); }
 
     // kroppsspråk

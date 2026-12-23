@@ -3,13 +3,13 @@ import { COMMON, FRAG, NEST_AT } from './glsl';
 import type { Land, Shared } from './data';
 
 /* Boet på klippan, minnet av våren, och maten som springer nedanför. Mått i meter. */
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix3 = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-class Shape {
+export class Shape {
   p: number[] = []; c: number[] = []; ix: number[] = [];
   vert(x: number, y: number, z: number, c: V3) { this.p.push(x, y, z); this.c.push(...c); return this.p.length / 3 - 1; }
   grid(nu: number, nv: number, f: (u: number, v: number) => number) {
@@ -28,7 +28,7 @@ class Shape {
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('aC', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.ix); g.computeVertexNormals(); return g; }
 }
 
-function lit(shared: Shared, o: { flat?: boolean; fur?: number } = {}) {
+export function lit(shared: Shared, o: { flat?: boolean; fur?: number } = {}) {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide, uniforms: { ...shared, uGlow: { value: 0 } },
     vertexShader: COMMON + /* glsl */ `attribute vec3 aC; varying vec3 vC, vN, vW, vO; varying float vL;
@@ -80,10 +80,11 @@ function cragY(dx: number, dz: number) {
 }
 const LEAN: [number, number] = [.95, .55]; // boets plats på platån
 
-type Beast = { mesh: THREE.Mesh; sh: ReturnType<typeof shadow>; x: number; z: number; yaw: number; to: [number, number]; run: number; wait: number; hide: number; ph: number; v: number };
+export type Beast = { mesh: THREE.Mesh; sh: ReturnType<typeof shadow>; x: number; z: number; yaw: number; to: [number, number]; run: number; wait: number; hide: number; ph: number; v: number };
 
 export class Home {
   group = new THREE.Group(); nest = new THREE.Vector3(); perch = new THREE.Vector3(); food = new THREE.Vector3();
+  /** Jakten styr riporna själv när de är i luften. */ air = false; /** hur långt bort djuren syns */ reach = 160;
   /** 0 höst, 1 äggen i mars, 2 ungarna i maj */ memory = 0;
   lemmings: Beast[] = []; grouse: Beast[] = [];
   private eggs: THREE.Mesh; private chicks: THREE.Mesh[] = []; private e = 0; private c = 0; private r = rnd(4711); private at = new THREE.Vector2(); private sunDir = new THREE.Vector3();
@@ -177,10 +178,10 @@ export class Home {
     b.sh.set(b.x, b.z, grouse ? .10 : .045, grouse ? .95 : .26, undefined, .01);
   }
   update(dt: number, time: number, cam: THREE.Vector3, eagle: THREE.Vector3, down: boolean) {
-    const near = Math.hypot(cam.x - NEST.x, cam.z - NEST.z) < 3500, b = this.far(cam.x, cam.z) < 160 && cam.y - this.land.height(cam.x, cam.z) < 160;
-    for (const m of this.group.children) m.visible = near;
+    const near = Math.hypot(cam.x - NEST.x, cam.z - NEST.z) < 3500, b = this.far(cam.x, cam.z) < this.reach && cam.y - this.land.height(cam.x, cam.z) < this.reach;
+    for (const m of this.group.children) m.visible = near && !(this.air && this.grouse.some(b => b.mesh === m || b.sh.mesh === m));
     for (const l of this.lemmings) if (b) this.live(l, dt, time, eagle, down, false); else l.mesh.visible = l.sh.mesh.visible = false;
-    for (const l of this.grouse) if (b) this.live(l, dt, time, eagle, down, true); else l.mesh.visible = l.sh.mesh.visible = false;
+    if (!this.air) for (const l of this.grouse) if (b) this.live(l, dt, time, eagle, down, true); else l.mesh.visible = l.sh.mesh.visible = false;
     this.e += ((this.memory === 1 ? 1 : 0) - this.e) * (1 - Math.exp(-2.6 * dt)); this.c += ((this.memory === 2 ? 1 : 0) - this.c) * (1 - Math.exp(-2.6 * dt));
     this.eggs.visible = this.e > .02; this.eggs.scale.setScalar(1); this.eggs.position.y = NEST.y - .02 - (1 - this.e) * .09; ((this.eggs.material as THREE.ShaderMaterial).uniforms.uGlow).value = 1;
     this.chicks.forEach((m, i) => { m.visible = this.c > .02; const h = Math.max(0, Math.sin(time * 5.2 + i * 2.4)) * .5 + .5 * Math.sin(time * 1.7 + i); m.position.y = NEST.y + .115 - (1 - this.c) * .26 + h * .012; m.rotation.set(.16 + h * .13, (i ? .5 : -.2) + 2.4 + Math.sin(time * 1.1 + i * 2) * .4, Math.sin(time * 2.3 + i) * .06, 'YXZ'); });

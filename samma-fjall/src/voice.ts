@@ -1,30 +1,42 @@
 /** Örnens röst. Varje replik är en egen liten fil som hämtas först när spelet är igång. */
+/** Nyckel: [längd i sekunder, [när frasen börjar, det som sägs]]. Texten på skärmen följer samma tider. */
 export const LINES = {
-  hem: [4.4, 'Där borta på klippan har jag mitt bo. Kom, så flyger vi hem.'],
-  bo: [8.4, 'Välkommen hem till mig. Jag är en kungsörn. Det här boet har vi byggt av grenar och ris, högt uppe på en klippa.'],
-  agg: [8.3, 'Jag minns i våras. Då låg det två ägg här. Vi ruvade dem i sex veckor, i både snö och blåst.'],
-  ungar: [11.2, 'Sedan kom ungarna. Vita och duniga, och alltid hungriga! Efter tio veckor kunde de flyga. Nu är det höst, och boet är tomt.'],
-  lammel: [8.1, 'Titta, där nere springer en lämmel! De år då det finns många lämlar och sorkar, då klarar sig fler örnungar.'],
-  ripa: [5, 'Och där går riporna. Här på fjället är det mest ripa jag äter.'],
-  topp: [7.4, 'Nu står vi högst upp på Helags. Det finns inget högre berg i hela Sverige, söder om Lappland.'],
-  gang: [6.1, 'Mina vingar är ungefär två meter breda. Men på marken går jag lite vaggande.'],
-  dyk: [4.9, 'När jag dyker från skyn kan jag nå nästan tvåhundra kilometer i timmen.'],
-} as const;
+  hem: [4.4, [[0, 'Där borta på klippan har jag mitt bo.'], [2.6, 'Kom, så flyger vi hem.']]],
+  bo: [8.4, [[0, 'Välkommen hem till mig.'], [2.05, 'Jag är en kungsörn.'], [3.63, 'Det här boet har vi byggt av grenar och ris,'], [6.77, 'högt uppe på en klippa.']]],
+  agg: [8.3, [[0, 'Jag minns i våras.'], [1.7, 'Då låg det två ägg här.'], [4.27, 'Vi ruvade dem i sex veckor,'], [6.51, 'i både snö och blåst.']]],
+  ungar: [11.2, [[0, 'Sedan kom ungarna.'], [1.93, 'Vita och duniga, och alltid hungriga!'], [5.78, 'Efter tio veckor kunde de flyga.'], [8.46, 'Nu är det höst, och boet är tomt.']]],
+  lammel: [8.1, [[0, 'Titta, där nere springer en lämmel!'], [2.84, 'De år då det finns många lämlar och sorkar,'], [5.94, 'då klarar sig fler örnungar.']]],
+  ripa: [5, [[0, 'Och där går riporna.'], [1.78, 'Här på fjället är det mest ripa jag äter.']]],
+  upp: [6.3, [[0, 'Nu ska du få se mitt berg.'], [2.16, 'Följ med, ända upp på Helags!'], [4.8, 'Det är en bit att flyga.']]],
+  luft: [6.9, [[0, 'Känner du?'], [1.2, 'Varm luft stiger längs berget.'], [3.76, 'Då kan jag glida uppåt,'], [5.32, 'och behöver knappt flaxa.']]],
+  topp: [7.4, [[0, 'Nu står vi högst upp på Helags.'], [2.87, 'Det finns inget högre berg i hela Sverige, söder om Lappland.']]],
+  jakt: [5.3, [[0, 'Nu är jag hungrig.'], [1.68, 'Där nere på heden går riporna.'], [3.76, 'Häng med, så jagar vi!']]],
+  miss: [3.5, [[0, 'Oj, den hann undan!'], [2.32, 'Vi försöker igen.']]],
+  fick: [4.3, [[0, 'Där!'], [.96, 'Tack, lilla ripa.'], [2.48, 'Nu flyger vi hem och äter.']]],
+  hot: [7.1, [[0, 'Så, nu är jag mätt.'], [2.32, 'Vill du veta vad som hotar mig?'], [4.56, 'Det mesta är sådant som människor gör.']]],
+  tag: [7.4, [[0, 'När ett djur har blivit påkört vid järnvägen'], [2.88, 'vill jag gärna äta av det.'], [4.96, 'Då hinner jag inte alltid undan för tåget.']]],
+  ledning: [5.6, [[0, 'Kraftledningar är också farliga.'], [2.64, 'Flyger jag in i en, kan det gå riktigt illa.']]],
+  bly: [8.4, [[0, 'Och ibland finns det bly från jägares kulor kvar i maten.'], [4.32, 'Bly är giftigt.'], [6.32, 'Då orkar jag inte flyga lika högt.']]],
+  forr: [6.7, [[0, 'En del jagar oss, fast det är förbjudet.'], [3.6, 'För hundra år sedan var vi nästan borta.']]],
+  hopp: [9.4, [[0, 'Men så blev vi fridlysta.'], [2.4, 'Nu är vi ungefär sjuhundra par i Sverige.'], [5.28, 'Det går att hjälpa oss!'], [7.6, 'Tack för att du flög med mig.']]],
+  gang: [6.1, [[0, 'Mina vingar är ungefär två meter breda.'], [3.69, 'Men på marken går jag lite vaggande.']]],
+  dyk: [4.9, [[0, 'När jag dyker från skyn kan jag nå nästan tvåhundra kilometer i timmen.']]],
+} as const satisfies Record<string, readonly [number, readonly (readonly [number, string])[]]>;
 export type Line = keyof typeof LINES;
 
 export class Voice {
   line: Line | null = null; t = 0; mouth = 0;
-  private buf = new Map<Line, AudioBuffer>(); private src?: AudioBufferSourceNode; private gain?: GainNode; private an?: AnalyserNode; private a = new Float32Array(512); private asked = false;
+  private buf = new Map<Line, AudioBuffer>(); private src?: AudioBufferSourceNode; private gain?: GainNode; private an?: AnalyserNode; private a = new Float32Array(512); private asked = false; private t0 = 0;
   constructor(private audio: () => { c: AudioContext; out: AudioNode } | null, private say: (s: string) => void) {}
   preload() {
     const A = this.audio(); if (!A || this.asked) return; this.asked = true;
     void (async () => { for (const k of Object.keys(LINES) as Line[]) try { const r = await fetch(`${import.meta.env.BASE_URL}rost/${k}.mp3`); if (r.ok) this.buf.set(k, await A.c.decodeAudioData(await r.arrayBuffer())); } catch { /* spelet går utan röst */ } })();
   }
   play(k: Line) {
-    this.stop(); this.line = k; this.t = 0; this.say(LINES[k][1]);
+    this.stop(); this.line = k; this.t = 0; this.say(LINES[k][1].map(p => p[1]).join(' '));
     const A = this.audio(), b = this.buf.get(k); if (!A || !b) return;
     this.an ??= A.c.createAnalyser(); this.an.fftSize = 512;
-    const s = this.src = A.c.createBufferSource(), g = this.gain = A.c.createGain(); s.buffer = b; g.gain.value = 1.15; s.connect(g).connect(this.an); g.connect(A.out); s.start();
+    const s = this.src = A.c.createBufferSource(), g = this.gain = A.c.createGain(); s.buffer = b; g.gain.value = 1.15; s.connect(g).connect(this.an); g.connect(A.out); s.start(); this.t0 = A.c.currentTime;
   }
   stop() {
     this.line = null; const s = this.src, g = this.gain; this.src = undefined; if (!s || !g) return;
@@ -34,7 +46,8 @@ export class Voice {
   update(dt: number) {
     let m = 0;
     if (this.line) {
-      this.t += dt; if (this.t > LINES[this.line][0] + .1) { this.line = null; this.src = undefined; }
+      const c = this.src?.context; this.t = c && c.state === 'running' ? c.currentTime - this.t0 : this.t + dt; // ljudets egen klocka, så att text och bild håller takten även när bilden hackar
+      if (this.t > LINES[this.line][0] + .1) { this.line = null; this.src = undefined; }
       else if (this.src && this.an) { this.an.getFloatTimeDomainData(this.a); let e = 0; for (const v of this.a) e += v * v; m = Math.min(1, Math.max(0, Math.sqrt(e / this.a.length) * 6.5 - .05)); }
       else m = Math.max(0, Math.sin(this.t * 17) * .5 + Math.sin(this.t * 7.3) * .5) * (Math.sin(this.t * 1.9) > -.75 ? .9 : 0);
     }

@@ -28,6 +28,20 @@ Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23. Rä
 | Lämlar framme i dagsljus | Mest nattaktiva, men syns på dagen under goda lämmelår | Artfakta, SLU |
 | Riporna är bruna med vit buk och vita, fjäderklädda ben | Dalripa: brun ovansida, vit undersida och fjäderklädda tår under sensommaren. Blir vit från september | [Wikipedia](https://sv.wikipedia.org/wiki/Dalripa) |
 
+## Resan, jakten och hoten (steg 1c)
+
+| Örnen säger eller spelet visar | Fakta | Källa |
+|---|---|---|
+| "Varm luft stiger längs berget. Då kan jag glida uppåt" | Glidflyger gärna. Själva förklaringen om uppvind är allmän flygkunskap och inte hämtad ur en örnkälla | Naturhistoriska riksmuseet |
+| Örnen jagar ripa på heden | Ripor är vanliga byten, och huvudfödan i fjällen | Naturhistoriska riksmuseet, Kungsörn Sverige |
+| "Det mesta är sådant som människor gör" | Av 503 undersökta kungsörnar från 1993 till 2011 hade minst 72 procent dött av mänsklig aktivitet | [Sveriges Radio, 2012](https://www.sverigesradio.se/artikel/5214859) |
+| Tåget: örnen hinner inte alltid undan när den äter | Blir ofta påkörda av tåg eller bil när de äter kadaver vid spår och vägar | Sveriges Radio, 2012 |
+| "Kraftledningar är också farliga" | Trafik, kraftledningar och skogsbruk hotar örnarna. Kollision med luftledning är en av de vanliga dödsorsakerna | Naturhistoriska riksmuseet, Sveriges Radio, 2012 |
+| Bly från jägares kulor. "Då orkar jag inte flyga lika högt" | Örnar som får i sig bly ur slaktrester flyger mindre och lägre (studie vid SLU) | [Sveriges Radio, 2017](https://www.sverigesradio.se/artikel/6677517) |
+| "En del jagar oss, fast det är förbjudet" | Viss förföljelse förekommer fortfarande | Naturhistoriska riksmuseet |
+| "För hundra år sedan var vi nästan borta. Men så blev vi fridlysta" | Få fanns kvar i början av 1900-talet. Fridlyst 1924 | Naturhistoriska riksmuseet |
+| "Ungefär sjuhundra par i Sverige" | Cirka 700 par totalt | Naturhistoriska riksmuseet |
+
 **Inte bekräftat i någon svensk källa än:** att äggen är brunfläckiga, att små ungar har vitt dun och att örnen går vaggande. Uppgifterna är allmänt spridda, men ska kontrolleras innan spelet släpps.
 
 Bra att veta inför steg 2 och 3:
@@ -48,6 +62,8 @@ Bra att veta inför steg 2 och 3:
 - Örnen talar. Allt den säger ska ändå stämma.
 - Boklippan är påhittad och finns inte i höjddatan. Vi visar inte var riktiga örnbon ligger.
 - Äggen och ungarna är örnens minne av våren och syns bara medan den berättar. Själva spelet utspelar sig på hösten.
+- Riporna ritas större på håll så att man hinner se dem, och den jagade ripan håller sig inom räckhåll. Jakten visas utan blod.
+- Medvinden mellan målen är starkare än i verkligheten, så att resan upp på Helags tar ungefär en och en halv minut.
 - Lämlar och ripor flyr inte från örnen när den sitter vid boet.
 
 - Uppvindarna är starkare än i verkligheten och syns som svävande frön.

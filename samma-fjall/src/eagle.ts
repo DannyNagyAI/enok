@@ -147,6 +147,10 @@ function geometry() {
   g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('aC', new THREE.Float32BufferAttribute(B.c, 3));
   g.setAttribute('aB', new THREE.Float32BufferAttribute(B.b, 3)); g.setAttribute('aW', new THREE.Float32BufferAttribute(B.w, 3));
   g.setAttribute('aF', new THREE.Float32BufferAttribute(B.f, 4)); g.setIndex(B.ix); g.computeVertexNormals();
+  { // sy ihop skarvarna: punkter på samma ställe i samma kroppsdel delar normal
+    const p = g.attributes.position, n = g.attributes.normal, m = new Map<string, number[]>(); for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 2e4)).join() + '|' + B.f[i * 4 + 2]; const l = m.get(k); if (l) l.push(i); else m.set(k, [i]); }
+    const a = new THREE.Vector3(), b = new THREE.Vector3(); for (const l of m.values()) if (l.length > 1) { const all = l.map(i => new THREE.Vector3().fromBufferAttribute(n, i)); l.forEach((i, q) => { a.set(0, 0, 0); for (const v of all) if (b.copy(v).dot(all[q]) > .1) a.add(v); a.normalize(); n.setXYZ(i, a.x, a.y, a.z); }); }
+  }
   return g;
 }
 

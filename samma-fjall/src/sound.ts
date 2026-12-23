@@ -35,6 +35,15 @@ export class Sound {
   }
   tramp() { this.puff(1500 + Math.random() * 900, 700, .16, .07); }
   thud() { this.puff(260, 70, .9, .22, 'lowpass'); this.puff(1800, 600, .3, .16); }
+  /** Ripor som smattrar upp ur ljungen. */
+  burst() { for (let i = 0; i < 16; i++) setTimeout(() => this.puff(520 + Math.random() * 300, 260, .34 * (1 - i / 20), .05), i * 46 + Math.random() * 14); }
+  /** Klorna tar, dunet yr. */
+  grab() { this.puff(1400, 260, .7, .16); this.puff(180, 60, .8, .2, 'lowpass'); }
+  /** En mjuk klang när man flyger genom de gyllene fröna. */
+  chime(n: number) {
+    const c = this.c; if (!c) return; const t = c.currentTime, S = [587.33, 659.26, 739.99, 880, 987.77, 1174.66];
+    for (const [k, d, v] of [[0, 0, .05], [2, .11, .035]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = S[(n + k) % 6]; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(v, t + d + .02); g.gain.exponentialRampToValueAtTime(.0005, t + d + 1.5); o.connect(g); g.connect(this.master); g.connect(this.wet); o.start(t + d); o.stop(t + d + 1.6); }
+  }
   /** Ljungpipare: en ensam, klagande vissling långt bort. */
   private plover() {
     const c = this.c!, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + .05, p = c.createStereoPanner(), f = 1980 + Math.random() * 90;
