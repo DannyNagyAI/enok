@@ -21,7 +21,8 @@ export class Flight {
   home: THREE.Vector3 | null = null; homeYaw = 0; beenHome = false; atHome = false; block: Spot | null = null;
   onLand: () => void = () => {}; onLift: () => void = () => {}; onStep: () => void = () => {};
   /** Dit bär vinden: ett långt mål som luften hjälper till med, om man flyger ditåt. */ guide: THREE.Vector3 | null = null;
-  /** Bytet man är på väg mot. Örnen siktar själv de sista metrarna. */ prey: THREE.Vector3 | null = null; preyPull = 1;
+  /** Bytet man är på väg mot. Örnen siktar själv de sista metrarna. */ prey: THREE.Vector3 | null = null; preyPull = 1; private chase = 0;
+  /** Flocken man smyger mot: dit sjunker örnen lågt över marken, utan att landa. */ stalk: THREE.Vector3 | null = null;
   /** Under jakten landar man inte av misstag. */ noLand = false; carry = false; /** medvindens styrka */ tailwind = 9;
   mouth = 0; gaze: THREE.Vector3 | null = null;
   private T = 1; private tt = 0; private p0 = new THREE.Vector3(); private v0 = new THREE.Vector3(); private p1 = new THREE.Vector3(); private y0 = 0; private y1 = 0; private pit0 = 0;
@@ -132,15 +133,15 @@ export class Flight {
     }
     if (this.prey) {
       const q = this.prey, dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz), o = Math.atan2(-dx, -dz) - this.yaw, off = Math.atan2(Math.sin(o), Math.cos(o));
-      const k = ss(95, 28, d) * ss(1.5, .9, Math.abs(off)) * this.preyPull * .85; if (k > 0) { ix = mix(ix, clamp(-off * 2.6, -1, 1), k); const e = Math.atan2(q.y + .5 - P.y, d); iy = mix(iy, clamp((e + .05) / (e > 0 ? .62 : .84), -1, .8), k); }
-    }
+      this.chase += dt; const T = this.chase, k = Math.min(1, ss(190, 60, d) * mix(ss(1.6, .9, Math.abs(off)), 1, ss(1.5, 4, T)) * mix(.5, 1, ss(0, 3, T)) * this.preyPull); if (k > 0) { ix = mix(ix, clamp(-off * 2.6, -1, 1), k); const e = Math.atan2(q.y + .5 - P.y, d); iy = mix(iy, clamp((e + .05) / (e > 0 ? .62 : .84), -1, .8), k); }
+    } else this.chase = 0;
     // nära ett nytt mål hittar örnen själv fram, mer och mer ju längre man har kretsat där
-    let calmDown = 0; const H = this.home;
-    if (H && !this.beenHome && !this.noLand && !this.prey) {
+    let calmDown = 0; const S = this.stalk, H = S ?? (this.beenHome || this.noLand ? null : this.home), over = S ? 13 : 28;
+    if (H && !this.prey) {
       const dx = H.x - P.x, dz = H.z - P.z, d = Math.hypot(dx, dz), far = this.guide ? 2 : 1; this.round = clamp(this.round + (d < 460 * far ? dt : -dt), 0, 12);
-      const k = ss(620 * far, 380 * far, d) * ss(1, 6, this.round), o = Math.atan2(-dx, -dz) - this.yaw, off = Math.atan2(Math.sin(o), Math.cos(o)), e = Math.atan2(H.y + 28 - P.y, Math.max(d - 60, 40)); calmDown = k;
+      const k = ss(620 * far, 380 * far, d) * ss(1, 6, this.round), o = Math.atan2(-dx, -dz) - this.yaw, off = Math.atan2(Math.sin(o), Math.cos(o)), e = Math.atan2(H.y + over - P.y, Math.max(d - 60, 40)); calmDown = k;
       ix = mix(ix, clamp(-off * 1.8, -1, 1), k); iy = mix(iy, clamp((e + .05) / (e > 0 ? .62 : .84), -.8, .8), k);
-    } else this.round = 0;
+    } else if (!this.prey) this.round = 0;
     // luta: kroppen rullar före svängen
     const bankT = clamp(ix, -1, 1) * 1.08, w = 4.1;
     this.bankV += ((bankT - this.bank) * w * w - this.bankV * 2 * w * .86) * dt; this.bank += this.bankV * dt;
@@ -151,7 +152,7 @@ export class Flight {
       const g = this.guide, gx = g.x - P.x, gz = g.z - P.z, d = Math.hypot(gx, gz), f = ss(.35, .85, -(gx * Math.sin(this.yaw) + gz * Math.cos(this.yaw)) / (d || 1)) * ss(60, 260, d);
       push = this.tailwind * f * ss(8, 40, this.agl); up = Math.max(up, clamp((g.y + 34 - P.y) / Math.max(d - 160, 60) * (this.speed + push), 0, 11) * f * ss(-.55, -.1, iy));
     }
-    if (calmDown > 0 && H) up = mix(up, clamp((H.y + 28 - P.y) * .12, -4, 7), calmDown); // luften bär upp till toppen, men inte förbi
+    if (calmDown > 0 && H) up = mix(up, clamp((H.y + over - P.y) * .12, -4, 7), calmDown); // luften bär upp till toppen, men inte förbi
     const jolt = Math.sin(time * 2.3) * Math.sin(time * 3.7 + 1) * .5; this.jolt = damp(this.jolt, jolt * clamp(Math.abs(up) * .12 + .12, 0, .6), 4, dt);
     this.lift = damp(this.lift, up, 1.3, dt);
 

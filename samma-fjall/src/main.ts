@@ -63,7 +63,7 @@ async function main() {
   fl.onLand = () => {
     const N = home.nest, atNest = Math.hypot(fl.pos.x - N.x, fl.pos.z - N.z) < 4; air = 0; if (fl.guide && fl.beenHome) fl.guide = null;
     sound.thud(); spot = atNest ? 'bo' : Math.hypot(fl.pos.x - peak.x, fl.pos.z - peak.z) < 90 && fl.pos.y > peak.y - 22 ? 'topp' : 'mark'; gap = spot === 'bo' ? 1.5 : 2; document.body.classList.add('landat');
-    if (spot === 'bo' && (act === 4 || act === 5 && feared < THREAT.length)) { if (act === 4) { gap = 4.4; hunt.serve(fl, gz.set(N.x - .62, N.y + .30, N.z - .28)); feared = 0; } act = 5; queue = THREAT.slice(feared); }
+    if (spot === 'bo' && (act === 4 || act === 5 && feared < THREAT.length)) { if (act === 4) { gap = 5; hunt.serve(fl, gz.set(N.x - .02, N.y + .19, N.z + .04)); feared = 0; } act = 5; queue = THREAT.slice(feared); }
     else if (spot === 'topp' && act === 1) { queue = ['fint', 'topp', 'jakt']; topT = time; act = 2; }
     else if (spot === 'bo') { queue = HOME.slice(told); if (act === 0) queue.push('upp'); if (home.far(home.food.x, home.food.z) > 1) home.settle(home.food.x, home.food.z); }
     else { if (spot === 'topp') { if (time - topT > 60) { queue = ['fint', 'topp']; topT = time; } } else if (chat < 2) queue = [(['gang', 'dyk'] as const)[chat++]];
@@ -98,7 +98,7 @@ async function main() {
 
   /** Fröna flyttar sig framåt längs vägen, en ring i taget. */
   const trail = (dt: number) => {
-    const P = fl.pos; fl.noLand = act === 3 && Math.hypot(P.x - hunt.center.x, P.z - hunt.center.z) < 420;
+    const P = fl.pos; fl.noLand = act === 3 && Math.hypot(P.x - hunt.center.x, P.z - hunt.center.z) < 900;
     if (slowT > 0) slowT -= dt; slow += ((slowT > 0 ? .32 : 1) - slow) * (1 - Math.exp(-(slowT > 0 ? 14 : 4) * dt));
     if (act === 0) { beacon.x = NEST.x; beacon.z = NEST.z; beacon.r = 13; beacon.top = fl.beenHome ? -9999 : NEST.y + 330; }
     else if (!fl.guide) beacon.top = -9999;
@@ -140,6 +140,7 @@ async function main() {
     const L = voice.line ?? queue[0], t = voice.line ? voice.t : 0, tall = camera.aspect < 1, P = fl.pos, w = tall ? 1.5 : 1;
     const face = (side: number, d: number, up: number, f: number) => { const a = fl.yaw + side; dp.set(P.x - Math.sin(a) * d, P.y + up, P.z - Math.cos(a) * d); dl.set(P.x - Math.sin(fl.yaw) * .16, P.y + (L === 'topp' ? .16 : .26), P.z - Math.cos(fl.yaw) * .16); sf = f; };
     const beast = (m: THREE.Vector3, d: number, up: number, f: number) => { const s = sun, l = Math.hypot(s.x, s.z), a = .75, x = s.x / l, z = s.z / l; dp.set(m.x + (x * Math.cos(a) - z * Math.sin(a)) * d, m.y + up, m.z + (z * Math.cos(a) + x * Math.sin(a)) * d); dl.copy(m); dl.y += .04; sf = f; };
+    if (L === 'hot' && !voice.line && hunt.state === 'bo') { const n = home.nest; dp.set(n.x - 1.15 * w, n.y + 1.0 * w, n.z + 1.25 * w); dl.set(n.x - .12, n.y + .22, n.z - .05); sf = 44; return 'maten'; } // ripan ligger i boet
     if (L === 'bo' && t > 3.8 || (L === 'agg' || L === 'ungar' && t < 8.3) && t > 1.5 || L === 'ungar' && t < 1.6) { const n = home.nest, close = L !== 'bo'; dp.set(n.x - .95 * w * (close ? .9 : 1.5), n.y + (close ? 1.05 : 1.15) * w * (close ? .85 : 1), n.z + 1.0 * w * (close ? .9 : 1.7)); dl.set(n.x - (close ? .02 : .5), n.y + (close ? .16 : .22), n.z - (close ? 0 : .25)); sf = close ? 42 : 50; return close ? 'bo2' : 'bo1'; }
     if (voice.line && view(L)) { // över axeln, ut mot det örnen berättar om
       const x = viewAt.x - P.x, z = viewAt.z - P.z, l = Math.hypot(x, z), fx = x / l, fz = z / l, far = l > 200, d = tall ? 2.9 : 2.5, sd = tall ? .42 : .95; dp.set(P.x - fx * d - fz * sd, P.y + (far ? .75 : .62), P.z - fz * d + fx * sd);
@@ -166,6 +167,8 @@ async function main() {
     if (snap) lookV.copy(look); else { tgt.copy(look).sub(fl.pos); lookV.add(up.copy(fl.pos).sub(camAt)); /* följ med hela vägen sedan förra bilden */ lookV.sub(fl.pos).lerp(tgt, 1 - Math.exp(-7 * dt)).add(fl.pos); }
     if (voice.line === 'hem' && !soft) { hemW = damp(hemW, Math.min(1, voice.t) * (voice.t > 3.4 ? 0 : 1), 2, dt); } else hemW = damp(hemW, 0, 1.5, dt);
     dl.copy(lookV); if (hemW > .002) { tgt.copy(home.nest).sub(cp).normalize().multiplyScalar(up.copy(lookV).sub(cp).length()).add(cp); dl.lerp(tgt, hemW * .45); }
+    preyW = damp(preyW, fl.prey ? .5 : 0, fl.prey ? 2.5 : 1.5, dt); if (fl.prey) preyAt.copy(fl.prey); // under jakten hålls både örnen och ripan i bild
+    if (preyW > .004) { tgt.copy(preyAt).sub(cp).normalize().multiplyScalar(up.copy(dl).sub(cp).length()).add(cp); dl.lerp(tgt, preyW); }
     sl.copy(dl); const key = shot(), first = sw < .004; sw = soft ? (key ? 1 : 0) : damp(sw, key ? 1 : 0, key ? 2.1 : 3, dt); let near = .8 - g * .55;
     if (key || sw > .003) {
       if (key) { const fresh = first && !soft; if (fresh || soft && key !== shotKey) { shP.copy(fresh ? cp : dp); shL.copy(fresh ? sl : dl); } const q = 1 - Math.exp(-(soft ? 60 : key === shotKey ? 2.6 : 2.0) * dt); shP.lerp(dp, q); shL.lerp(dl, 1 - Math.exp(-(soft ? 60 : 4.5) * dt)); shotKey = key; const f = land.ground(shP.x, shP.z) + .16; if (shP.y < f) shP.y = f; }
@@ -175,7 +178,7 @@ async function main() {
     camera.position.copy(cp); camera.up.set(0, 1, 0); camera.lookAt(sl); camera.rotateZ(roll * (1 - e));
     const F = key ? sf * (tall ? 1.12 : 1) : 0; fov = damp(fov, F ? F : (tall ? 64 : 52) - g * 6 + (soft ? 0 : fast * 15) - (fl.prey ? tall ? 14 : 7 : 0), 2 * k, dt); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); camAt.copy(fl.pos);
   };
-  const camAt = fl.pos.clone(); let hemW = 0, lineW = 0; const shP = new THREE.Vector3(), shL = new THREE.Vector3();
+  const camAt = fl.pos.clone(); const preyAt = new THREE.Vector3(); let hemW = 0, lineW = 0, preyW = 0; const shP = new THREE.Vector3(), shL = new THREE.Vector3();
   const prev = new THREE.Vector3().copy(fl.pos);
 
   let time = 40, last = 0, peek: THREE.Vector3 | null = null;

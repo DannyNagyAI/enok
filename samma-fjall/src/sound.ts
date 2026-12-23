@@ -47,7 +47,7 @@ export class Sound {
   /** Ripor som smattrar upp ur ljungen. */
   burst() { for (let i = 0; i < 16; i++) setTimeout(() => this.puff(520 + Math.random() * 300, 260, .34 * (1 - i / 20), .05), i * 46 + Math.random() * 14); }
   /** Klorna tar, dunet yr. */
-  grab() { this.puff(1400, 260, .7, .16); this.puff(180, 60, .8, .2, 'lowpass'); }
+  grab() { this.puff(900, 240, .28, .22); this.puff(160, 70, .35, .22, 'lowpass'); }
   /** En mjuk klang när man flyger genom de gyllene fröna. */
   chime(n: number) {
     const c = this.live; if (!c) return; const t = c.currentTime, S = [587.33, 659.26, 739.99, 880, 987.77, 1174.66];
