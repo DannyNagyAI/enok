@@ -64,9 +64,9 @@ async function main() {
     const N = home.nest, atNest = Math.hypot(fl.pos.x - N.x, fl.pos.z - N.z) < 4; air = 0; if (fl.guide && fl.beenHome) fl.guide = null;
     sound.thud(); spot = atNest ? 'bo' : Math.hypot(fl.pos.x - peak.x, fl.pos.z - peak.z) < 90 && fl.pos.y > peak.y - 22 ? 'topp' : 'mark'; gap = spot === 'bo' ? 1.5 : 2; document.body.classList.add('landat');
     if (spot === 'bo' && (act === 4 || act === 5 && feared < THREAT.length)) { if (act === 4) { gap = 4.4; hunt.serve(fl, gz.set(N.x - .62, N.y + .30, N.z - .28)); feared = 0; } act = 5; queue = THREAT.slice(feared); }
-    else if (spot === 'topp' && act === 1) { queue = ['topp', 'jakt']; topT = time; act = 2; }
+    else if (spot === 'topp' && act === 1) { queue = ['fint', 'topp', 'jakt']; topT = time; act = 2; }
     else if (spot === 'bo') { queue = HOME.slice(told); if (act === 0) queue.push('upp'); if (home.far(home.food.x, home.food.z) > 1) home.settle(home.food.x, home.food.z); }
-    else { if (spot === 'topp') { if (time - topT > 60) { queue = ['topp']; topT = time; } } else if (chat < 2) queue = [(['gang', 'dyk'] as const)[chat++]];
+    else { if (spot === 'topp') { if (time - topT > 60) { queue = ['fint', 'topp']; topT = time; } } else if (chat < 2) queue = [(['gang', 'dyk'] as const)[chat++]];
       if (home.far(fl.pos.x, fl.pos.z) > 60 && land.height(fl.pos.x, fl.pos.z) < 1320) home.settle(fl.pos.x - Math.sin(fl.yaw) * 9, fl.pos.z - Math.cos(fl.yaw) * 9); }
     canvas.setAttribute('aria-label', 'Örnen står på marken. Dra uppåt för att gå. Tryck till, eller tryck mellanslag, för att lyfta.');
   };
@@ -114,6 +114,7 @@ async function main() {
   const viewAt = new THREE.Vector3(), view = (L: Line | null): boolean => {
     if (!L || fl.mode !== 'mark') return false; const t = voice.t;
     if (L === 'upp' && t > 1.1) { viewAt.copy(peak); return true; }
+    if (L === 'fint') { viewAt.set(peak.x + 4600, peak.y - 500, peak.z - 2600); return true; } // ut över dalen i kvällssol
     if (L === 'jakt' && t > 1.5) { viewAt.set(HED[0], hunt.center.y, HED[1]); return true; }
     if ((L === 'tag' || L === 'ledning' || L === 'forr' || L === 'hopp' && t < 6.9) && spot === 'bo') { viewAt.set(fl.pos.x - Math.sin(nestYaw) * 62, fl.pos.y + 7, fl.pos.z - Math.cos(nestYaw) * 62); return true; }
     return false;

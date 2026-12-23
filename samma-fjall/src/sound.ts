@@ -1,3 +1,6 @@
+/** Vindens styrka i vanliga fall och medan örnen talar. Tillsammans med rösten (.8) ska summan aldrig nå 1. */
+const LOUD = .5, SOFT = .2;
+
 /** All ljudbild skapas här, utan ljudfiler. Startar först vid tryck. */
 export class Sound {
   private c?: AudioContext; private wind!: BiquadFilterNode; private wg!: GainNode; private low!: GainNode; private master!: GainNode; private air!: GainNode; private noise!: AudioBuffer; private wet!: GainNode;
@@ -5,23 +8,27 @@ export class Sound {
   start() {
     if (this.c) { void this.c.resume(); return; }
     const A = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!A) return;
-    const c = this.c = new A(); void c.resume();
-    this.master = c.createGain(); this.master.gain.value = 0; this.master.gain.linearRampToValueAtTime(.8, c.currentTime + 3); this.master.connect(c.destination);
-    const n = this.noise = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = n.getChannelData(0); let b = 0;
+    const c = this.c = new A({ latencyHint: 'playback' }); void c.resume();
+    this.master = c.createGain(); this.master.gain.value = 0; this.master.gain.setTargetAtTime(LOUD, c.currentTime, 1); this.master.connect(c.destination);
+    const n = this.noise = c.createBuffer(1, c.sampleRate * 11, c.sampleRate), d = n.getChannelData(0); let b = 0;
     for (let i = 0; i < d.length; i++) { b = b * .96 + (Math.random() * 2 - 1) * .2; d[i] = b; }
     for (let i = 0; i < 4000; i++) { const t = i / 4000; d[i] = d[i] * t + d[d.length - 4000 + i] * (1 - t); }
-    const src = c.createBufferSource(); src.buffer = n; src.loop = true; src.loopEnd = 4 - 4000 / c.sampleRate; src.start();
+    const src = c.createBufferSource(); src.buffer = n; src.loop = true; src.loopEnd = 11 - 4000 / c.sampleRate; src.start();
     this.wind = c.createBiquadFilter(); this.wind.type = 'bandpass'; this.wind.Q.value = .7; this.wg = c.createGain(); this.wg.gain.value = 0; src.connect(this.wind).connect(this.wg).connect(this.master);
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170; this.low = c.createGain(); this.low.gain.value = 0; src.connect(lp).connect(this.low).connect(this.master);
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600; this.air = c.createGain(); this.air.gain.value = 0; src.connect(hp).connect(this.air).connect(this.master);
-    // fjällets rum: enkelt utklingande eko
-    const len = c.sampleRate * 3.5, ir = c.createBuffer(2, len, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const q = ir.getChannelData(ch); for (let i = 0; i < len; i++) q[i] = (Math.random() * 2 - 1) * Math.exp(-i / c.sampleRate * 1.7) * (i > 1500 ? 1 : 0); }
-    const rv = c.createConvolver(); rv.buffer = ir; this.wet = c.createGain(); this.wet.gain.value = .5; this.wet.connect(rv).connect(this.master);
+    // fjällets rum: två dämpade ekon. Ett faltningseko lät likt men kostade så mycket att ljudet knastrade på mobiler.
+    this.wet = c.createGain(); this.wet.gain.value = .5;
+    for (const [d, pan] of [[.31, -.6], [.47, .6]]) { const e = c.createDelay(1), f = c.createBiquadFilter(), fb = c.createGain(), p = c.createStereoPanner(); e.delayTime.value = d; f.type = 'lowpass'; f.frequency.value = 1500; fb.gain.value = .5; p.pan.value = pan; this.wet.connect(e).connect(f).connect(fb).connect(e); f.connect(p).connect(this.master); }
   }
   /** Rösten går vid sidan om vinden, som dämpas medan örnen talar. */
   voiceOut() { return this.c ? { c: this.c, out: this.c.destination as AudioNode } : null; }
-  duck(on: boolean) { if (this.c && on !== this.ducked) { this.ducked = on; this.master.gain.cancelScheduledValues(this.c.currentTime); this.master.gain.setTargetAtTime(on ? .32 : .8, this.c.currentTime, .4); } }
+  /** Dämpningen ligger kvar en stund efter sista ordet, så att vinden inte pumpar mellan meningarna. */
+  duck(on: boolean) {
+    if (!this.c) return; const t = this.c.currentTime; if (on) this.hold = t + 2.6; const d = t < this.hold; if (d === this.ducked) return;
+    this.ducked = d; this.master.gain.setTargetAtTime(d ? SOFT : LOUD, t, d ? .25 : 1.2);
+  }
+  private hold = 0; private tick = 0;
   private ducked = false;
   pause(p: boolean) { if (this.c) void (p ? this.c.suspend() : this.c.resume()); }
   flap(a: number) {
@@ -59,8 +66,11 @@ export class Sound {
   }
   update(dt: number, speed: number, agl: number, lift: number, alt: number) {
     const c = this.c; if (!c || c.state !== 'running') return; const t = c.currentTime, k = Math.min(1, Math.max(0, (speed - 12) / 44));
-    this.wind.frequency.setTargetAtTime(260 + k * k * 1500, t, .15); this.wg.gain.setTargetAtTime(.10 + k * 1.1, t, .15); this.low.gain.setTargetAtTime(.22 + Math.max(0, lift) * .05 + k * .5, t, .4);
-    this.air.gain.setTargetAtTime(.02 + k * .22 + Math.max(0, 1 - agl / 25) * .22, t, .15);
+    if (t - this.tick > .1) { // tio gånger i sekunden räcker, och köar inte upp hundratals ändringar
+      this.tick = t; const near = speed > 6 ? Math.max(0, 1 - agl / 25) * .16 : 0; // marksuset hörs bara i fart
+      this.wind.frequency.setTargetAtTime(260 + k * k * 1300, t, .25); this.wg.gain.setTargetAtTime(.09 + k * .75, t, .25);
+      this.low.gain.setTargetAtTime(.14 + Math.min(4, Math.max(0, lift)) * .04 + k * .3, t, .5); this.air.gain.setTargetAtTime(.012 + k * .14 + near, t, .25);
+    }
     this.next -= dt; if (this.next < 0) { this.next = 14 + Math.random() * 22; if (agl < 420) this.plover(); }
     this.padT -= dt; if (this.padT < 0) {
       this.padT = 6.5; const S = [146.83, 220, 164.81, 246.94, 196, 293.66, 185, 220], hi = alt > 1650 ? 2 : 1;

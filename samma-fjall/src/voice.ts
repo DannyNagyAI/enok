@@ -9,6 +9,7 @@ export const LINES = {
   ripa: [5, [[0, 'Och där går riporna.'], [1.78, 'Här på fjället är det mest ripa jag äter.']]],
   upp: [6.3, [[0, 'Nu ska du få se mitt berg.'], [2.16, 'Följ med, ända upp på Helags!'], [4.8, 'Det är en bit att flyga.']]],
   luft: [6.9, [[0, 'Känner du?'], [1.2, 'Varm luft stiger längs berget.'], [3.76, 'Då kan jag glida uppåt,'], [5.32, 'och behöver knappt flaxa.']]],
+  fint: [4.1, [[0, 'Åh, vad fint!'], [2.2, 'Fjällen är härliga.']]],
   topp: [7.4, [[0, 'Nu står vi högst upp på Helags.'], [2.87, 'Det finns inget högre berg i hela Sverige, söder om Lappland.']]],
   jakt: [5.3, [[0, 'Nu är jag hungrig.'], [1.68, 'Där nere på heden går riporna.'], [3.76, 'Häng med, så jagar vi!']]],
   miss: [3.5, [[0, 'Oj, den hann undan!'], [2.32, 'Vi försöker igen.']]],
@@ -36,7 +37,7 @@ export class Voice {
     this.stop(); this.line = k; this.t = 0; this.say(LINES[k][1].map(p => p[1]).join(' '));
     const A = this.audio(), b = this.buf.get(k); if (!A || !b) return;
     this.an ??= A.c.createAnalyser(); this.an.fftSize = 512;
-    const s = this.src = A.c.createBufferSource(), g = this.gain = A.c.createGain(); s.buffer = b; g.gain.value = 1.15; s.connect(g).connect(this.an); g.connect(A.out); s.start(); this.t0 = A.c.currentTime;
+    const s = this.src = A.c.createBufferSource(), g = this.gain = A.c.createGain(); s.buffer = b; g.gain.value = .8; s.connect(g).connect(this.an); g.connect(A.out); s.start(); this.t0 = A.c.currentTime;
   }
   stop() {
     this.line = null; const s = this.src, g = this.gain; this.src = undefined; if (!s || !g) return;
@@ -46,7 +47,7 @@ export class Voice {
   update(dt: number) {
     let m = 0;
     if (this.line) {
-      const c = this.src?.context; this.t = c && c.state === 'running' ? c.currentTime - this.t0 : this.t + dt; // ljudets egen klocka, så att text och bild håller takten även när bilden hackar
+      const c = this.src?.context; this.t = c && c.state === 'running' ? Math.max(0, c.currentTime - this.t0 - ((c as AudioContext).outputLatency || 0)) : this.t + dt; // ljudets egen klocka, så att text och bild håller takten även när bilden hackar
       if (this.t > LINES[this.line][0] + .1) { this.line = null; this.src = undefined; }
       else if (this.src && this.an) { this.an.getFloatTimeDomainData(this.a); let e = 0; for (const v of this.a) e += v * v; m = Math.min(1, Math.max(0, Math.sqrt(e / this.a.length) * 6.5 - .05)); }
       else m = Math.max(0, Math.sin(this.t * 17) * .5 + Math.sin(this.t * 7.3) * .5) * (Math.sin(this.t * 1.9) > -.75 ? .9 : 0);
