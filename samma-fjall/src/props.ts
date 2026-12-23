@@ -1,0 +1,188 @@
+import * as THREE from 'three';
+import { COMMON, FRAG, NEST_AT } from './glsl';
+import type { Land, Shared } from './data';
+
+/* Boet på klippan, minnet av våren, och maten som springer nedanför. Mått i meter. */
+type V3 = [number, number, number];
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mix3 = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+class Shape {
+  p: number[] = []; c: number[] = []; ix: number[] = [];
+  vert(x: number, y: number, z: number, c: V3) { this.p.push(x, y, z); this.c.push(...c); return this.p.length / 3 - 1; }
+  grid(nu: number, nv: number, f: (u: number, v: number) => number) {
+    const id: number[][] = []; for (let i = 0; i <= nu; i++) { id.push([]); for (let j = 0; j <= nv; j++) id[i].push(f(i / nu, j / nv)); }
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [a, b, c, d] = [id[i][j], id[i + 1][j], id[i + 1][j + 1], id[i][j + 1]]; this.ix.push(a, b, c, a, c, d); }
+  }
+  /** Klot som kan dras ut, vridas i höjdled och färgas efter läge på ytan. */
+  ball(o: V3, r: V3, col: (n: THREE.Vector3) => V3, nu = 12, nv = 10, tilt = 0) {
+    const n = new THREE.Vector3(), ct = Math.cos(tilt), st = Math.sin(tilt);
+    this.grid(nu, nv, (u, v) => { const a = u * Math.PI * 2, b = v * Math.PI; n.set(Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)); const y = n.y * r[1], z = n.z * r[2]; return this.vert(o[0] + n.x * r[0], o[1] + y * ct - z * st, o[2] + y * st + z * ct, col(n)); });
+  }
+  stick(a: THREE.Vector3, b: THREE.Vector3, r: number, c: V3) {
+    const d = b.clone().sub(a).normalize(), e = new THREE.Vector3(.3, 1, .2).cross(d).normalize(), f = d.clone().cross(e), m = a.clone().lerp(b, .5).addScaledVector(e, r * 1.8);
+    this.grid(2, 3, (u, v) => { const q = (u < .3 ? a : u > .7 ? b : m).clone(), an = v * Math.PI * 2, k = r * (1 - .55 * u); q.addScaledVector(e, Math.cos(an) * k).addScaledVector(f, Math.sin(an) * k); return this.vert(q.x, q.y, q.z, mix3(c, [c[0] * .6, c[1] * .6, c[2] * .6], v % 1)); });
+  }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('aC', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.ix); g.computeVertexNormals(); return g; }
+}
+
+function lit(shared: Shared, o: { flat?: boolean; fur?: number } = {}) {
+  return new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, uniforms: { ...shared, uGlow: { value: 0 } },
+    vertexShader: COMMON + /* glsl */ `attribute vec3 aC; varying vec3 vC, vN, vW, vO; varying float vL;
+      void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vO = position; vC = aC; vN = normalize(mat3(modelMatrix)*normal);
+        vL = smoothstep(.02,.13,textureLod(tSun,vW.xz/NEAR+.5,0.).r)*cloudShadow(vW.xz); gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: FRAG + COMMON + /* glsl */ `varying vec3 vC, vN, vW, vO; varying float vL; uniform float uGlow;
+      void main(){ vec3 v = normalize(vW-uCam), n = ${o.flat ? 'normalize(mix(normalize(cross(dFdx(vO),dFdy(vO))),normalize(vN),.25))' : 'normalize(vN)'}; if (dot(n,v) > 0.) n = -n;
+        vec3 a = vC;
+        ${o.flat ? `float r1 = texture2D(tNoise,vec2(vO.x+vO.z,vO.y*2.3)*.045).b, r2 = texture2D(tNoise,vO.xz*.21+vO.y*.17).r, r3 = texture2D(tNoise,vO.zy*.63+vO.x*.4).b;
+          a *= .55+.55*r1+.5*r2*r3*1.6; float li = smoothstep(.60,.72,texture2D(tNoise,vO.xz*.12+vO.y*.05).g)*smoothstep(.2,.8,n.y);
+          a = mix(a, vec3(.30,.27,.13), li*.6); n = normalize(n+vec3(r2-.5,(r3-.5),r1-.5)*.55);` : ''}
+        ${o.fur ? `float f = texture2D(tNoise,vO.xz*vec2(${o.fur.toFixed(1)},${(o.fur * .35).toFixed(1)})+vO.y*3.1).b; a *= .55+.9*f; n = normalize(n+(f-.5)*.5);` : ''}
+        float nl = dot(n,uSun), d = max(nl*.8+.2,0.); d *= d*.4+.6; float sd = max(dot(v,uSun),0.), rim = pow(1.-max(dot(-v,n),0.),3.);
+        vec3 c = a*(SUNC*1.05*d*vL+skyAmb(.5+.5*n.y)*1.15)+a*vec3(.26,.15,.08)*max(-n.y,0.)*vL;
+        ${o.flat ? '' : 'c += SUNC*vL*rim*(.05+.35*sd)*(.2+a);'}
+        c = mix(c, c*1.12+vec3(.10,.055,.02)*a*4., uGlow);
+        gl_FragColor = vec4(finish(haze(c,vW)),1.); }`,
+  });
+}
+
+/** Mjuk skugga som ligger på marken och pekar bort från solen. */
+export function shadow(shared: Shared, land: Land, dark = .62) {
+  const N = 8, g = new THREE.BufferGeometry(), p = new Float32Array((N + 1) * 3 * 3), uv: number[] = [], ix: number[] = [];
+  for (let i = 0; i <= N; i++) for (const s of [-1, 0, 1]) uv.push(s, i / N);
+  for (let i = 0; i < N; i++) for (let j = 0; j < 2; j++) { const a = i * 3 + j; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
+  const at = new THREE.BufferAttribute(p, 3); at.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', at); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { ...shared, uA: { value: dark } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+    vertexShader: COMMON + 'varying vec2 vU; varying float vL; void main(){ vU = uv; vL = smoothstep(.02,.13,textureLod(tSun,position.xz/NEAR+.5,0.).r)*cloudShadow(position.xz); gl_Position = projectionMatrix*viewMatrix*vec4(position,1.); }',
+    fragmentShader: 'precision highp float; varying vec2 vU; varying float vL; uniform float uA; void main(){ float w = mix(.95,.6,vU.y); float a = smoothstep(w,w*.25,abs(vU.x))*smoothstep(0.,.08,vU.y)*smoothstep(1.,.2,vU.y); gl_FragColor = vec4(.07,.055,.10,a*uA*(.25+.75*vL)); }',
+  })); m.frustumCulled = false; m.renderOrder = 3; m.matrixAutoUpdate = false;
+  const sun = shared.uSun.value as THREE.Vector3, l = Math.hypot(sun.x, sun.z), dx = -sun.x / l, dz = -sun.z / l;
+  const set = (x: number, z: number, w: number, len: number, base?: (x: number, z: number) => number, lift = .015) => {
+    const h = base ?? ((a: number, b: number) => land.ground(a, b));
+    for (let i = 0; i <= N; i++) for (let j = 0; j < 3; j++) { const t = i / N * len - w * .7, s = (j - 1) * w, X = x + dx * t - dz * s, Z = z + dz * t + dx * s; at.setXYZ(i * 3 + j, X, h(X, Z) + lift, Z); }
+    at.needsUpdate = true;
+  };
+  return { mesh: m, set };
+}
+
+export const NEST = { x: NEST_AT[0], z: NEST_AT[1], tall: 11, y: 0 };
+/** Åt vilket håll klippan växer ihop med sluttningen. */
+const UP = -2.5;
+/** Klippans form: platå, branter och hyllor. Samma funktion ritar klippan och bär fötterna. */
+function cragY(dx: number, dz: number) {
+  const a = Math.atan2(dz, dx), rr = Math.hypot(dx, dz), up = Math.pow(Math.max(0, Math.cos(a - UP)), 1.5), far = Math.max(0, rr - 2.7), r = (Math.min(rr, 2.7) + far / (1 + 2.6 * up + .5 * Math.max(0, Math.sin(a * 2 + .6)))) / (1 + .14 * Math.sin(a * 3 + 1) + .07 * Math.sin(a * 7 + 2) + .05 * Math.sin(a * 13));
+  const st = (r0: number, r1: number, d: number) => ss(r0, r1, r) * d, w = .5 * Math.sin(a * 5 + 3);
+  return .05 * Math.sin(dx * 2.1) * Math.cos(dz * 1.7) - st(2.75, 3.25, 3.6 + w) - st(3.7 + w * .3, 4.3 + w * .3, 4.2 - w) - st(5.0, 5.7 + w * .5, 4.6) - st(6.4, 9.5, 9);
+}
+const LEAN: [number, number] = [.95, .55]; // boets plats på platån
+
+type Beast = { mesh: THREE.Mesh; sh: ReturnType<typeof shadow>; x: number; z: number; yaw: number; to: [number, number]; run: number; wait: number; hide: number; ph: number; v: number };
+
+export class Home {
+  group = new THREE.Group(); nest = new THREE.Vector3(); perch = new THREE.Vector3(); food = new THREE.Vector3();
+  /** 0 höst, 1 äggen i mars, 2 ungarna i maj */ memory = 0;
+  lemmings: Beast[] = []; grouse: Beast[] = [];
+  private eggs: THREE.Mesh; private chicks: THREE.Mesh[] = []; private e = 0; private c = 0; private r = rnd(4711); private at = new THREE.Vector2(); private sunDir = new THREE.Vector3();
+
+  constructor(shared: Shared, private land: Land) {
+    const top = NEST.y = land.ground(NEST.x, NEST.z) + NEST.tall;
+    land.extra = (x, z, h) => { const dx = x - NEST.x, dz = z - NEST.z; return dx * dx + dz * dz < 900 ? Math.max(h, top + cragY(dx, dz)) : h; };
+    this.nest.set(NEST.x + LEAN[0], top, NEST.z + LEAN[1]); this.perch.set(NEST.x - .75, top, NEST.z - .45);
+    const R = this.r, rock = lit(shared, { flat: true });
+    // klippan
+    // plattan överst, sedan lager på lager av spruckna block
+    const cr = new Shape(), STEP = .36, wob = (a: number) => 1 + .14 * Math.sin(a * 3 + 1) + .07 * Math.sin(a * 7 + 2) + .05 * Math.sin(a * 13);
+    const cell = (a: number, b: number) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) - .5; };
+    const stone = (a: number, y: number, k: number) => mix3(mix3([.225, .20, .19], [.15, .14, .155], .5 + .5 * Math.sin(y * 4.3 + a * 1.3)), [.30, .25, .205], k);
+    cr.grid(6, 120, (u, v) => { const a = (v % 1) * Math.PI * 2, q = u * 2.7 * wob(a), x = Math.cos(a) * q, z = Math.sin(a) * q; return cr.vert(x, cragY(x, z), z, stone(a, 0, .3)); });
+    cr.grid(54, 120, (u, v) => {
+      const k = Math.round(u * 54), a = (v % 1) * Math.PI * 2, y = -k * STEP, w = wob(a); let q = 2.7; while (q < 27 && cragY(Math.cos(a) * q * w, Math.sin(a) * q * w) > y - .06) q += .03;
+      const ly = Math.floor((k - 1) / 4), n = 8 + ((ly * 5) % 4), p = a / 6.2832 * n + cell(ly, 3) * 2, i = ((Math.floor(p) % n) + n) % n, f = p - Math.floor(p), crack = 1 - ss(0, .06, f) * ss(1, .94, f), joint = (k - 1) % 4 === 0 ? 1 : 0;
+      const o = k < 1 ? 0 : cell(i, ly * 7 + 1) * .85 - crack * .13 - joint * .20 + Math.sin(a * 17 + k * .9) * .045 + Math.sin(a * 41 - k * 1.7) * .025; return cr.vert(Math.cos(a) * (q * w + o), k < 1 ? cragY(Math.cos(a) * 2.7 * w, Math.sin(a) * 2.7 * w) : y, Math.sin(a) * (q * w + o), stone(a, y, (cell(i, ly) + .5) * (1 - crack * .8))); });
+    // nedrasade block runt foten
+    for (let b = 0; b < 26; b++) {
+      const a = R() * 6.283, d = mix(7, 17, Math.pow(R(), 1.4)) * (1 + .5 * Math.max(0, Math.cos(a - UP))), sz = mix(.35, 1.7, Math.pow(R(), 2.2)), x = Math.cos(a) * d, z = Math.sin(a) * d, y = land.ground(NEST.x + x, NEST.z + z) - top, k = R() * 6, g = new THREE.Vector3(), c = stone(a, y, R());
+      cr.grid(9, 7, (u, v) => { const e = (u % 1) * 6.283, f = v * Math.PI; g.set(Math.sin(f) * Math.cos(e), Math.cos(f), Math.sin(f) * Math.sin(e)); let m = 9; for (let q = 0; q < 9; q++) { const n = new THREE.Vector3(cell(q, b), cell(q, b + 50) * .9 + (q === 0 ? 1 : 0), cell(q, b + 90)).normalize(), t = g.dot(n); if (t > .05) m = Math.min(m, mix(.62, .9, cell(b, q) + .5) / t); } m = Math.min(m, 1.25) * sz; return cr.vert(x + g.x * m * Math.cos(k) - g.z * m * Math.sin(k), y + g.y * m * .75 + sz * .15, z + g.x * m * Math.sin(k) + g.z * m * Math.cos(k), c); });
+    }
+    this.add(new THREE.Mesh(cr.geo(), rock), NEST.x, top, NEST.z);
+    const cs = shadow(shared, land, .55); cs.set(NEST.x - .3, NEST.z, 5.2, 68, (x, z) => land.height(x, z), .35); this.group.add(cs.mesh);
+    // boet: grenar lagda runt, runt, med mjukt gräs i mitten
+    const ns = new Shape(), A = new THREE.Vector3(), B = new THREE.Vector3();
+    for (let i = 0; i < 620; i++) {
+      const lay = R(), a = R() * 6.283, rr = mix(.40, .84, Math.pow(R(), .8)) * mix(1.08, .92, lay), y = mix(.02, .36, lay) + R() * .04 - Math.abs(rr - .68) * .35, l = mix(.12, .40, R()), k = a + Math.PI / 2 + (R() - .5) * 1.25;
+      A.set(Math.cos(a) * rr - Math.cos(k) * l, Math.max(.01, y + (R() - .5) * .10), Math.sin(a) * rr - Math.sin(k) * l); B.set(Math.cos(a) * rr + Math.cos(k) * l, Math.max(.01, y + (R() - .4) * .14), Math.sin(a) * rr + Math.sin(k) * l);
+      const t = R(); ns.stick(A, B, mix(.004, .0125, R() * R()), t < .55 ? mix3([.13, .092, .066], [.24, .185, .14], R()) : t < .9 ? mix3([.20, .175, .155], [.30, .27, .24], R()) : [.10, .075, .06]);
+    }
+    ns.grid(8, 26, (u, v) => { const a = v * 6.283, r = u * .56; return ns.vert(Math.cos(a) * r, .13 + .16 * Math.pow(u, 2.2) + .012 * Math.sin(a * 9 + u * 20), Math.sin(a) * r, mix3([.15, .105, .05], [.07, .05, .03], R())); });
+    for (let i = 0; i < 950; i++) { const a = R() * 6.283, r = Math.sqrt(R()) * .50, k = R() * 6.283, l = mix(.05, .13, R()), y = .145 + .16 * Math.pow(r / .62, 2.2); A.set(Math.cos(a) * r - Math.cos(k) * l, y, Math.sin(a) * r - Math.sin(k) * l); B.set(Math.cos(a) * r + Math.cos(k) * l, y + R() * .03, Math.sin(a) * r + Math.sin(k) * l); ns.stick(A, B, .0022, mix3([.42, .31, .14], [.25, .19, .08], R())); }
+    this.add(new THREE.Mesh(ns.geo(), lit(shared)), this.nest.x, top - .02, this.nest.z);
+    const n2 = shadow(shared, land, .5); n2.set(this.nest.x, this.nest.z, .85, 2.3, undefined, .05); this.group.add(n2.mesh);
+    // två ägg, vitaktiga med bruna fläckar
+    const eg = new Shape(); for (const [x, z, t] of [[-.045, .02, .3], [.05, -.03, -.5]] as V3[]) { const ct = Math.cos(t), st = Math.sin(t); eg.grid(30, 22, (u, v) => { const a = u * 6.283, b = v * Math.PI, w = Math.sin(b) * (1 + .10 * Math.cos(b)), X = w * Math.cos(a) * .0295, Y = w * Math.sin(a) * .0295, Z = Math.cos(b) * .0385; const sp = Math.sin(a * 7 + b * 13 + x * 90) * Math.sin(a * 3 - b * 9 + 2) + .5 * Math.sin(a * 17 + b * 23); return eg.vert(x + X * ct - Z * st, .172 + Y, z + X * st + Z * ct, mix3([.80, .74, .63], [.33, .17, .09], ss(.72, .95, sp) * .85)); }); }
+    this.eggs = this.add(new THREE.Mesh(eg.geo(), lit(shared)), this.nest.x, top - .02, this.nest.z); this.eggs.visible = false;
+    // två duniga ungar
+    for (let i = 0; i < 2; i++) {
+      const c = new Shape(), W: V3 = [.50, .475, .45], G: V3 = [.33, .31, .30], fl2 = new THREE.Vector3(), fm = new THREE.Vector3();
+      const fluff = (o: V3, r: number, n: number, l: number) => { for (let q = 0; q < n; q++) { const y = 1 - 2 * (q + .5) / n, w = Math.sqrt(1 - y * y), a = q * 2.39996; if (o[1] > .15 && w * Math.sin(a) < -.55 && y < .5) continue; fm.set(Math.cos(a) * w, y, Math.sin(a) * w); fl2.set(o[0], o[1], o[2]).addScaledVector(fm, r * .93); fm.y -= 1.0; c.stick(fl2, fl2.clone().addScaledVector(fm, l * (.6 + R() * .8)), .0013, mix3(W, [.62, .60, .57], R())); } };
+      c.ball([0, .085, .02], [.075, .085, .095], n => mix3(W, G, ss(.3, -.8, n.y)), 14, 12, -.25); c.ball([0, .185, -.045], [.046, .046, .052], () => W, 14, 12);
+      for (const s of [-1, 1]) { fluff([s * .018, .085, .02], .080, 420, .012); c.ball([s * .034, .194, -.073], [.0075, .0068, .0068], () => [.015, .012, .012], 8, 6); c.ball([s * .072, .085, .025], [.018, .045, .06], () => G, 8, 7, -.4); }
+      fluff([0, .187, -.043], .046, 420, .008); for (const s of [-1, 1]) c.ball([s * .030, .193, -.069], [.011, .011, .010], () => [.30, .28, .27], 9, 7);
+      c.ball([0, .177, -.104], [.0095, .0105, .026], n => n.z < -.1 ? [.035, .033, .038] : [.42, .29, .07], 11, 9, .38); c.ball([0, .164, -.094], [.011, .006, .022], () => [.40, .12, .10], 8, 6, .55);
+      const m = this.add(new THREE.Mesh(c.geo(), lit(shared, { fur: 9 })), this.nest.x + (i ? .13 : -.12), top + .13, this.nest.z + (i ? -.06 : .09)); m.visible = false; this.chicks.push(m);
+    }
+    // lämlar: svart, gyllenbrunt och gult, stubbsvans
+    const le = new Shape(), Y: V3 = [.40, .235, .075], K: V3 = [.022, .018, .016], O: V3 = [.27, .13, .04], P: V3 = [.52, .40, .20];
+    le.ball([0, .034, .010], [.030, .031, .056], n => { let c = mix3(P, mix3(Y, O, ss(.2, 1, n.y)), ss(-.45, .15, n.y)); c = mix3(c, K, ss(-.05, -.45, n.z) * ss(-.1, .35, n.y)); return mix3(c, K, ss(.25, .05, Math.abs(n.x)) * ss(.5, .9, n.y) * .7); }, 18, 14);
+    le.ball([0, .036, -.044], [.0235, .0235, .031], n => { let c = mix3(P, K, ss(-.25, .1, n.y)); return mix3(c, Y, ss(.35, .6, Math.abs(n.x)) * ss(.1, -.5, n.z) * ss(.75, .4, n.y)); }, 16, 12);
+    for (const s of [-1, 1]) { le.ball([s * .0165, .046, -.058], [.0037, .0042, .0042], () => [.006, .005, .005], 8, 6); le.ball([s * .019, .053, -.036], [.007, .008, .004], () => O, 7, 5); for (const z of [-.038, .032]) le.ball([s * .017, .006, z], [.007, .006, .012], () => [.20, .13, .08], 7, 5); }
+    le.ball([0, .036, -.076], [.005, .004, .004], () => [.10, .05, .05], 6, 5); le.ball([0, .027, .069], [.006, .006, .010], () => K, 6, 5);
+    // ripor i höstdräkt: brunspräckliga med vita vingar och vit mage
+    const gr = new Shape(), Bn: V3 = [.24, .135, .070], Dk: V3 = [.07, .045, .032], Wh: V3 = [.72, .69, .66];
+    gr.ball([0, .125, .02], [.078, .082, .135], n => { const m = Math.sin(n.x * 24 + n.z * 31) * Math.sin(n.y * 27 - n.z * 19); let c = mix3(Bn, Dk, ss(.1, .5, m) * .75); c = mix3(c, Wh, ss(-.25, -.55, n.y)); return mix3(c, Wh, ss(.62, .78, Math.abs(n.x)) * ss(-.5, -.1, n.z) * ss(.55, .3, n.y)); }, 28, 20, .22);
+    gr.ball([0, .205, -.095], [.036, .060, .040], n => mix3(Bn, Dk, ss(.2, .6, Math.sin(n.y * 21 + n.x * 13)) * .5), 14, 12, .25); gr.ball([0, .258, -.118], [.028, .028, .035], () => Bn, 14, 10);
+    for (const s of [-1, 1]) { gr.ball([s * .0245, .264, -.128], [.0045, .0052, .0052], () => [.01, .008, .008], 8, 6); gr.ball([s * .021, .279, -.124], [.006, .004, .013], () => [.50, .07, .04], 7, 5); gr.ball([s * .034, .028, -.005], [.013, .034, .015], () => Wh, 8, 7); gr.ball([s * .034, .008, -.022], [.013, .008, .028], () => Wh, 8, 5); }
+    gr.ball([0, .250, -.156], [.008, .008, .014], () => K, 8, 6); gr.ball([0, .135, .165], [.040, .014, .060], n => mix3(K, Bn, ss(0, .6, n.y)), 12, 7, -.12);
+    const lg = le.geo(), gg = gr.geo(), lm = lit(shared, { fur: 14 }), gm = lit(shared, { fur: 5 });
+    const beast = (g: THREE.BufferGeometry, m: THREE.Material): Beast => { const sh = shadow(shared, land, .5), mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.scale.setScalar(1.15); this.group.add(mesh, sh.mesh); return { mesh, sh, x: 0, z: 0, yaw: R() * 6, to: [0, 0], run: 0, wait: R() * 2, hide: 0, ph: 0, v: 0 }; };
+    for (let i = 0; i < 6; i++) this.lemmings.push(beast(lg, lm)); for (let i = 0; i < 4; i++) this.grouse.push(beast(gg, gm));
+    const s = shared.uSun.value as THREE.Vector3, sl = Math.hypot(s.x, s.z); this.sunDir.set(s.x / sl, 0, s.z / sl); this.food.set(NEST.x + s.x / sl * 25, 0, NEST.z + s.z / sl * 25); this.settle(this.food.x, this.food.z);
+  }
+  private add<T extends THREE.Mesh>(m: T, x: number, y: number, z: number) { m.position.set(x, y, z); m.frustumCulled = false; this.group.add(m); return m; }
+  private spot(b: Beast, r0: number, r1: number) { for (let i = 0; i < 8; i++) { const a = this.r() * 6.283, d = mix(r0, r1, this.r()); b.to = [this.at.x + Math.cos(a) * d, this.at.y + Math.sin(a) * d]; if (!this.land.isWater(b.to[0], b.to[1]) && Math.hypot(b.to[0] - NEST.x, b.to[1] - NEST.z) > 11) return; } }
+  /** Djuren håller till här. */
+  settle(x: number, z: number) {
+    this.at.set(x, z); for (const b of this.lemmings) { this.spot(b, .4, 5); [b.x, b.z] = b.to; b.hide = 0; }
+    for (const b of this.grouse) { this.spot(b, 7, 10); [b.x, b.z] = b.to; b.hide = 0; }
+  }
+  /** Lämmeln man tittar på pilar fram och tillbaka framför kameran. */ show = false; private side = 1;
+  far(x: number, z: number) { return Math.hypot(x - this.at.x, z - this.at.y); }
+
+  private live(b: Beast, dt: number, time: number, P: THREE.Vector3, down: boolean, grouse: boolean) {
+    const d = Math.hypot(b.x - P.x, b.z - P.z), scare = down && d < (grouse ? 5 : 3.2);
+    if (scare && b.hide <= 0 && b.run < 1.5) { const a = Math.atan2(b.z - P.z, b.x - P.x) + (this.r() - .5); b.to = [b.x + Math.cos(a) * 4, b.z + Math.sin(a) * 4]; b.run = 2; if (!grouse) b.hide = 9; }
+    const dx = b.to[0] - b.x, dz = b.to[1] - b.z, l = Math.hypot(dx, dz); let v = 0;
+    if (b.run > 0 && l > .08) { v = grouse ? (b.run > 1 ? 2.2 : .35) : (b.run > 1 ? 2.6 : 1.3); const w = Math.atan2(-dx, -dz); b.yaw += Math.atan2(Math.sin(w - b.yaw), Math.cos(w - b.yaw)) * (1 - Math.exp(-(grouse ? 5 : 11) * dt)); }
+    else if (b.run > 0) { b.run = 0; b.wait = grouse ? 1.5 + this.r() * 4 : .5 + this.r() * 2.2; }
+    else if ((b.wait -= dt) <= 0) { if (this.show && (b === this.lemmings[0] || b === this.grouse[0])) { const s = this.sunDir, k = this.side = -this.side; b.to = [b.x - (s.z + s.x) * .5 * k * (grouse ? .5 : .55), b.z + (s.x - s.z) * .5 * k * (grouse ? .5 : .55)]; } else if (grouse) this.spot(b, 6, 10); else this.spot(b, .3, 5); b.run = 1; if (this.show) b.wait = 0; }
+    b.v += (v - b.v) * (1 - Math.exp(-9 * dt)); b.x -= Math.sin(b.yaw) * b.v * dt; b.z -= Math.cos(b.yaw) * b.v * dt; b.ph += b.v * dt * (grouse ? 26 : 62);
+    if (b.hide > 0) b.hide -= dt;
+    const k = grouse || b.hide <= 0 ? 1 : ss(8, 8.5, b.hide) + ss(.8, 0, b.hide); // kilar ner i sitt hål och kommer upp igen
+    const y = this.land.ground(b.x, b.z), e = .25, L = this.land, sx = Math.sin(b.yaw), cz = Math.cos(b.yaw), slope = (L.ground(b.x - sx * e, b.z - cz * e) - L.ground(b.x + sx * e, b.z + cz * e)) / (2 * e);
+    const peck = grouse && b.v < .1 ? Math.pow(Math.max(0, Math.sin(time * 1.3 + b.ph * 7)), 3) * .55 : 0, mv = Math.min(1, b.v), sniff = !grouse && b.v < .1 ? Math.max(0, Math.sin(time * 2.1 + b.wait)) * .16 : 0;
+    b.mesh.position.set(b.x, y + Math.abs(Math.sin(b.ph)) * (grouse ? .012 : .014) * mv - (1 - k) * .1, b.z); b.mesh.rotation.set(Math.atan(slope) - peck + sniff + Math.sin(b.ph) * (grouse ? .03 : .10) * mv, b.yaw, Math.sin(b.ph * .5) * .05 * mv, 'YXZ'); b.mesh.visible = b.sh.mesh.visible = k > .02;
+    b.sh.set(b.x, b.z, grouse ? .10 : .045, grouse ? .95 : .26, undefined, .01);
+  }
+  update(dt: number, time: number, cam: THREE.Vector3, eagle: THREE.Vector3, down: boolean) {
+    const near = Math.hypot(cam.x - NEST.x, cam.z - NEST.z) < 3500, b = this.far(cam.x, cam.z) < 160 && cam.y - this.land.height(cam.x, cam.z) < 160;
+    for (const m of this.group.children) m.visible = near;
+    for (const l of this.lemmings) if (b) this.live(l, dt, time, eagle, down, false); else l.mesh.visible = l.sh.mesh.visible = false;
+    for (const l of this.grouse) if (b) this.live(l, dt, time, eagle, down, true); else l.mesh.visible = l.sh.mesh.visible = false;
+    this.e += ((this.memory === 1 ? 1 : 0) - this.e) * (1 - Math.exp(-2.6 * dt)); this.c += ((this.memory === 2 ? 1 : 0) - this.c) * (1 - Math.exp(-2.6 * dt));
+    this.eggs.visible = this.e > .02; this.eggs.scale.setScalar(1); this.eggs.position.y = NEST.y - .02 - (1 - this.e) * .09; ((this.eggs.material as THREE.ShaderMaterial).uniforms.uGlow).value = 1;
+    this.chicks.forEach((m, i) => { m.visible = this.c > .02; const h = Math.max(0, Math.sin(time * 5.2 + i * 2.4)) * .5 + .5 * Math.sin(time * 1.7 + i); m.position.y = NEST.y + .115 - (1 - this.c) * .26 + h * .012; m.rotation.set(.16 + h * .13, (i ? .5 : -.2) + 2.4 + Math.sin(time * 1.1 + i * 2) * .4, Math.sin(time * 2.3 + i) * .06, 'YXZ'); });
+  }
+}

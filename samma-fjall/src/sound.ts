@@ -19,12 +19,22 @@ export class Sound {
     for (let ch = 0; ch < 2; ch++) { const q = ir.getChannelData(ch); for (let i = 0; i < len; i++) q[i] = (Math.random() * 2 - 1) * Math.exp(-i / c.sampleRate * 1.7) * (i > 1500 ? 1 : 0); }
     const rv = c.createConvolver(); rv.buffer = ir; this.wet = c.createGain(); this.wet.gain.value = .5; this.wet.connect(rv).connect(this.master);
   }
+  /** Rösten går vid sidan om vinden, som dämpas medan örnen talar. */
+  voiceOut() { return this.c ? { c: this.c, out: this.c.destination as AudioNode } : null; }
+  duck(on: boolean) { if (this.c && on !== this.ducked) { this.ducked = on; this.master.gain.cancelScheduledValues(this.c.currentTime); this.master.gain.setTargetAtTime(on ? .32 : .8, this.c.currentTime, .4); } }
+  private ducked = false;
   pause(p: boolean) { if (this.c) void (p ? this.c.suspend() : this.c.resume()); }
   flap(a: number) {
     const c = this.c; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
     s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(230, t); f.frequency.exponentialRampToValueAtTime(560, t + .12); f.frequency.exponentialRampToValueAtTime(170, t + .34);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * a, t + .09); g.gain.exponentialRampToValueAtTime(.001, t + .38); s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 2, .45);
   }
+  private puff(f0: number, f1: number, vol: number, len: number, type: BiquadFilterType = 'bandpass') {
+    const c = this.c; if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = this.noise; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 2, len + .05);
+  }
+  tramp() { this.puff(1500 + Math.random() * 900, 700, .16, .07); }
+  thud() { this.puff(260, 70, .9, .22, 'lowpass'); this.puff(1800, 600, .3, .16); }
   /** Ljungpipare: en ensam, klagande vissling långt bort. */
   private plover() {
     const c = this.c!, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + .05, p = c.createStereoPanner(), f = 1980 + Math.random() * 90;

@@ -3,7 +3,10 @@ import { COMMON, FRAG } from './glsl';
 import type { Shared } from './data';
 
 /* Kungsörn, byggd fjäder för fjäder. Framåt är -z, höger +x. Mått i meter.
-   Ben: 0 kropp, 1 huvud, 2 stjärt, 3-5 höger arm/underarm/hand, 6-8 vänster. */
+   Leder: 0 kropp, 1 huvud, 2 stjärt, 3-5 höger arm/underarm/hand, 6-8 vänster, 9 underkäke,
+   10-12 höger lår/skank/fot, 13-15 vänster, 16-17 hopfälld vinge höger/vänster, 18 hals. */
+export const STAND = .40; const Q = new THREE.Quaternion(), QT = new THREE.Quaternion(), EU = new THREE.Euler();
+const BONES = 19, NECK = -.165, SKULL = -.375, HIP: [number, number, number] = [.058, -.05, .03], ANK: [number, number, number] = [.064, -.235, .065], FOOT: [number, number, number] = [.064, -.383, -.005];
 const ELBOW = .30, WRIST = .55;
 type V3 = [number, number, number];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -26,7 +29,7 @@ class Builder {
   }
 }
 
-const DARK: V3 = [.034, .021, .015], BROWN: V3 = [.062, .040, .027], TAWNY: V3 = [.175, .116, .068], GOLD: V3 = [.30, .175, .075], GREY: V3 = [.085, .070, .060];
+const DARK: V3 = [.034, .021, .015], BROWN: V3 = [.062, .040, .027], TAWNY: V3 = [.175, .116, .068], GOLD: V3 = [.36, .205, .080], GREY: V3 = [.085, .070, .060];
 const lerp3 = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 
 function geometry() {
@@ -41,12 +44,13 @@ function geometry() {
   };
   B.grid(42, 16, (u, v) => {
     const [z, y, rx, ry] = sec(u), a = v * Math.PI * 2, sx = Math.sin(a), cy = Math.cos(a);
-    const head = ss(-.20, -.36, z);
+    const neck = ss(-.09, -.235, z), skull = ss(-.315, -.415, z);
     let c: V3 = lerp3(BROWN, DARK, ss(.3, -.6, cy) * .5);
     c = lerp3(c, GOLD, ss(-.15, -.31, z) * ss(-.55, .5, cy) * (1 - ss(-.385, -.425, z) * .75)); // guldnacke, mörkare ansikte
     if (z < -.45) c = lerp3(c, [.42, .27, .06], ss(-.455, -.459, z)); // vaxhud
     if (z < -.464) c = lerp3(c, [.022, .022, .028], ss(-.464, -.469, z)); // näbb
-    return B.vert([sx * rx, y + cy * ry, z], c, [0, 1, 0], [1 - head, head, 0], [u * 15, v * 12, -1, 0]);
+    const gap = cy < 0 ? ss(-.440, -.452, z) : 0; if (gap > .5) c = [.16, .035, .03];
+    return B.vert([sx * rx, y + cy * ry * (1 - gap * .92), z], c, [0, 18, 1], [1 - neck, neck * (1 - skull), neck * skull], [u * 15, v * 12, -1, 0]);
   });
   // ögon under ett bestämt ögonbryn
   for (const s of [-1, 1]) {
@@ -67,6 +71,42 @@ function geometry() {
       return B.vert([side === 2 ? x : side * x, y, z], col(t, c), bi, we, [t, c, id, flex * t * t]);
     }, side === -1);
   };
+  // underkäke och tunga
+  B.grid(7, 10, (u, v) => {
+    const z = mix(-.432, -.490, u), a = v * Math.PI * 2, sx = Math.sin(a), cy = Math.cos(a), w = mix(.0235, .0065, Math.pow(u, 1.2)) * (u > .98 ? .4 : 1), y = mix(-.003, -.013, u);
+    const c: V3 = cy > .25 ? [.20, .045, .038] : lerp3([.42, .27, .06], [.024, .023, .028], ss(.38, .52, u));
+    return B.vert([sx * w, y + (cy > 0 ? cy * .0015 : cy * mix(.015, .006, u)), z], c, [9, 0, 0], [1, 0, 0], [u, v, -1, 0]);
+  });
+  B.grid(5, 6, (u, v) => { const a = v * Math.PI * 2; return B.vert([Math.sin(a) * .006 * (1 - u * .7), .001 + Math.cos(a) * .003 - u * .008, mix(-.436, -.478, u)], [.45, .11, .10], [9, 0, 0], [1, 0, 0], [u, v, -1, 0]); });
+  // ben: fjäderklädda ända ner till de gula tårna
+  const tube = (a: V3, b: V3, ra: number, rb: number, bone: number, s: number, c: (u: number) => V3, bulge = 0, n = 8) => {
+    const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), e = new THREE.Vector3(1, 0, 0).cross(d).normalize(), f = d.clone().cross(e);
+    B.grid(7, n, (u, v) => { const an = v * Math.PI * 2, r = (mix(ra, rb, u) + bulge * Math.sin(u * Math.PI)) * Math.sqrt(Math.min(1, Math.min(u, 1 - u) * 9 + .02)), q = e.clone().multiplyScalar(Math.cos(an) * r).addScaledVector(f, Math.sin(an) * r);
+      return B.vert([s * (mix(a[0], b[0], u) + q.x), mix(a[1], b[1], u) + q.y, mix(a[2], b[2], u) + q.z], c(u), [bone, 0, 0], [1, 0, 0], [u * 7, v * 7, -1, 0]); }, s < 0);
+  };
+  for (const s of [1, -1]) {
+    const o = s === 1 ? 10 : 13;
+    tube([HIP[0] - .012, HIP[1] + .05, HIP[2]], ANK, .070, .038, o, s, u => lerp3(BROWN, TAWNY, ss(.2, 1, u) * .6), .018, 14);
+    tube([ANK[0], ANK[1] + .035, ANK[2]], [FOOT[0], FOOT[1] + .004, FOOT[2]], .040, .021, o + 1, s, u => lerp3(TAWNY, [.27, .20, .13], u));
+    for (const [an, len] of [[-.42, .072], [0, .085], [.42, .070], [Math.PI, .050]]) {
+      const dx = Math.sin(an), dz = -Math.cos(an), k = (t: number, y: number): V3 => [FOOT[0] + dx * t, FOOT[1] + y, FOOT[2] + dz * t];
+      tube(k(-.006, .004), k(len, -.004), .0125, .0095, o + 2, s, () => [.52, .34, .055], .001, 6);
+      tube(k(len - .006, -.001), k(len + .032, -.013), .0085, .0012, o + 2, s, () => [.02, .018, .02], .001, 5);
+    }
+  }
+  // hopfällda vingar: ett skal av täckfjädrar längs kroppen och långa pennor över stjärten
+  const at = (z: number, k: number) => { let i = 0; while (i < S.length - 2 && S[i + 1][0] < z) i++; const f = Math.min(1, Math.max(0, (z - S[i][0]) / (S[i + 1][0] - S[i][0]))); return mix(S[i][k], S[i + 1][k], f); };
+  for (const s of [1, -1]) {
+    const o = s === 1 ? 16 : 17;
+    B.grid(26, 12, (u, v) => {
+      const z = mix(-.215, .40, u), a = mix(mix(.10, .50, u), mix(2.25, 1.75, u) * (1 - ss(.55, 1, u) * .12), v), end = Math.sqrt(Math.min(1, u * 7 + .01));
+      const th = Math.pow(Math.sin(Math.PI * Math.min(1, v * .94 + .03)), .5) * end * (mix(.040, .018, u) + .016 * Math.exp(-Math.pow((u - .13) / .12, 2))), rx = Math.max(at(z, 2), .040) * mix(.9, 1, end) + th, ry = Math.max(at(z, 3), .036) * mix(.9, 1, end) + th;
+      let c = lerp3(BROWN, TAWNY, ss(.22, .4, u) * ss(.72, .5, u) * ss(.15, .4, v) * ss(1, .7, v) * 1.15); c = lerp3(c, DARK, Math.max(ss(.55, .85, u), ss(.75, 1, v) * .5)); c = lerp3(c, GOLD, ss(.16, .02, u) * .35);
+      return B.vert([s * Math.sin(a) * rx, at(z, 1) + Math.cos(a) * ry, z], c, [o, 0, 0], [1, 0, 0], [u * 15, v * 9, -1, 0]);
+    }, s < 0);
+    for (let i = 0; i < 7; i++) feather([.052 - i * .005, .028 + i * .0035, .06 + i * .022], Math.PI / 2 + .07 + i * .012, .37 + i * .012, .026, -.012, 35, 0,
+      (t) => lerp3(lerp3(BROWN, GREY, ss(.1, .5, t)), DARK, ss(.45, .8, t)), () => [[o, 0, 0], [1, 0, 0]], s);
+  }
   // --- stjärt: tolv pennor, svagt kilformad
   for (let i = 0; i < 12; i++) {
     const k = (i - 5.5) / 5.5, a = Math.PI / 2 - k * .30;
@@ -110,29 +150,37 @@ function geometry() {
   return g;
 }
 
-export type Pose = { flap: number; amp: number; fold: number; turn: number; lookYaw: number; lookPitch: number; tail: number; load: number; time: number };
+export type Pose = { flap: number; amp: number; fold: number; turn: number; lookYaw: number; lookPitch: number; tail: number; load: number; time: number;
+  /** 0 flyger, 1 står */ stand: number; /** 0 utfälld, 1 hopfälld */ wing: number; /** benen: 0 indragna, 1 nere */ legs: number; step: number; walk: number; crouch: number; mouth: number };
 
 export class Eagle {
   mesh: THREE.Mesh;
-  private rig = Array.from({ length: 9 }, () => new THREE.Object3D());
-  private mats = Array.from({ length: 9 }, () => new THREE.Matrix4());
+  private rig = Array.from({ length: BONES }, () => new THREE.Object3D());
+  private mats = Array.from({ length: BONES }, () => new THREE.Matrix4());
   private rest: THREE.Matrix4[] = [];
   private uni: Shared;
 
   constructor(shared: Shared) {
     const r = this.rig;
-    r[1].position.set(0, .0, -.24); r[2].position.set(0, .004, .26);
+    r[18].position.set(0, .004, NECK); r[1].position.set(0, .010, SKULL - NECK); r[2].position.set(0, .004, .26);
     for (const [o, s] of [[3, 1], [6, -1]]) {
       r[o].position.set(s * .045, .018, -.06); r[o + 1].position.set(s * (ELBOW - .045), 0, 0); r[o + 2].position.set(s * (WRIST - ELBOW), 0, -.03);
       r[0].add(r[o]); r[o].add(r[o + 1]); r[o + 1].add(r[o + 2]); r[o].rotation.order = r[o + 1].rotation.order = r[o + 2].rotation.order = 'YZX';
     }
-    r[0].add(r[1], r[2]); r[1].rotation.order = 'YXZ'; r[0].updateMatrixWorld(true);
+    r[0].add(r[18], r[2]); r[18].add(r[1]); r[18].rotation.order = 'YXZ'; r[1].rotation.order = 'YXZ'; r[0].updateMatrixWorld(true);
+    r[9].position.set(0, -.016, -.436 - SKULL); r[1].add(r[9]); // käkleden, räknat från huvudet
+    for (const [o, s] of [[10, 1], [13, -1]]) {
+      r[o].position.set(s * HIP[0], HIP[1], HIP[2]); r[o + 1].position.set(s * (ANK[0] - HIP[0]), ANK[1] - HIP[1], ANK[2] - HIP[2]); r[o + 2].position.set(s * (FOOT[0] - ANK[0]), FOOT[1] - ANK[1], FOOT[2] - ANK[2]);
+      r[o].add(r[o + 1]); r[o + 1].add(r[o + 2]); r[o].updateMatrixWorld(true);
+    }
+    for (const [o, s] of [[16, 1], [17, -1]]) { r[o].position.set(s * .05, .02, -.16); r[0].add(r[o]); }
+    r[0].updateMatrixWorld(true);
     this.rest = r.map(o => o.matrixWorld.clone().invert());
     this.uni = { ...shared, uB: { value: this.mats }, uFlex: { value: new THREE.Vector4() }, uSpread: { value: 0 }, uLit: { value: 1 } };
     this.mesh = new THREE.Mesh(geometry(), new THREE.ShaderMaterial({
       side: THREE.DoubleSide, uniforms: this.uni,
       vertexShader: COMMON + /* glsl */ `
-        attribute vec3 aC, aB, aW; attribute vec4 aF; uniform mat4 uB[9]; uniform vec4 uFlex; uniform float uSpread;
+        attribute vec3 aC, aB, aW; attribute vec4 aF; uniform mat4 uB[${BONES}]; uniform vec4 uFlex; uniform float uSpread;
         varying vec3 vC, vN, vW; varying vec4 vF; varying float vUp;
         void main(){
           vec3 p = position, n = normal; float id = aF.z;
@@ -188,12 +236,28 @@ export class Eagle {
       r[o + 2].rotation.set(-Math.cos(f) * A * .16, sg * (-F * 1.05 - rise * A * .34), sg * ha);
       r[o].position.y = .018;
     }
-    r[1].rotation.set(p.lookPitch, p.lookYaw, p.lookYaw * -.12);
-    r[2].rotation.set(-.03 + p.load * -.05, 0, p.tail);
-    r[0].position.y = -down * A * .055; r[0].rotation.x = Math.cos(f) * A * .035;
+    // vingen fälls ihop mot kroppen och byts mot det hopfällda skalet
+    const W = p.wing, open = Math.max(.001, 1 - ss(.35, .95, W)), shell = Math.max(.001, ss(.25, .8, W));
+    for (const [o, sg] of [[3, 1], [6, -1]]) { r[o].scale.setScalar(open); r[o].rotation.y -= sg * W * 1.15; r[o + 1].rotation.y -= sg * W * .5; r[o].rotation.z -= sg * W * .35; }
+    r[16].scale.setScalar(shell); r[17].scale.setScalar(shell);
+    const up = .70 * p.stand, sway = s(p.step) * p.walk;
+    // ben
+    for (const [o, ph] of [[10, 0], [13, Math.PI]]) {
+      const a = s(p.step + ph) * .36 * p.walk, lift = Math.max(0, Math.cos(p.step + ph)) * .75 * p.walk, air = p.legs * (1 - p.stand), cr = p.crouch * .55;
+      r[o].scale.setScalar(Math.max(.001, p.legs)); r[o].rotation.x = a + lift * .45 + air * .75 + cr; r[o + 1].rotation.x = -lift + air * .25 - cr * 1.75; r[o + 2].rotation.x = -(r[o].rotation.x + r[o + 1].rotation.x) - lift * .5 + air * .5;
+      r[o].updateMatrixWorld(true);
+    }
+    r[9].rotation.x = -p.mouth * .62;
+    // halsen reser sig ur kroppen och huvudet vilar vågrätt ovanpå, som hos en sittande örn
+    const S = p.stand, rise2 = (.52 - p.crouch * .45) * S; r[18].rotation.set(rise2 + p.lookPitch * mix(.5, .25, S), p.lookYaw * mix(.45, .4, S), 0); r[18].position.z = NECK + .045 * S; r[1].position.z = SKULL - NECK + .055 * S; r[1].scale.setScalar(1 + .13 * S);
+    r[1].rotation.set(p.lookPitch * mix(.5, .75, S) - (up + rise2 - p.crouch * .25) * .97 + p.mouth * .07, p.lookYaw * mix(.55, .6, S), p.lookYaw * -.12);
+    // på marken riktas huvudet i förhållande till marken, inte till den lutande kroppen, så blicken når dit den ska
+    if (S > .001) { r[0].updateMatrix(); Q.copy(r[0].quaternion).multiply(r[18].quaternion).invert(); QT.setFromEuler(EU.set(p.lookPitch + p.mouth * .10, p.lookYaw, p.lookYaw * -.10, 'YXZ')); r[1].quaternion.slerp(Q.multiply(QT), S); }
+    r[2].rotation.set(-.03 + p.load * -.05 - .02 * p.stand, 0, p.tail);
+    r[0].position.set(sway * .012, -down * A * .055 + Math.abs(Math.cos(p.step)) * .012 * p.walk - p.crouch * .10 + breathe * .25 * p.stand, 0); r[0].rotation.set(Math.cos(f) * A * .035 + up - p.crouch * .25, sway * .06, sway * .085);
     r[0].updateMatrixWorld(true);
-    for (let i = 0; i < 9; i++) this.mats[i].multiplyMatrices(r[i].matrixWorld, this.rest[i]);
-    (this.uni.uFlex.value as THREE.Vector4).set(.13 + .12 * p.load - Math.cos(f) * A * .10 + Math.max(0, -Math.cos(f)) * A * .16, 1, mix(.9, .1, F) + Math.abs(p.turn) * .5, 0);
+    for (let i = 0; i < BONES; i++) this.mats[i].multiplyMatrices(r[i].matrixWorld, this.rest[i]);
+    (this.uni.uFlex.value as THREE.Vector4).set(.13 + .12 * p.load - Math.cos(f) * A * .10 + Math.max(0, -Math.cos(f)) * A * .16, 1, (mix(.9, .1, F) + Math.abs(p.turn) * .5) * (1 - .85 * W), 0);
     this.uni.uSpread.value = 1 - F; this.uni.uLit.value = lit;
   }
 }

@@ -1,4 +1,6 @@
 /** Gemensam ljus-, dis- och terrängmodell. Alla material delar den, så inget faller ur bilden. */
+/** Boets plats. Molnen drar aldrig in över den, så hemmet ligger alltid i kvällssol. */
+export const NEST_AT = [2387, 3186] as const;
 export const FRAG = '#define FRAG\n';
 export const COMMON = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
@@ -49,7 +51,7 @@ vec3 haze(vec3 c, vec3 wp){
 float cloudShadow(vec2 p){
   vec2 q = p-uWind*uTime*2.2;
   float n = texture2D(tNoise, q/11000.).g*.78+texture2D(tNoise, q/3100.+.37).g*.22;
-  return mix(1., .16, smoothstep(.50,.70,n));
+  return mix(1., .16, smoothstep(.50,.70,n)*smoothstep(260.,620.,distance(p,vec2(${NEST_AT[0]}.,${NEST_AT[1]}.))));
 }
 /* satellitens färger, dämpade till jordpigment */
 vec3 earth(vec3 a){ a = a*a*(.35+.65*a)/(.47+.58*a); float l = dot(a,vec3(.35,.5,.15)); a = mix(vec3(l), a, .74); return a*vec3(1.02,.90,.98); }

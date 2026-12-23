@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { count } from './start';
 
 const N = 1024;
 export const NEAR = 16384, FAR = 81920;
 const base = import.meta.env.BASE_URL + 'data/';
 
 async function heights(name: string): Promise<Float32Array> {
-  const r = await fetch(base + name);
+  const r = count(await fetch(base + name));
   if (!r.ok || !r.body) throw new Error(`Kunde inte läsa ${name}`);
   const buf = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const out = new Float32Array(N * N), q = new Int32Array(N * N), M = N * N;
@@ -19,7 +20,7 @@ async function heights(name: string): Promise<Float32Array> {
 }
 
 async function image(name: string): Promise<HTMLImageElement | ImageBitmap> {
-  const r = await fetch(base + name);
+  const r = count(await fetch(base + name));
   if (!r.ok) throw new Error(`Kunde inte läsa ${name}`);
   const b = await r.blob();
   try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }
@@ -56,7 +57,19 @@ function pack(r: THREE.WebGLRenderer, img: HTMLImageElement | ImageBitmap, size:
 }
 
 export class Land {
+  /** Allt som står ovanpå marken, till exempel klippan med boet. */
+  extra: ((x: number, z: number, h: number) => number) | null = null;
+  water: Uint8Array | null = null;
   constructor(private hn: Float32Array, private hf: Float32Array) {}
+  isWater(x: number, z: number) { const i = Math.floor((x / NEAR + .5) * N), j = Math.floor((z / NEAR + .5) * N); return !!this.water && i >= 0 && j >= 0 && i < N && j < N && this.water[j * N + i] > 90; }
+  /** Höjden på nätet som ritas närmast kameran, så att fötter står på marken på centimetern. */
+  ground(x: number, z: number) {
+    const c = FAR / 256 / 24, X = (x + FAR / 2) / c, Z = (z + FAR / 2) / c, i = Math.floor(X), j = Math.floor(Z), u = X - i, v = Z - j;
+    const H = (a: number, b: number) => this.height((i + a) * c - FAR / 2, (j + b) * c - FAR / 2), b = H(1, 0), d = H(0, 1); let h: number;
+    if ((i + j) & 1) { if (u + v < 1) { const a = H(0, 0); h = a + (b - a) * u + (d - a) * v; } else { const e = H(1, 1); h = e + (d - e) * (1 - u) + (b - e) * (1 - v); } }
+    else { const a = H(0, 0), e = H(1, 1); h = v > u ? a + (d - a) * v + (e - d) * u : a + (b - a) * u + (e - b) * v; }
+    return this.extra ? this.extra(x, z, h) : h;
+  }
   private bil(a: Float32Array, u: number, v: number) {
     const x = Math.min(Math.max(u * N - .5, 0), N - 1.001), y = Math.min(Math.max(v * N - .5, 0), N - 1.001);
     const i = x | 0, j = y | 0, fx = x - i, fy = y - j, k = j * N + i;
@@ -107,5 +120,10 @@ export async function load(r: THREE.WebGLRenderer, sun: THREE.Vector3): Promise<
     tNoise: { value: pack(r, brus, 512, true) },
     uSun: { value: sun }, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uWind: { value: new THREE.Vector2(8, 3) },
   };
-  return { land: new Land(hn, hf), shared };
+  const land = new Land(hn, hf);
+  try { // vattnet behövs även på processorn, så att örnen inte landar i sjön
+    const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(mask, 0, N, N, N, 0, 0, N, N);
+    const d = g.getImageData(0, 0, N, N).data, w = new Uint8Array(N * N); for (let i = 0; i < w.length; i++) w[i] = d[i * 4]; land.water = w;
+  } catch { /* utan kartan får man landa överallt */ }
+  return { land, shared };
 }

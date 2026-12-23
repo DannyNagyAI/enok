@@ -74,7 +74,14 @@ export class Terrain {
           float rockT = ledge*.55+gully*.45-.5; alb *= 1.+rockT*1.5*steep*exp(-dist/9000.)*(1.-snow); bump += rockT*.9*steep;
           alb = mix(alb, alb*vec3(1.16,.94,.78), smoothstep(.55,.85,a0.y)*veg*fA*.8);
           alb = mix(alb, alb*vec3(.80,1.08,.82), smoothstep(.45,.15,a0.x)*veg*fA*.7);
-          if (fC > .02) { vec2 c0 = n2(p/9.1), c1 = n2((p+sd*.18)/9.1); alb *= 1.+(c0.x-.5)*.9*fC; bump += (c0.x-c1.x)*1.4*fC; }
+          if (fC > .02) {
+            float fD = exp(-dist/9.); vec2 c0 = n2(p/9.1), c1 = n2((p+sd*.18)/9.1); alb *= 1.+(c0.x-.5)*.9*fC*(1.-fD*.55); bump += (c0.x-c1.x)*1.4*fC*(1.-fD*.7);
+            if (fD > .02) {                                                /* tätt inpå: grus, mossa och lav */
+              vec2 d0 = n2(p/1.37+.2), d1 = n2((p+sd*.02)/1.37+.2), g0 = n2(p/.47), g1 = n2((p+sd*.008)/.47); 
+              float peb = smoothstep(.60,.72,d0.y)*(1.-snow); alb *= 1.+((d0.x-.5)*.7+(g0.x-.5)*.5)*fD*(1.-snow*.8); alb = mix(alb, vec3(.20,.18,.18)*(.7+.7*g0.y), peb*fD*.55*(1.-veg));
+              alb = mix(alb, alb*vec3(.62,.80,.55), smoothstep(.55,.7,g0.y+d0.y*.3-.1)*fD*veg*.6); bump += ((d0.x-d1.x)*1.6+(g0.y-g1.y)*1.0)*fD;
+            }
+          }
 
           alb *= mix(vec3(1.), vec3(.80,.72,.62), exp(-dist/110.)*(1.-snow));
           float cs = cloudShadow(p);
