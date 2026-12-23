@@ -225,4 +225,5 @@ async function main() {
     prev.copy(fl.pos).addScaledVector(fl.dir, 0); draw(dt); sound.update(dt, fl.speed, fl.agl, fl.lift, fl.pos.y);
   });
 }
-main().catch(e => { console.error(e); $('fel').hidden = false; $('start')?.remove(); });
+// ?rav öppnar fjällräven. Den hämtas bara då, så att örnen startar lika fort som förut.
+(q.has('rav') ? import('./ravspel').then(m => m.play(sun, test)) : main()).catch(e => { console.error(e); $('fel').hidden = false; $('start')?.remove(); });

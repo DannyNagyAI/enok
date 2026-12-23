@@ -83,6 +83,11 @@ export class Terrain {
             }
           }
 
+          float spark = 0.;
+          if (snow > .02 && fC > .02) {
+            float fS = exp(-dist/26.); vec2 s0 = n2(p*vec2(.9,.34)/1.9), s1 = n2((p+sd*.03)*vec2(.9,.34)/1.9), k0 = n2(p/.31), k1 = n2((p+sd*.006)/.31); bump += ((s0.y-s1.y)*7.5+(k0.x-k1.x)*2.6)*fS*snow;
+            vec2 q = p*46., i = floor(q); float h1 = fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5), h2 = fract(h1*91.7+dot(v,vec3(23.,17.,29.))); spark = step(.975,h1)*smoothstep(.10,0.,abs(h2-.5))*smoothstep(.42,.1,length(fract(q)-.5))*exp(-dist/7.)*snow;
+          }
           alb *= mix(vec3(1.), vec3(.80,.72,.62), exp(-dist/110.)*(1.-snow));
           float cs = cloudShadow(p);
           bump = bump/(1.+abs(bump)*1.1); float lit = sun*(1.+bump*mix(1.05,.35,snow))*cs;
@@ -104,6 +109,7 @@ export class Terrain {
           vec3 c = alb*(SUNC*lit*(1.+back*.45*veg*(1.-snow))+amb);
           c += SUNC*lit*alb*vec3(1.,.72,.35)*back*veg*.3;              /* genomlyst gräs i motljus */
 
+          c += SUNC*spark*lit*2.2;
           if (wat > .01) {
             vec2 w1 = texture2D(tNoise,(p-uWind*uTime*.35)/47.).rb-.5, w2 = texture2D(tNoise,(p+uWind.yx*uTime*.22)/19.).rb-.5;
             float rip = mix(.010,.040,exp(-dist/500.))*(.4+gust);

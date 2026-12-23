@@ -59,9 +59,11 @@ function pack(r: THREE.WebGLRenderer, img: HTMLImageElement | ImageBitmap, size:
 export class Land {
   /** Allt som står ovanpå marken, till exempel klippan med boet. */
   extra: ((x: number, z: number, h: number) => number) | null = null;
-  water: Uint8Array | null = null;
+  water: Uint8Array | null = null; snow: Uint8Array | null = null;
   constructor(private hn: Float32Array, private hf: Float32Array) {}
   isWater(x: number, z: number) { const i = Math.floor((x / NEAR + .5) * N), j = Math.floor((z / NEAR + .5) * N); return !!this.water && i >= 0 && j >= 0 && i < N && j < N && this.water[j * N + i] > 90; }
+  /** Snö, 0 till 1, mjukt mellan kartans rutor. */
+  snowAt(x: number, z: number) { if (!this.snow) return 0; const u = (x / NEAR + .5) * N - .5, v = (z / NEAR + .5) * N - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, S = (q: number, w: number) => this.snow![Math.min(N - 1, Math.max(0, w)) * N + Math.min(N - 1, Math.max(0, q))] / 255; return (S(i, j) * (1 - a) + S(i + 1, j) * a) * (1 - b) + (S(i, j + 1) * (1 - a) + S(i + 1, j + 1) * a) * b; }
   /** Höjden på nätet som ritas närmast kameran, så att fötter står på marken på centimetern. */
   ground(x: number, z: number) {
     const c = FAR / 256 / 24, X = (x + FAR / 2) / c, Z = (z + FAR / 2) / c, i = Math.floor(X), j = Math.floor(Z), u = X - i, v = Z - j;
@@ -106,7 +108,7 @@ export class Land {
 
 export type Shared = Record<string, THREE.IUniform>;
 
-export async function load(r: THREE.WebGLRenderer, sun: THREE.Vector3): Promise<{ land: Land; shared: Shared }> {
+export async function load(r: THREE.WebGLRenderer, sun: THREE.Vector3, snow = false): Promise<{ land: Land; shared: Shared }> {
   const [hn, hf, mark, markF, sol, solF, mask, maskF, brus] = await Promise.all([
     heights('hojd.bin'), heights('hojd_fjarran.bin'), image('mark.webp'), image('mark_fjarran.webp'), image('sol.webp'),
     image('sol_fjarran.webp'), image('mask.webp'), image('mask_fjarran.webp'), image('brus.webp'),
@@ -123,7 +125,8 @@ export async function load(r: THREE.WebGLRenderer, sun: THREE.Vector3): Promise<
   const land = new Land(hn, hf);
   try { // vattnet behövs även på processorn, så att örnen inte landar i sjön
     const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(mask, 0, N, N, N, 0, 0, N, N);
-    const d = g.getImageData(0, 0, N, N).data, w = new Uint8Array(N * N); for (let i = 0; i < w.length; i++) w[i] = d[i * 4]; land.water = w;
+    const take = () => { const d = g.getImageData(0, 0, N, N).data, w = new Uint8Array(N * N); for (let i = 0; i < w.length; i++) w[i] = d[i * 4]; return w; }; land.water = take();
+    if (snow) { g.drawImage(mask, 0, 0, N, N, 0, 0, N, N); land.snow = take(); }
   } catch { /* utan kartan får man landa överallt */ }
   return { land, shared };
 }

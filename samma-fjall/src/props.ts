@@ -49,6 +49,16 @@ export function lit(shared: Shared, o: { flat?: boolean; fur?: number } = {}) {
   });
 }
 
+/** Fjällämmel: svart, gyllenbrun och gul, med stubbsvans. */
+export function lemming() {
+  const le = new Shape(), Y: V3 = [.40, .235, .075], K: V3 = [.022, .018, .016], O: V3 = [.27, .13, .04], P: V3 = [.52, .40, .20];
+  le.ball([0, .034, .010], [.030, .031, .056], n => { let c = mix3(P, mix3(Y, O, ss(.2, 1, n.y)), ss(-.45, .15, n.y)); c = mix3(c, K, ss(-.05, -.45, n.z) * ss(-.1, .35, n.y)); return mix3(c, K, ss(.25, .05, Math.abs(n.x)) * ss(.5, .9, n.y) * .7); }, 18, 14);
+  le.ball([0, .036, -.044], [.0235, .0235, .031], n => { let c = mix3(P, K, ss(-.25, .1, n.y)); return mix3(c, Y, ss(.35, .6, Math.abs(n.x)) * ss(.1, -.5, n.z) * ss(.75, .4, n.y)); }, 16, 12);
+  for (const s of [-1, 1]) { le.ball([s * .0165, .046, -.058], [.0037, .0042, .0042], () => [.006, .005, .005], 8, 6); le.ball([s * .019, .053, -.036], [.007, .008, .004], () => O, 7, 5); for (const z of [-.038, .032]) le.ball([s * .017, .006, z], [.007, .006, .012], () => [.20, .13, .08], 7, 5); }
+  le.ball([0, .036, -.076], [.005, .004, .004], () => [.10, .05, .05], 6, 5); le.ball([0, .027, .069], [.006, .006, .010], () => K, 6, 5);
+  return le.geo();
+}
+
 /** Mjuk skugga som ligger på marken och pekar bort från solen. */
 export function shadow(shared: Shared, land: Land, dark = .62) {
   const N = 8, g = new THREE.BufferGeometry(), p = new Float32Array((N + 1) * 3 * 3), uv: number[] = [], ix: number[] = [];
@@ -135,19 +145,13 @@ export class Home {
       c.ball([0, .177, -.104], [.0095, .0105, .026], n => n.z < -.1 ? [.035, .033, .038] : [.42, .29, .07], 11, 9, .38); c.ball([0, .164, -.094], [.011, .006, .022], () => [.40, .12, .10], 8, 6, .55);
       const m = this.add(new THREE.Mesh(c.geo(), lit(shared, { fur: 9 })), this.nest.x + (i ? .13 : -.12), top + .13, this.nest.z + (i ? -.06 : .09)); m.visible = false; this.chicks.push(m);
     }
-    // lämlar: svart, gyllenbrunt och gult, stubbsvans
-    const le = new Shape(), Y: V3 = [.40, .235, .075], K: V3 = [.022, .018, .016], O: V3 = [.27, .13, .04], P: V3 = [.52, .40, .20];
-    le.ball([0, .034, .010], [.030, .031, .056], n => { let c = mix3(P, mix3(Y, O, ss(.2, 1, n.y)), ss(-.45, .15, n.y)); c = mix3(c, K, ss(-.05, -.45, n.z) * ss(-.1, .35, n.y)); return mix3(c, K, ss(.25, .05, Math.abs(n.x)) * ss(.5, .9, n.y) * .7); }, 18, 14);
-    le.ball([0, .036, -.044], [.0235, .0235, .031], n => { let c = mix3(P, K, ss(-.25, .1, n.y)); return mix3(c, Y, ss(.35, .6, Math.abs(n.x)) * ss(.1, -.5, n.z) * ss(.75, .4, n.y)); }, 16, 12);
-    for (const s of [-1, 1]) { le.ball([s * .0165, .046, -.058], [.0037, .0042, .0042], () => [.006, .005, .005], 8, 6); le.ball([s * .019, .053, -.036], [.007, .008, .004], () => O, 7, 5); for (const z of [-.038, .032]) le.ball([s * .017, .006, z], [.007, .006, .012], () => [.20, .13, .08], 7, 5); }
-    le.ball([0, .036, -.076], [.005, .004, .004], () => [.10, .05, .05], 6, 5); le.ball([0, .027, .069], [.006, .006, .010], () => K, 6, 5);
     // ripor i höstdräkt: brunspräckliga med vita vingar och vit mage
-    const gr = new Shape(), Bn: V3 = [.24, .135, .070], Dk: V3 = [.07, .045, .032], Wh: V3 = [.72, .69, .66];
+    const K: V3 = [.022, .018, .016], gr = new Shape(), Bn: V3 = [.24, .135, .070], Dk: V3 = [.07, .045, .032], Wh: V3 = [.72, .69, .66];
     gr.ball([0, .125, .02], [.078, .082, .135], n => { const m = Math.sin(n.x * 24 + n.z * 31) * Math.sin(n.y * 27 - n.z * 19); let c = mix3(Bn, Dk, ss(.1, .5, m) * .75); c = mix3(c, Wh, ss(-.25, -.55, n.y)); return mix3(c, Wh, ss(.62, .78, Math.abs(n.x)) * ss(-.5, -.1, n.z) * ss(.55, .3, n.y)); }, 28, 20, .22);
     gr.ball([0, .205, -.095], [.036, .060, .040], n => mix3(Bn, Dk, ss(.2, .6, Math.sin(n.y * 21 + n.x * 13)) * .5), 14, 12, .25); gr.ball([0, .258, -.118], [.028, .028, .035], () => Bn, 14, 10);
     for (const s of [-1, 1]) { gr.ball([s * .0245, .264, -.128], [.0045, .0052, .0052], () => [.01, .008, .008], 8, 6); gr.ball([s * .021, .279, -.124], [.006, .004, .013], () => [.50, .07, .04], 7, 5); gr.ball([s * .034, .028, -.005], [.013, .034, .015], () => Wh, 8, 7); gr.ball([s * .034, .008, -.022], [.013, .008, .028], () => Wh, 8, 5); }
     gr.ball([0, .250, -.156], [.008, .008, .014], () => K, 8, 6); gr.ball([0, .135, .165], [.040, .014, .060], n => mix3(K, Bn, ss(0, .6, n.y)), 12, 7, -.12);
-    const lg = le.geo(), gg = gr.geo(), lm = lit(shared, { fur: 14 }), gm = lit(shared, { fur: 5 });
+    const lg = lemming(), gg = gr.geo(), lm = lit(shared, { fur: 14 }), gm = lit(shared, { fur: 5 });
     const beast = (g: THREE.BufferGeometry, m: THREE.Material): Beast => { const sh = shadow(shared, land, .5), mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.scale.setScalar(1.15); this.group.add(mesh, sh.mesh); return { mesh, sh, x: 0, z: 0, yaw: R() * 6, to: [0, 0], run: 0, wait: R() * 2, hide: 0, ph: 0, v: 0 }; };
     for (let i = 0; i < 6; i++) this.lemmings.push(beast(lg, lm)); for (let i = 0; i < 4; i++) this.grouse.push(beast(gg, gm));
     const s = shared.uSun.value as THREE.Vector3, sl = Math.hypot(s.x, s.z); this.sunDir.set(s.x / sl, 0, s.z / sl); this.food.set(NEST.x + s.x / sl * 25, 0, NEST.z + s.z / sl * 25); this.settle(this.food.x, this.food.z);

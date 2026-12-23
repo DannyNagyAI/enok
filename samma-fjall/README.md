@@ -2,7 +2,9 @@
 
 Samma svenska fjäll, samma dag, tre liv: lämmel, fjällräv och kungsörn. Ett projekt av Danne.
 
-**Nu: steg 1c.** Örnen flyger hem till boet, upp på Helags, jagar ripa på heden och berättar vid boet vad som hotar den. Allt den säger syns som text i samma takt.
+**Nu: steg 2.** Lägg till `?rav` i adressen för att vara fjällräven. Spelet börjar nere i lyan. Kryp ut, lyssna, smyg, hoppa och ta maten hem till valparna. Kryp ner igen när du vill och vila i boet.
+
+**Steg 1.** Örnen flyger hem till boet, upp på Helags, jagar ripa på heden och berättar vid boet vad som hotar den. Allt den säger syns som text i samma takt.
 
 ## Kör
 
@@ -24,6 +26,8 @@ Tryck en gång för att börja (då får mobilen också spela ljud). Dra sedan m
 - `src/voice.ts` örnens röst och näbbens rörelse. Texterna står där, ljudfilerna i `public/rost/` (en syntetisk röst från ElevenLabs)
 - `src/text.ts` texten på skärmen, som lyser upp ord för ord med rösten (typsnitt: Nunito, SIL OFL)
 - `src/jakt.ts` ripjakten, `src/tankar.ts` bilderna som ritas i skyn när örnen berättar om hoten
+- `src/ravspel.ts` fjällrävens spel, `src/rav.ts` rävens form, päls och rörelser (även valparna och rödräven)
+- `src/lya.ts` kullen med öppningarna, `src/hem.ts` hemmet under marken, `src/sno.ts` spåren, lämmeln under snön och snön som yr
 - `src/start.ts` laddningsbilden, som väntar på första trycket. Linjen är Helags kam ur höjddatan, och örnen flyger så långt som datan har kommit
 - `src/quality.ts` sänker och höjer kvaliteten efter uppmätt bildtid
 - [`FAKTA.md`](FAKTA.md) kontrollerade djurfakta

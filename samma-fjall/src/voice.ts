@@ -23,16 +23,33 @@ export const LINES = {
   ut: [6.6, [[0, 'Nu är det din tur.'], [1.42, 'Gå ut och titta, lyssna och smyg.'], [4.75, 'Vilka djur bor nära dig?']]],
   gang: [6.1, [[0, 'Mina vingar är ungefär två meter breda.'], [3.69, 'Men på marken går jag lite vaggande.']]],
   dyk: [4.9, [[0, 'När jag dyker från skyn kan jag nå nästan tvåhundra kilometer i timmen.']]],
+  // fjällräven
+  r_hej: [7.9, [[0, 'Hej! Jag är en fjällräv.'], [2.7, 'Här under marken har jag min lya.'], [4.9, 'Och där är mina valpar.'], [6.75, 'Nu är de hungriga!']]],
+  r_ut: [4.7, [[0, 'Vi fjällrävar äter helst lämmel.'], [2.65, 'Kom, så springer vi bort till snön!']]],
+  r_lyssna: [5.5, [[0, 'Stanna nu.'], [1.55, 'Stå alldeles stilla.'], [3.2, 'Hör du?'], [4.05, 'Det krafsar under snön.']]],
+  r_smyg: [4, [[0, 'Där är den.'], [1.3, 'Smyg sakta, sakta närmare.']]],
+  r_hopp: [2.1, [[0, 'Nu!'], [1, 'Nu hoppar vi!']]],
+  r_miss: [4.1, [[0, 'Hoppsan!'], [1.3, 'Bara snö på nosen.'], [3.15, 'Vi lyssnar igen.']]],
+  r_fick: [4.4, [[0, 'Där!'], [.9, 'Tack, lilla lämmel.'], [2.65, 'Nu springer vi hem till valparna.']]],
+  r_skugga: [4.3, [[0, 'Stanna!'], [1.25, 'Det är örnen.'], [2.5, 'Den kan ta en räv som jag.']]],
+  r_puh: [3.8, [[0, 'Puh!'], [.85, 'Den flög vidare.'], [2.35, 'Kom, hem till lyan!']]],
+  r_mat: [6.8, [[0, 'Här, mina små.'], [2.1, 'Nu blir det mat!'], [3.65, 'När det finns många lämlar, kan vi få många valpar.']]],
+  r_is: [8.3, [[0, 'Kyla är jag bra på.'], [2.2, 'Men nu regnar det oftare på vintern.'], [4.9, 'Då blir snön till is, och maten blir svår att nå.']]],
+  r_rod: [6.8, [[0, 'När det blir varmare kommer rödräven hit upp.'], [3.15, 'Den är nästan dubbelt så stor som jag, och tar vår mat.']]],
+  r_forr: [9.1, [[0, 'För tjugofem år sedan var vi nästan borta.'], [3.1, 'Men människor hjälpte oss.'], [5, 'Nu är vi ungefär femhundra, i Sverige, Norge och Finland.']]],
+  r_inne: [8.2, [[0, 'Välkommen hem!'], [1.75, 'Här nere är det lugnt och tryggt.'], [4.2, 'Lyan har många utgångar, och vi använder den år efter år.']]],
+  r_sov: [5.2, [[0, 'Kom, mina små.'], [1.88, 'Nu vilar vi tillsammans.'], [3.8, 'God natt, fjället.']]],
+  r_slut: [8, [[0, 'Vill du också hjälpa till?'], [1.7, 'Ta med dig skräpet hem från fjället.'], [3.85, 'Matrester lockar hit rödräven.'], [6.4, 'Tack för att du smög med mig.']]],
 } as const satisfies Record<string, readonly [number, readonly (readonly [number, string])[]]>;
 export type Line = keyof typeof LINES;
 
 export class Voice {
   line: Line | null = null; t = 0; mouth = 0;
   private buf = new Map<Line, AudioBuffer>(); private src?: AudioBufferSourceNode; private gain?: GainNode; private an?: AnalyserNode; private a = new Float32Array(512); private asked = false; private t0 = 0;
-  constructor(private audio: () => { c: AudioContext; out: AudioNode } | null, private say: (s: string) => void) {}
+  constructor(private audio: () => { c: AudioContext; out: AudioNode } | null, private say: (s: string) => void, private pick: (k: string) => boolean = k => !k.startsWith('r_')) {}
   preload() {
     const A = this.audio(); if (!A || this.asked) return; this.asked = true;
-    void (async () => { for (const k of Object.keys(LINES) as Line[]) try { const r = await fetch(`${import.meta.env.BASE_URL}rost/${k}.mp3`); if (r.ok) this.buf.set(k, await A.c.decodeAudioData(await r.arrayBuffer())); } catch { /* spelet går utan röst */ } })();
+    void (async () => { for (const k of (Object.keys(LINES) as Line[]).filter(this.pick)) try { const r = await fetch(`${import.meta.env.BASE_URL}rost/${k}.mp3`); if (r.ok) this.buf.set(k, await A.c.decodeAudioData(await r.arrayBuffer())); } catch { /* spelet går utan röst */ } })();
   }
   play(k: Line) {
     this.stop(); this.line = k; this.t = 0; this.say(LINES[k][1].map(p => p[1]).join(' '));

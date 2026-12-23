@@ -1,6 +1,6 @@
 # Fakta
 
-Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23. Räv och lämmel fylls på i steg 2 och 3.
+Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23. Lämmel fylls på i steg 3.
 
 ## Kungsörn (steg 1)
 
@@ -44,6 +44,28 @@ Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23. Rä
 
 **Inte bekräftat i någon svensk källa än:** att äggen är brunfläckiga, att en vuxen kungsörn har bärnstensbruna ögon, att små ungar har vitt dun och att örnen går vaggande. Uppgifterna är allmänt spridda, men ska kontrolleras innan spelet släpps.
 
+## Fjällräv (steg 2)
+
+| Räven säger eller spelet visar | Fakta | Källa |
+|---|---|---|
+| Liten räv med kort nos, små rundade öron och tjock päls. Brun rygg och ljus undersida | 45 till 67 cm lång, svans 25 till 54 cm. Kort nos, korta rundade öron. Den vita varianten är brun med ljus undersida på sommaren | [Naturhistoriska riksmuseet](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/rovdjur/fjallrav) |
+| "Här under marken har jag min lya" i en kulle | Lyan brukar vara utgrävd i en kulle eller ås på kalfjället | Naturhistoriska riksmuseet |
+| "Lyan har många utgångar, och vi använder den år efter år" | Uppemot 150 utgångar, används år efter år (riksmuseet: ett par till flera hundra) | [WWF Sverige](https://www.wwf.se/djur/arter/fjallrav/), Naturhistoriska riksmuseet |
+| Frodigt grönt gräs på och runt lyan | Spillning och matrester gödslar marken | WWF Sverige, Naturhistoriska riksmuseet |
+| Valparna är kvar vid lyan på hösten | Föds i maj till juni och stannar i närheten av lyan fram till hösten | WWF Sverige |
+| "Vi fjällrävar äter helst lämmel" | Huvudfödan är smågnagare, helst fjällämmel | [Naturskyddsföreningen](https://www.naturskyddsforeningen.se/artiklar/lar-dig-mer-om-fjallraven/), Naturhistoriska riksmuseet |
+| Lämlar under snön | Lämlar lever och föder ungar under snötäcket på vintern | [Länsstyrelsen, "Fjällräven – en hotad art i de skandinaviska fjällen"](https://www.lansstyrelsen.se/download/18.8cd5a1b19362fb4fc23517/1732539174192/Fj%C3%A4llr%C3%A4ven%20%E2%80%93%20en%20hotad%20art%20i%20de%20skandinaviska%20fj%C3%A4llen.pdf) |
+| Örnen: "Den kan ta en räv som jag" | Kungsörnen tar ibland rävar | Kungsörn Sverige |
+| "När det finns många lämlar, kan vi få många valpar" | Vanligen 5 till 10 valpar, upp till 18 under lämmelår | WWF Sverige |
+| "Kyla är jag bra på" | Pälsen håller räven varm ner mot 40 minusgrader | Naturhistoriska riksmuseet |
+| "Nu regnar det oftare på vintern. Då blir snön till is, och maten blir svår att nå" | Vinterregn ger hård skare och isbark | [Felles Fjellrev](https://www.fellesfjellrev.se/om-fjallraven/), WWF Sverige |
+| "Rödräven är nästan dubbelt så stor som jag, och tar vår mat" | Tar sig upp ovanför trädgränsen när klimatet blir varmare. Nästan dubbelt så stor, konkurrerar om maten och dödar fjällrävar | Felles Fjellrev |
+| "För tjugofem år sedan var vi nästan borta. Men människor hjälpte oss" | Få djur kvar kring år 2000. Stödutfodring och jakt på rödräv har hjälpt stammen | WWF Sverige, Naturskyddsföreningen |
+| "Ungefär femhundra, i Sverige, Norge och Finland" | Cirka 526 vuxna fjällrävar 2025 | WWF Sverige |
+| "Ta med dig skräpet hem. Matrester lockar hit rödräven" | Skräp och matrester i fjällen lockar rödrävar | Felles Fjellrev |
+
+**Inte bekräftat i någon svensk källa än:** att fjällräven lyssnar sig fram till lämlar under snön, hoppar högt och dyker med nosen före. Beteendet är välkänt från film och forskning på andra språk, men behöver en svensk källa innan spelet släpps. Detsamma gäller hur en lya ser ut inuti: kammaren, boet av gräs, rötterna och fjädrarna är vår tolkning.
+
 Bra att veta inför steg 2 och 3:
 
 - I fjällen är ripor örnens huvudföda. Den tar små däggdjur, och ibland rävar (Kungsörn Sverige, Naturhistoriska riksmuseet).
@@ -66,6 +88,12 @@ Bra att veta inför steg 2 och 3:
 - Nära toppen och boet hittar örnen själv fram och landar, så att ingen fastnar i cirklar.
 - Medvinden mellan målen är starkare än i verkligheten, så att resan upp på Helags tar ungefär en och en halv minut.
 - Lämlar och ripor flyr inte från örnen när den sitter vid boet.
+
+- Lyan är påhittad och ligger inte där någon riktig lya finns. Kammaren är större än i verkligheten, så att kameran får plats.
+- Fjällräven jagar på ett snöfält som ligger kvar på hösten. Jakt under snö hör mest till vintern.
+- Tre valpar visas, fast en kull oftast är större.
+- Räven smyger, stannar och hoppar till slut själv om barnet behöver hjälp. Jakten är utan blod.
+- Rödräven visar sig på avstånd och springer sin väg.
 
 - Uppvindarna är starkare än i verkligheten och syns som svävande frön.
 - Örnen svänger tätare än en riktig örn, för att en tumme ska räcka.

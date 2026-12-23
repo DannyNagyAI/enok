@@ -48,6 +48,22 @@ export class Sound {
   burst() { for (let i = 0; i < 16; i++) setTimeout(() => this.puff(520 + Math.random() * 300, 260, .34 * (1 - i / 20), .05), i * 46 + Math.random() * 14); }
   /** Klorna tar, dunet yr. */
   grab() { this.puff(900, 240, .28, .22); this.puff(160, 70, .35, .22, 'lowpass'); }
+  /** Tassar i ljung och på snö. */
+  tass(snow: boolean, v: number) { if (snow) { this.puff(3400 + Math.random() * 900, 1500, .10 + v * .05, .08); this.puff(420, 160, .10 + v * .05, .06, 'lowpass'); } else this.puff(900 + Math.random() * 500, 300, .07 + v * .06, .06); }
+  /** Små klor under snön. Hörs från det håll där lämmeln är. pan -1 vänster, 1 höger */
+  krafs(pan: number, vol: number) {
+    const c = this.live; if (!c) return; const n = 2 + Math.floor(Math.random() * 4), t0 = c.currentTime + .02, p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(this.master); p.connect(this.wet);
+    for (let i = 0; i < n; i++) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = t0 + i * (.075 + Math.random() * .03); s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.value = 2300 + Math.random() * 1500; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .055); s.connect(f).connect(g).connect(p); s.start(t, Math.random() * 2, .07); }
+  }
+  /** Räven försvinner ner i snön. */
+  poff() { this.puff(900, 120, .9, .34, 'lowpass'); this.puff(3600, 700, .32, .42); }
+  /** Valparna gnyr: små korta toner som glider. */
+  pip(k = 1) {
+    const c = this.live; if (!c) return; const t = c.currentTime + .01, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), a = 720 + Math.random() * 380, l = .09 + Math.random() * .12;
+    o.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 2400; o.frequency.setValueAtTime(a, t); o.frequency.linearRampToValueAtTime(a * 1.35, t + l * .4); o.frequency.linearRampToValueAtTime(a * .9, t + l);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05 * k, t + .02); g.gain.linearRampToValueAtTime(0, t + l); o.connect(f).connect(g); g.connect(this.master); g.connect(this.wet); o.start(t); o.stop(t + l + .02);
+  }
+  /** 0 som vanligt, 1 världen håller andan */ hush = 0;
   /** En mjuk klang när man flyger genom de gyllene fröna. */
   chime(n: number) {
     const c = this.live; if (!c) return; const t = c.currentTime, S = [587.33, 659.26, 739.99, 880, 987.77, 1174.66];
@@ -70,8 +86,8 @@ export class Sound {
     const c = this.c; if (!c || c.state !== 'running') return; const t = c.currentTime, k = Math.min(1, Math.max(0, (speed - 12) / 44));
     if (t - this.tick > .1) { // tio gånger i sekunden räcker, och köar inte upp hundratals ändringar
       this.tick = t; const near = speed > 6 ? Math.max(0, 1 - agl / 25) * .16 : 0; // marksuset hörs bara i fart
-      this.wind.frequency.setTargetAtTime(260 + k * k * 1300, t, .25); this.wg.gain.setTargetAtTime(.09 + k * .75, t, .25);
-      this.low.gain.setTargetAtTime(.14 + Math.min(4, Math.max(0, lift)) * .04 + k * .3, t, .5); this.air.gain.setTargetAtTime(.012 + k * .14 + near, t, .25);
+      this.wind.frequency.setTargetAtTime(260 + k * k * 1300, t, .25); this.wg.gain.setTargetAtTime((.09 + k * .75) * (1 - .8 * this.hush), t, .25);
+      this.low.gain.setTargetAtTime(.14 * (1 - .7 * this.hush) + Math.min(4, Math.max(0, lift)) * .04 + k * .3, t, .5); this.air.gain.setTargetAtTime(.012 + k * .14 + near, t, .25);
     }
     this.next -= dt; if (this.next < 0) { this.next = 14 + Math.random() * 22; if (agl < 420) this.plover(); }
     this.padT -= dt; if (this.padT < 0) {

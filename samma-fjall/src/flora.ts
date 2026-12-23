@@ -5,7 +5,7 @@ import type { Shared } from './data';
 /* Allt växer i en ruta som följer kameran: varje planta har en fast plats i världen. */
 const PLACE = /* glsl */ `
 attribute vec4 iP; uniform float uBox;
-uniform float uLow; varying vec3 vC, vW; varying float vL;
+uniform float uLow; uniform vec4 uPath; varying vec3 vC, vW; varying float vL;
 vec2 place(){ vec2 b = iP.xy*uBox; return b+floor((uCam.xz-b)/uBox+.5)*uBox; }
 vec3 ground(vec2 p){ vec3 a = textureLod(tMark, p/NEAR+.5, 1.).rgb; return earth(a); }
 float inside(vec2 p){ vec2 n = abs(p/NEAR); return step(max(n.x,n.y),.485); }
@@ -28,7 +28,7 @@ function seeds(n: number, seed: number) {
 export class Flora {
   group = new THREE.Group();
   density = 1;
-  private grass: THREE.Mesh; private fine: THREE.Mesh; private fN = 12000; private uLow = { value: 0 }; private bush: THREE.Mesh; private rock: THREE.Mesh; private shade: THREE.Mesh;
+  private grass: THREE.Mesh; private fine: THREE.Mesh; private fN = 12000; private uLow = { value: 0 }; /** längs den här sträckan ligger inga block i vägen */ uPath = { value: new THREE.Vector4(9e5, 9e5, 9e5 + 1, 9e5) }; private bush: THREE.Mesh; private rock: THREE.Mesh; private shade: THREE.Mesh;
   private gN = 20000; private bN = 1700;
 
   constructor(shared: Shared) {
@@ -42,7 +42,7 @@ export class Flora {
     }
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('iP', seeds(this.gN, 11));
     this.grass = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      side: THREE.DoubleSide, uniforms: { ...shared, uBox: { value: 150 }, uLow: this.uLow },
+      side: THREE.DoubleSide, uniforms: { ...shared, uBox: { value: 150 }, uLow: this.uLow, uPath: this.uPath },
       vertexShader: COMMON + PLACE + /* glsl */ `
         void main(){
           vec2 p = place(); vec3 a = ground(p); vec4 m = textureLod(tMask, p/NEAR+.5, 0.);
@@ -69,7 +69,7 @@ export class Flora {
     for (let b = 0; b < 6; b++) { const a = b * 2.4, q = .015 + b * .016, x = Math.cos(a) * q, z = Math.sin(a) * q, dx = Math.cos(a + 1.5) * .0021, dz = Math.sin(a + 1.5) * .0021, h = .10 + (b * 37 % 10) / 75, lx = Math.cos(a) * .055, lz = Math.sin(a) * .055; fv.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + lx, h, z + lz); }
     f.setAttribute('position', new THREE.Float32BufferAttribute(fv, 3)); f.setAttribute('iP', seeds(this.fN, 23));
     this.fine = new THREE.Mesh(f, new THREE.ShaderMaterial({
-      side: THREE.DoubleSide, uniforms: { ...shared, uBox: { value: 17 }, uLow: this.uLow },
+      side: THREE.DoubleSide, uniforms: { ...shared, uBox: { value: 17 }, uLow: this.uLow, uPath: this.uPath },
       vertexShader: COMMON + PLACE + /* glsl */ `
         void main(){
           vec2 p = place(); vec3 a = ground(p); vec4 m = textureLod(tMask, p/NEAR+.5, 0.); float d = distance(p,uCam.xz);
@@ -98,10 +98,11 @@ export class Flora {
         float bush = step(.38,s)*smoothstep(1130.,960.,h)*step(.52,cl);
         float rock = (1.-bush)*step(iP.w, mix(.16,.6,step(s,.34)));
         float sz = bush*(.45+1.0*iP.z)+rock*(.35+2.1*pow(iP.z,3.));
+        vec2 pa = p-uPath.xy, ba = uPath.zw-uPath.xy; sz *= smoothstep(9.,17.,length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.)));
         sz *= (1.-step(.2,m.r))*(1.-step(.12,m.g))*inside(p)*smoothstep(uBox*.5,uBox*.40,distance(p,uCam.xz));
         return vec2(sz,bush); }`;
     const clump = (g: THREE.BufferGeometry, bush: boolean) => new THREE.Mesh(g, new THREE.ShaderMaterial({
-      uniforms: { ...shared, uBox: { value: 860 }, uLow: this.uLow }, side: bush ? THREE.DoubleSide : THREE.FrontSide,
+      uniforms: { ...shared, uBox: { value: 860 }, uLow: this.uLow, uPath: this.uPath }, side: bush ? THREE.DoubleSide : THREE.FrontSide,
       vertexShader: COMMON + PLACE + KIND + /* glsl */ `varying vec3 vN;
         void main(){
           vec2 p = place(); float h = height(p); vec3 a = ground(p); vec2 k = kind(p,a,h); if (k.x > .01) h = gh(p); k.x *= step(.5, ${bush ? 'k.y' : '1.-k.y'});
@@ -125,7 +126,7 @@ export class Flora {
     for (let i = 0; i < 4; i++) { const a = i * 2; si.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); sg.setAttribute('iP', sd);
     this.shade = new THREE.Mesh(sg, new THREE.ShaderMaterial({
-      uniforms: { ...shared, uBox: { value: 860 }, uLow: this.uLow }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { ...shared, uBox: { value: 860 }, uLow: this.uLow, uPath: this.uPath }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       vertexShader: COMMON + PLACE + KIND + /* glsl */ `varying vec2 vU;
         void main(){ vec2 p = place(); vec2 k = kind(p,ground(p),height(p));
           vec2 d = -normalize(uSun.xz), s = vec2(-d.y,d.x); vU = position.xy;
