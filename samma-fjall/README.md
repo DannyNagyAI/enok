@@ -39,3 +39,10 @@ Tryck på Spela för att börja (då får mobilen också spela ljud). Dra sedan 
 - [`FAKTA.md`](FAKTA.md) kontrollerade djurfakta
 
 Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från konsolen), eller `?prov&spela` för att köra spelet med samma verktyg. `?prov&hela` ger hela dagen, med `resa` i konsolen.
+
+## Kartan och naturboken
+
+- **Kartan** (`src/karta.ts`) är första sidan. Fjället går att besöka, resten ligger i dis tills det är byggt. Adresser med `#lammel`, `#rav` eller `#orn` går direkt till fjället.
+- **Naturboken** (`src/bok.ts`) fylls när en replik har hörts till större delen. Den visas aldrig mitt i spelet. Allt sparas bara på den egna enheten (`localStorage`, nyckel `wilda-bok`) och töms under Om Wilda.
+- Prova kartan i testläge: `?prov&hela&karta`.
+

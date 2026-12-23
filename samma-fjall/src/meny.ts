@@ -2,6 +2,8 @@ import type * as THREE from 'three';
 import type { Input } from './input';
 import type { Sound } from './sound';
 import type { Djur } from './varld';
+import { Bok } from './bok';
+import { Karta } from './karta';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const STYR = {
@@ -12,9 +14,10 @@ const STYR = {
 
 /** Startmenyn och pausen. Örnen flyger bakom menyn. När man trycker Spela bär det av till djuret man har valt. */
 export class Menu {
-  paused = false; private on = false; private k = 1; private mute = false;
+  paused = false; bok: Bok; karta: Karta; private on = false; private k = 1; private mute = false;
   constructor(public djur: Djur, private input: Input, private sound: Sound, private begin: (d: Djur) => void, byt: () => void, private still: boolean, private test: boolean) {
     if (test) this.k = 0;
+    this.bok = new Bok(() => this.mute, o => { if (!this.paused) sound.pause(o); }); this.karta = new Karta(this.bok, still);
     let byts = false; const paus = $<HTMLDialogElement>('pausruta'), om = $<HTMLDialogElement>('omruta');
     for (const b of document.querySelectorAll<HTMLButtonElement>('[data-djur]')) b.onclick = () => this.pick(b.dataset.djur as Djur); this.pick(djur);
     try { this.mute = localStorage.getItem('wilda-tyst') === '1'; } catch { /* får inte sparas */ } this.quiet();
@@ -26,14 +29,17 @@ export class Menu {
     paus.addEventListener('close', () => { this.paused = false; if (!byts) input.open = this.oppen; sound.pause(false); $('fjall').focus(); });
     addEventListener('keydown', e => {
       if (e.repeat || document.querySelector('dialog[open]')) return;
+      if (this.karta.oppen) { if ((e.code === 'Enter' || e.code === 'Space') && document.activeElement === document.body) { e.preventDefault(); this.karta.in(); } return; }
       if (!this.on && (e.code === 'Enter' || e.code === 'Space') && (document.activeElement === document.body || document.activeElement === $('fjall'))) { e.preventDefault(); this.start(); }
       else if (this.on && (e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); this.pause(paus); }
     });
     // mobiler kan låsa ljudet igen, till exempel efter ett samtal
     addEventListener('pointerup', () => { if (this.on) sound.start(); });
-    document.addEventListener('visibilitychange', () => sound.pause(document.hidden || this.paused));
+    document.addEventListener('visibilitychange', () => sound.pause(document.hidden || this.paused || this.bok.oppen));
   }
-  private start() { if (this.on || !document.body.classList.contains('klar')) return; this.on = true; document.body.classList.add('igang'); this.begin(this.djur); $('fjall').focus(); }
+  /** Något ligger över hela bilden, så att fjället inte behöver ritas. */
+  get tackt() { return this.karta.oppen || this.bok.oppen; }
+  private start() { if (this.on || this.karta.oppen || !document.body.classList.contains('klar')) return; this.on = true; document.body.classList.add('igang'); this.begin(this.djur); $('fjall').focus(); }
   /** Menyn kommer tillbaka. sedda: djuren man har varit. */
   visa(sedda: Set<Djur>) { this.on = false; document.body.classList.remove('igang'); for (const b of document.querySelectorAll<HTMLElement>('[data-djur]')) b.classList.toggle('sedd', sedda.has(b.dataset.djur as Djur)); }
   /** När djurets berättelse är slut: ett nytt djur, hela fjället eller mer av samma. Utan argument stängs frågan. */

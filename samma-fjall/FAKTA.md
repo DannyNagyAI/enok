@@ -93,6 +93,10 @@ Varför topparna kommer är inte helt klarlagt ([Sveriges Radio 2008](https://ww
 
 Inga nya djurfakta. Att lämmel, fjällräv och kungsörn bor så nära varandra, och att allt händer samma dag, är en förenkling för berättelsens skull.
 
+## Naturboken
+
+Texterna i boken är djurens egna repliker, ordagrant, så de har samma källor som ovan. Bilderna är tagna inne i spelet (`tools/fota.cjs`).
+
 ## Platsen
 
 | I spelet | Fakta | Källa |

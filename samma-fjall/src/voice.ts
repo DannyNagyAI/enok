@@ -62,9 +62,11 @@ export const LINES = {
   l_fri: [3, [[0, 'Vill du ut igen?'], [1.4, 'Då håller vi koll på himlen!']]],
 } as const satisfies Record<string, readonly [number, readonly (readonly [number, string])[]]>;
 export type Line = keyof typeof LINES;
+/** Naturboken lyssnar här: en replik räknas när större delen av den har hörts. */
+export const hort: { nar: (k: Line) => void } = { nar: () => {} };
 
 export class Voice {
-  line: Line | null = null; t = 0; mouth = 0;
+  line: Line | null = null; t = 0; mouth = 0; private sagd = false;
   private buf = new Map<Line, AudioBuffer>(); private src?: AudioBufferSourceNode; private gain?: GainNode; private an?: AnalyserNode; private a = new Float32Array(512); private asked = false; private t0 = 0;
   constructor(private audio: () => { c: AudioContext; out: AudioNode } | null, private say: (s: string) => void, private pick: (k: string) => boolean = k => !/^[rl]_/.test(k)) {}
   private fil = new Map<Line, Promise<ArrayBuffer | null>>();
@@ -76,7 +78,7 @@ export class Voice {
     void (async () => { for (const k of (Object.keys(LINES) as Line[]).filter(this.pick)) try { const r = await this.hamta(k); this.fil.delete(k); if (r) this.buf.set(k, await A.c.decodeAudioData(r)); } catch { /* spelet går utan röst */ } })();
   }
   play(k: Line) {
-    this.stop(); this.line = k; this.t = 0; this.say(LINES[k][1].map(p => p[1]).join(' '));
+    this.stop(); this.line = k; this.t = 0; this.sagd = false; this.say(LINES[k][1].map(p => p[1]).join(' '));
     this.sound();
   }
   /** Startar ljudet för repliken som pågår. Är ljudet låst eller filen på väg hoppar rösten in senare, på samma ställe som texten. */
@@ -96,6 +98,7 @@ export class Voice {
     if (this.line) {
       if (!this.src) this.sound();
       const c = this.src?.context; this.t = c && c.state === 'running' ? Math.max(0, c.currentTime - this.t0 - ((c as AudioContext).outputLatency || 0)) : this.t + dt; // ljudets egen klocka, så att text och bild håller takten även när bilden hackar
+      if (!this.sagd && this.t > LINES[this.line][0] * .7) { this.sagd = true; hort.nar(this.line); }
       if (this.t > LINES[this.line][0] + .1) { this.line = null; this.src = undefined; }
       else if (this.src && this.an) { this.an.getFloatTimeDomainData(this.a); let e = 0; for (const v of this.a) e += v * v; m = Math.min(1, Math.max(0, Math.sqrt(e / this.a.length) * 6.5 - .05)); }
       else m = Math.max(0, Math.sin(this.t * 17) * .5 + Math.sin(this.t * 7.3) * .5) * (Math.sin(this.t * 1.9) > -.75 ? .9 : 0);

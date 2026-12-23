@@ -7,6 +7,9 @@ Porter, C., Howat, I., Noh, M.J., Husby, E., Khuvis, S., Danish, E., Tomko, K., 
 Höjder längre bort: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 Markfärg, sjöar och snöfläckar: Contains modified Copernicus Sentinel data 2022, 2024, 2025.
 
+Kartan över Sverige: höjder från Terrain Tiles (Mapzen, Tilezen Joerd). ETOPO1: U.S. National Oceanic and Atmospheric Administration. GMTED2010 and SRTM: courtesy of the U.S. Geological Survey. Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. Norway terrain data (c) Kartverket. ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736.
+Kuster, gränser och sjöar på kartan: Natural Earth (public domain).
+
 Alla data är bearbetade för spelet.
 Data owners take no liability for this use of the data.
 

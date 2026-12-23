@@ -13,9 +13,10 @@ async function main() {
   const valt = (['rav', 'orn', 'lammel'] as Djur[]).find(d => q.has(d) || location.hash === '#' + d), v = await skapa(sun, test, test ? Number(q.get('dpr') ?? 1) : 0);
   const resa = new Resa(v, test ? valt ?? 'orn' : valt ?? 'lammel'); await resa.oppna(test && !q.has('hela'));
   await varm(v.r, v.scene, v.camera, v.shared); resa.forsta();
-  const klar = () => { document.body.classList.add('klar'); ready(); performance.mark('forsta-bilden'); v.quality.vila(1.2); };
+  // kartan är första sidan, om man inte har kommit direkt till ett djur
+  const klar = () => { if (test ? q.has('karta') : !valt) resa.meny.karta.visa(); document.body.classList.add('klar'); ready(); performance.mark('forsta-bilden'); v.quality.vila(1.2); };
   if (test) { klar(); if (!q.has('spela')) return; }
-  let last = 0; v.r.setAnimationLoop(now => { const raw = (now - last) / 1000; last = now; if (document.hidden || resa.meny.paused) return; if (raw < .5) v.quality.tick(raw); resa.bild(Math.min(raw, .05)); });
+  let last = 0; v.r.setAnimationLoop(now => { const raw = (now - last) / 1000; last = now; if (document.hidden || resa.meny.paused || resa.meny.tackt) return; if (raw < .5) v.quality.tick(raw); resa.bild(Math.min(raw, .05)); });
   if (!test) { await bild(); await bild(); klar(); } void resa.forbered(resa.meny.djur);
 }
 main().catch(e => { console.error(e); document.getElementById('fel')!.hidden = false; document.getElementById('start')?.remove(); });

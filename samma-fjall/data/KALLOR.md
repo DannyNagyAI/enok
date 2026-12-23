@@ -20,3 +20,7 @@ Källtexterna följer med spelet i `public/KALLOR.txt`.
 - Solen står i 287 grader, 11,5 grader över horisonten, och är vald för ljusets skull.
 
 Lantmäteriets höjddata är finare men kräver ett konto. De kan ersätta ArcticDEM senare.
+
+## Kartan över Sverige (`public/karta.webp`)
+
+Målad av `tools/baka_karta.py`. Höjder: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen/Tilezen Joerd), med källtext enligt [deras lista](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Kuster, gränser och sjöar: [Natural Earth](https://www.naturalearthdata.com/), public domain. Trädgräns, skog och slätt är ungefärliga och målade för känslans skull. Platserna för skog, hav, äng och natt är tills vidare bara ungefärliga.
