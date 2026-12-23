@@ -25,6 +25,7 @@ export class Flight {
   /** Under jakten landar man inte av misstag. */ noLand = false; carry = false; /** medvindens styrka */ tailwind = 9;
   mouth = 0; gaze: THREE.Vector3 | null = null;
   private T = 1; private tt = 0; private p0 = new THREE.Vector3(); private v0 = new THREE.Vector3(); private p1 = new THREE.Vector3(); private y0 = 0; private y1 = 0; private pit0 = 0;
+  /** Tid i närheten av ett mål man inte har landat vid än. */ private round = 0;
   private push = 0; private clear = 1; private cool = 0; private low = 0; private edge = 0; private step = 0; private wing = 0; private legs = 0; private stand = 0; private crouch = 0; private gy = 0; private gp = 0; private gt = 0; private tiltP = 0; private tiltR = 0;
   onFlap: (a: number) => void = () => {};
   dir = new THREE.Vector3(); quat = new THREE.Quaternion();
@@ -52,13 +53,14 @@ export class Flight {
   }
   private begin(x: number, z: number, yaw: number) {
     this.mode = 'landar'; this.tt = 0; this.p0.copy(this.pos); this.v0.copy(this.dir).multiplyScalar(this.speed); this.p1.set(x, this.land.ground(x, z) + STAND, z);
-    this.T = clamp(2.1 * this.p0.distanceTo(this.p1) / Math.max(this.speed, 14), 1.7, 6); this.y0 = this.yaw; this.y1 = this.y0 + Math.atan2(Math.sin(yaw - this.y0), Math.cos(yaw - this.y0)); this.pit0 = this.pitch;
+    this.T = clamp(2.1 * this.p0.distanceTo(this.p1) / Math.max(this.speed, 14), 1.7, 7); this.y0 = this.yaw; this.y1 = this.y0 + Math.atan2(Math.sin(yaw - this.y0), Math.cos(yaw - this.y0)); this.pit0 = this.pitch;
   }
   private seek(dt: number, iy: number) {
     this.cool -= dt; if (this.cool > 0 || this.noLand) { this.low = 0; return; } const P = this.pos, H = this.home;
     if (H) {
       const dx = H.x - P.x, dz = H.z - P.z, d = Math.hypot(dx, dz), dy = P.y - H.y, to = Math.atan2(-dx, -dz), off = Math.abs(Math.atan2(Math.sin(to - this.yaw), Math.cos(to - this.yaw)));
-      if (d < 135 && d > 22 && dy > -22 && dy < 85 && off < .95 && iy < (this.beenHome ? -.12 : .3)) { this.atHome = true; this.begin(H.x, H.z, this.homeYaw); return; }
+      const n = this.beenHome ? 0 : this.round, wide = this.beenHome ? 0 : 1; // ett nytt mål fångar in från nästan alla håll och höjder
+      if (d < 135 + wide * 25 && d > 22 && dy > -22 - wide * 8 && dy < 85 + wide * 60 && off < .95 + n * .25 && (wide || iy < -.12)) { this.atHome = true; this.begin(H.x, H.z, this.homeYaw); return; }
     }
     this.low = iy < -.28 && this.agl < 22 ? this.low + dt : 0;
     // på väg mot ett obesökt bo: landa inte i sluttningen dit man ändå inte vill
@@ -67,7 +69,7 @@ export class Flight {
   }
   private landing(dt: number, iy: number) {
     const P = this.pos, t = this.tt = Math.min(1, this.tt + dt / this.T), T = this.T, a = t * t, b = a * t;
-    if (iy > .45 && t < .5) { this.mode = 'luft'; this.cool = 1.6; this.clear = .5; this.speed = Math.max(this.speed, 15); this.atHome = false; return; }
+    if (iy > .45 && t < .5 && (this.beenHome || !this.atHome)) { this.mode = 'luft'; this.cool = 1.6; this.clear = .5; this.speed = Math.max(this.speed, 15); this.atHome = false; return; }
     const h00 = 2 * b - 3 * a + 1, h10 = b - 2 * a + t, h01 = 3 * a - 2 * b, h11 = b - a, X = P.x, Y = P.y, Z = P.z;
     const ex = -Math.sin(this.y1) * 2.2, ez = -Math.cos(this.y1) * 2.2;
     P.set(h00 * this.p0.x + h10 * T * this.v0.x + h01 * this.p1.x + h11 * T * ex, h00 * this.p0.y + h10 * T * this.v0.y * .6 + h01 * this.p1.y + h11 * T * -1.1, h00 * this.p0.z + h10 * T * this.v0.z + h01 * this.p1.z + h11 * T * ez);
@@ -132,6 +134,13 @@ export class Flight {
       const q = this.prey, dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz), o = Math.atan2(-dx, -dz) - this.yaw, off = Math.atan2(Math.sin(o), Math.cos(o));
       const k = ss(95, 28, d) * ss(1.5, .9, Math.abs(off)) * this.preyPull * .85; if (k > 0) { ix = mix(ix, clamp(-off * 2.6, -1, 1), k); const e = Math.atan2(q.y + .5 - P.y, d); iy = mix(iy, clamp((e + .05) / (e > 0 ? .62 : .84), -1, .8), k); }
     }
+    // nära ett nytt mål hittar örnen själv fram, mer och mer ju längre man har kretsat där
+    let calmDown = 0; const H = this.home;
+    if (H && !this.beenHome && !this.noLand && !this.prey) {
+      const dx = H.x - P.x, dz = H.z - P.z, d = Math.hypot(dx, dz), far = this.guide ? 2 : 1; this.round = clamp(this.round + (d < 460 * far ? dt : -dt), 0, 12);
+      const k = ss(620 * far, 380 * far, d) * ss(1, 6, this.round), o = Math.atan2(-dx, -dz) - this.yaw, off = Math.atan2(Math.sin(o), Math.cos(o)), e = Math.atan2(H.y + 28 - P.y, Math.max(d - 60, 40)); calmDown = k;
+      ix = mix(ix, clamp(-off * 1.8, -1, 1), k); iy = mix(iy, clamp((e + .05) / (e > 0 ? .62 : .84), -.8, .8), k);
+    } else this.round = 0;
     // luta: kroppen rullar före svängen
     const bankT = clamp(ix, -1, 1) * 1.08, w = 4.1;
     this.bankV += ((bankT - this.bank) * w * w - this.bankV * 2 * w * .86) * dt; this.bank += this.bankV * dt;
@@ -142,6 +151,7 @@ export class Flight {
       const g = this.guide, gx = g.x - P.x, gz = g.z - P.z, d = Math.hypot(gx, gz), f = ss(.35, .85, -(gx * Math.sin(this.yaw) + gz * Math.cos(this.yaw)) / (d || 1)) * ss(60, 260, d);
       push = this.tailwind * f * ss(8, 40, this.agl); up = Math.max(up, clamp((g.y + 34 - P.y) / Math.max(d - 160, 60) * (this.speed + push), 0, 11) * f * ss(-.55, -.1, iy));
     }
+    if (calmDown > 0 && H) up = mix(up, clamp((H.y + 28 - P.y) * .12, -4, 7), calmDown); // luften bär upp till toppen, men inte förbi
     const jolt = Math.sin(time * 2.3) * Math.sin(time * 3.7 + 1) * .5; this.jolt = damp(this.jolt, jolt * clamp(Math.abs(up) * .12 + .12, 0, .6), 4, dt);
     this.lift = damp(this.lift, up, 1.3, dt);
 
@@ -174,7 +184,7 @@ export class Flight {
     const sweep = this.fold, v = this.speed, cruise = 25;
     const drag = .42 * (v / cruise) ** 2 * (1 - .45 * sweep) + ss(cruise, 60, v) * 3.2 * (1 - sweep * .75) + Math.abs(this.bank) * .35;
     this.speed += (-G * Math.sin(this.pitch) * .86 - drag + thrust + ss(24, 15, v) * 1.2) * dt;
-    this.speed = clamp(this.speed, 11, 56);
+    this.speed = clamp(this.speed - Math.max(0, this.speed - 21) * calmDown * .9 * dt, 11, 56);
 
     const rate = G * Math.tan(clamp(this.bank, -1.2, 1.2)) / Math.max(this.speed, 18) * 1.35;
     this.yaw -= rate * dt;

@@ -63,6 +63,7 @@ Bra att veta inför steg 2 och 3:
 - Boklippan är påhittad och finns inte i höjddatan. Vi visar inte var riktiga örnbon ligger.
 - Äggen och ungarna är örnens minne av våren och syns bara medan den berättar. Själva spelet utspelar sig på hösten.
 - Riporna ritas större på håll så att man hinner se dem, och den jagade ripan håller sig inom räckhåll. Jakten visas utan blod.
+- Nära toppen och boet hittar örnen själv fram och landar, så att ingen fastnar i cirklar.
 - Medvinden mellan målen är starkare än i verkligheten, så att resan upp på Helags tar ungefär en och en halv minut.
 - Lämlar och ripor flyr inte från örnen när den sitter vid boet.
 
