@@ -2,7 +2,7 @@
 
 Samma svenska fjäll, samma dag, tre liv: lämmel, fjällräv och kungsörn. Ett projekt av Danne.
 
-**Nu: steg 2.** Lägg till `?rav` i adressen för att vara fjällräven. Spelet börjar nere i lyan. Kryp ut, lyssna, smyg, hoppa och ta maten hem till valparna. Kryp ner igen när du vill och vila i boet.
+**Nu: steg 2.** Lägg till `?rav` eller `#rav` i adressen för att vara fjällräven. Spelet börjar nere i lyan. Kryp ut, lyssna, smyg, hoppa och ta maten hem till valparna. Kryp ner igen när du vill och vila i boet.
 
 **Steg 1.** Örnen flyger hem till boet, upp på Helags, jagar ripa på heden och berättar vid boet vad som hotar den. Allt den säger syns som text i samma takt.
 
