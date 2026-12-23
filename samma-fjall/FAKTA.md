@@ -71,6 +71,22 @@ Bra att veta inför steg 2 och 3:
 - I fjällen är ripor örnens huvudföda. Den tar små däggdjur, och ibland rävar (Kungsörn Sverige, Naturhistoriska riksmuseet).
 - Fler örnhäckningar lyckas under år med mycket gnagare (Naturhistoriska riksmuseet). Det är en riktig länk mellan lämmel och örn.
 
+## Lämmeln (steg 3)
+
+| Lämmeln säger eller visar | Fakta | Källa |
+|---|---|---|
+| Storlek och färg | Kroppen 130–155 mm, svans 15–19 mm. Svart på hjässa och nacke, gulbrun till orangegul, ljus undertill | [SLU Artdatabanken](https://artfakta.se/taxa/206021/information) |
+| "Kom, vi springer på mina stigar!" | Gör gångar i gräset, under stenar och i mossan | SLU Artdatabanken |
+| "Mossa och gräs, det äter jag mest" | Äter mest mossa, starr och gräs | SLU Artdatabanken |
+| "Jag är liten, men jag låter mycket" | Mer högljudd och aggressiv än andra gnagare, och står på sig mot rovdjur och vandrare | SLU Artdatabanken |
+| "Här är mjukt gräs. Det tar vi med hem till boet" | Stora, bollformade bon av gräs och mossa | SLU Artdatabanken |
+| Fem ungar i boet | Kullar på 5–7 ungar, upp till sex kullar per år | SLU Artdatabanken |
+| "På vintern bor vi under snön. Där gräver vi gångar, och får ungar" | Lever och förökar sig under snön på vintern | Länsstyrelsen, SLU Artdatabanken |
+| "Vissa år blir vi jättemånga! Då får rävarna och örnarna fler ungar också" | Toppar ungefär vart fjärde år. Fler kullar och häckningar lyckas under gnagarår | SLU Artdatabanken, [SVT](https://www.svt.se/nyheter/lokalt/vasterbotten/lammelar-bra-for-fjallraven), Naturhistoriska riksmuseet |
+| "Men då behöver vi vintrar med bra snö" | Gynnsamt snötäcke två år i rad fick stammen att öka, enligt professor Birger Hörnfeldt, SLU | [SVT 2011](https://www.svt.se/nyheter/lokalt/vasterbotten/lammelar-i-fjallen-1) |
+
+Varför topparna kommer är inte helt klarlagt ([Sveriges Radio 2008](https://www.sverigesradio.se/artikel/2179397)). Därför säger lämmeln inte att snön är enda orsaken.
+
 ## Platsen
 
 | I spelet | Fakta | Källa |
@@ -94,6 +110,12 @@ Bra att veta inför steg 2 och 3:
 - Tre valpar visas, fast en kull oftast är större.
 - Räven smyger, stannar och hoppar till slut själv om barnet behöver hjälp. Jakten är utan blod.
 - Rödräven visar sig på avstånd och springer sin väg.
+
+- Lämmeln är mest nattaktiv, men syns på dagen under goda år. I spelet springer den i kvällssol.
+- Att skriket får räven att vända är förenklat. Lämmeln står på sig på riktigt, men räven vinner ofta.
+- Örnen missar alltid, och efter två missar springer lämmeln hem själv. Ingen blir tagen.
+- Örnens skugga faller rakt under den, fast solen står lågt, så att barnet förstår var örnen är.
+- Bohålan är större än i verkligheten, så att kameran får plats.
 
 - Uppvindarna är starkare än i verkligheten och syns som svävande frön.
 - Örnen svänger tätare än en riktig örn, för att en tumme ska räcka.

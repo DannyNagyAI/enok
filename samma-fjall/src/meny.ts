@@ -3,10 +3,11 @@ import type { Input } from './input';
 import type { Sound } from './sound';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-type Djur = 'orn' | 'rav';
+type Djur = 'orn' | 'rav' | 'lammel';
 const STYR = {
   orn: 'Dra med tummen för att svänga, stiga och dyka. Tryck till för att lyfta från marken.',
   rav: 'Dra lite för att smyga och långt för att springa. Tryck till för att hoppa.',
+  lammel: 'Dra med tummen dit du vill springa. Följ de gyllene fröna. Tryck till för att pipa.',
 };
 
 /** Startmenyn och pausen. Djuret man väljer syns direkt bakom menyn, i sin egen värld. */
@@ -38,7 +39,7 @@ export class Menu {
   /** Det andra djuret har en egen värld, som laddas om bakom menyn. Filerna finns redan i webbläsaren. */
   private pick(d: Djur) {
     if (d === this.djur) return; for (const b of document.querySelectorAll<HTMLButtonElement>('[data-djur]')) b.setAttribute('aria-pressed', String(b.dataset.djur === d)); $('meny').classList.add('byter');
-    const u = new URL(location.href); u.searchParams.delete('rav'); u.hash = d === 'rav' ? 'rav' : ''; history.replaceState(null, '', u); location.reload();
+    const u = new URL(location.href); u.searchParams.delete('rav'); u.searchParams.delete('lammel'); u.hash = d === 'orn' ? '' : d; history.replaceState(null, '', u); location.reload();
   }
   /** Före start står djuret bredvid menyn: ovanför på höjden, till höger på bredden. */
   frame(dt: number, c: THREE.PerspectiveCamera) {

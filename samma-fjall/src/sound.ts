@@ -66,6 +66,16 @@ export class Sound {
     o.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 2400; o.frequency.setValueAtTime(a, t); o.frequency.linearRampToValueAtTime(a * 1.35, t + l * .4); o.frequency.linearRampToValueAtTime(a * .9, t + l);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05 * k, t + .02); g.gain.linearRampToValueAtTime(0, t + l); o.connect(f).connect(g); g.connect(this.master); g.connect(this.wet); o.start(t); o.stop(t + l + .02);
   }
+  /** Lämmeln skriker: korta, gälla stötar. */
+  skrik() {
+    const c = this.live; if (!c) return; for (let i = 0; i < 5; i++) { const t = c.currentTime + .01 + i * .115, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), a = 1900 + Math.random() * 250;
+      o.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 2900; f.Q.value = 1.1; o.frequency.setValueAtTime(a, t); o.frequency.linearRampToValueAtTime(a * 1.5, t + .03); o.frequency.linearRampToValueAtTime(a * .85, t + .085);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .012); g.gain.linearRampToValueAtTime(0, t + .092); o.connect(f).connect(g); g.connect(this.master); g.connect(this.wet); o.start(t); o.stop(t + .1); }
+  }
+  /** Stora vingar som sveper förbi tätt ovanför. */
+  svep(v = 1) { this.puff(240, 900, .55 * v, .5); this.puff(130, 60, .7 * v, .7, 'lowpass'); setTimeout(() => this.puff(1100, 220, .4 * v, .6), 220); }
+  /** Små tänder i mossa. */
+  gnag() { this.puff(2600 + Math.random() * 900, 1500, .13, .035); }
   /** 0 som vanligt, 1 världen håller andan */ hush = 0;
   /** En mjuk klang när man flyger genom de gyllene fröna. */
   chime(n: number) {

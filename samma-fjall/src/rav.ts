@@ -4,7 +4,7 @@ import type { Land, Shared } from './data';
 
 /* Fjällräv i sommardräkt. En mjuk kropp formad ur runda volymer, med skelett, tassar som står på marken
    och päls i lager som solen lyser igenom. Framåt är -z, höger +x. Mått i meter. */
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix3 = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
@@ -12,13 +12,13 @@ const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 -
 const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* ben: 0 kors, 1 rygg, 2 bringa, 3 hals, 4 huvud, 5 käke, 6-7 öron, 8-10 vänster fram, 11-13 höger fram, 14-17 vänster bak, 18-21 höger bak, 22-26 svans */
-const BONES = 27, HEAD: V3 = [0, .342, -.262], NECK: V3 = [0, .262, -.160], TAIL: V3 = [0, .262, .190], TSEG = .070;
+export const BONES = 27, HEAD: V3 = [0, .342, -.262], NECK: V3 = [0, .262, -.160], TAIL: V3 = [0, .262, .190], TSEG = .070;
 const EAR: V3 = [.0270, .030, .008], JAW: V3 = [0, -.014, -.012];
 const F: V3[] = [[.046, .228, -.140], [.052, .148, -.100], [.048, .058, -.142], [.048, .014, -.150]];
 const H: V3[] = [[.044, .238, .140], [.058, .158, .096], [.050, .086, .204], [.050, .016, .176]];
 
 /** Rundade koner: [från, till, radie, radie, ben, hur mjukt den växer ihop] */
-type Cone = [V3, V3, number, number, number, number];
+export type Cone = [V3, V3, number, number, number, number];
 const side = (v: V3, s: number): V3 => [v[0] * s, v[1], v[2]];
 const BODY: Cone[] = [
   [[0, .236, -.145], [0, .240, -.030], .064, .067, 2, .03], [[0, .240, -.030], [0, .250, .105], .067, .062, 1, .03], [[0, .250, .095], [0, .246, .165], .063, .052, 0, .03],
@@ -61,14 +61,14 @@ export function nets(f: (x: number, y: number, z: number) => number, lo: V3, hi:
   }
 }
 
-class Build {
+export class Build {
   p: number[] = []; n: number[] = []; c: number[] = []; b: number[] = []; w: number[] = []; l: number[] = []; d: number[] = []; k: number[] = []; ix: number[] = []; fur: number[] = [];
   vert(p: V3, n: V3, c: V3, b: number[], w: number[], len: number, d: V3, k = 0) { this.p.push(...p); this.n.push(...n); this.c.push(...c); this.b.push(...[0, 1, 2, 3].map(i => b[i] ?? 0)); this.w.push(...[0, 1, 2, 3].map(i => w[i] ?? 0)); this.l.push(len); this.d.push(...d); this.k.push(k); return this.p.length / 3 - 1; }
   tri(a: number, b: number, c: number, fur: boolean) { this.ix.push(a, b, c); if (fur) this.fur.push(a, b, c); }
   grid(nu: number, nv: number, f: (u: number, v: number) => number, fur: boolean) { const id: number[][] = []; for (let i = 0; i <= nu; i++) { id.push([]); for (let j = 0; j <= nv; j++) id[i].push(f(i / nu, j / nv)); } for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [a, b, c, d] = [id[i][j], id[i + 1][j], id[i + 1][j + 1], id[i][j + 1]]; this.tri(a, b, c, fur); this.tri(a, c, d, fur); } }
   ball(o: V3, r: V3, c: (n: V3) => V3, bone: number, len: number, k = 0, nu = 14, nv = 10) { this.grid(nu, nv, (u, v) => { const a = u * 6.2832, b = v * Math.PI, n: V3 = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)], m = new THREE.Vector3(n[0] / r[0], n[1] / r[1], n[2] / r[2]).normalize(); return this.vert([o[0] + n[0] * r[0], o[1] + n[1] * r[1], o[2] + n[2] * r[2]], [m.x, m.y, m.z], c(n), [bone], [1], len, [0, -.3, 1], k); }, len > 0); }
-  skin(cs: Cone[], q: number, paint: (p: V3, n: V3) => { c: V3; len: number; d: V3 }) {
-    const lo: V3 = [9, 9, 9], hi: V3 = [-9, -9, -9]; for (const c of cs) for (const [a, r] of [[c[0], c[2]], [c[1], c[3]]] as [V3, number][]) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], a[i] - r - q * 2); hi[i] = Math.max(hi[i], a[i] + r + q * 2); }
+  skin(cs: Cone[], q: number, paint: (p: V3, n: V3) => { c: V3; len: number; d: V3 }, extra = 0) {
+    const lo: V3 = [9, 9, 9], hi: V3 = [-9, -9, -9]; for (const c of cs) for (const [a, r] of [[c[0], c[2]], [c[1], c[3]]] as [V3, number][]) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], a[i] - r - q * 2 - extra); hi[i] = Math.max(hi[i], a[i] + r + q * 2 + extra); }
     nets(field(cs), lo, hi, q, (P, nn) => {
       const near = cs.map(c => [cone(c, ...P), c[4]]).sort((a, b) => a[0] - b[0]), bs: number[] = [], ws: number[] = []; for (const [d, b] of near) { const w = Math.exp(-(d - near[0][0]) / .011), o = bs.indexOf(b); if (o >= 0) ws[o] += w; else if (bs.length < 4) { bs.push(b); ws.push(w); } } const sum = ws.reduce((a, b) => a + b);
       const g = paint(P, nn); return this.vert(P, nn, g.c, bs, ws.map(w => w / sum), g.len, g.d);
@@ -125,6 +125,38 @@ const SKIN = /* glsl */ `attribute vec3 aC, aD; attribute vec4 aB, aW; attribute
   vec3 shade(vec3 n, vec3 v, float h){ float nl = dot(n,uSun), d = max(nl*.72+.28,0.); d *= d*.45+.55; float sd = max(dot(v,uSun),0.), rim = pow(1.-abs(dot(v,n)),2.);
     return SUNC*uLit*(d+rim*(.10+1.25*sd*sd)*h)+mix(skyAmb(.5+.5*n.y)*1.2, vec3(1.02,.70,.46)*(.72+.38*n.y), uInne)+vec3(.30,.20,.13)*max(-n.y,0.)*uLit; }`;
 
+/** Hud, ögon och nos. */
+export const skinMat = (uni: Shared) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni,
+      vertexShader: COMMON + SKIN + /* glsl */ `varying vec3 vN, vW, vE; varying float vK;
+        void main(){ mat4 M = uB[int(aB.x)]*aW.x+uB[int(aB.y)]*aW.y+uB[int(aB.z)]*aW.z+uB[int(aB.w)]*aW.w; vec4 w = modelMatrix*(M*vec4(position,1.)); vW = w.xyz; vN = normalize(mat3(modelMatrix)*(mat3(M)*normal)); vK = aK; vE = aD; vO = position; vC = aK > .5 ? aC : coat(aC); gl_Position = projectionMatrix*modelViewMatrix*(M*vec4(position,1.)); }`,
+      fragmentShader: FRAG + COMMON + /* glsl */ `varying vec3 vN, vW, vE, vC, vO; varying float vK; uniform float uLit, uBlink, uInne;
+        void main(){ vec3 v = normalize(vW-uCam), n = normalize(vN); if (vK < .5 && dot(n,v) > 0.) n = -n; vec3 a = vC; float nl = dot(n,uSun), d = max(nl*.75+.25,0.);
+          vec3 L = SUNC*uLit*d+mix(skyAmb(.5+.5*n.y)*1.2, vec3(.95,.65,.43), uInne), c;
+          if (vK > .5 && vK < 1.5) {
+            vec2 e = vE.xy; float q = length(e), w = fwidth(q)+.01, an = atan(e.y,e.x); vec3 I = a*(.75+.5*smoothstep(.2,-.6,e.y))*(.9+.16*sin(an*19.+sin(an*5.)*2.));
+            I = mix(I, vec3(.010,.007,.006), max(1.-smoothstep(.40-w,.40+w,q), smoothstep(.70-w,.80+w,q)));
+            float up = mix(.70,-.18,uBlink)-e.x*e.x*.35, lo = mix(-.78,-.18,uBlink)+e.x*e.x*.25; float lid = max(smoothstep(up-w,up+w,e.y), smoothstep(lo+w,lo-w,e.y));
+            vec3 h = normalize(uSun-v), k = normalize(normalize(vec3(uSun.x*.4,1.,uSun.z*.4))-v);
+            vec3 g = I*(L*1.2+.25)+(pow(max(dot(n,h),0.),160.)*2.6*uLit+smoothstep(.955,.98,dot(n,k))*.95)*vec3(1.,.96,.9)+skyBase(reflect(v,n))*.035;
+            c = mix(g, vec3(.030,.021,.017)*L, lid);
+          } else if (vK > 1.5) { vec3 h = normalize(uSun-v); c = a*L+(pow(max(dot(n,h),0.),38.)*.55*uLit+pow(1.-abs(dot(n,v)),4.)*.12)*vec3(1.,.9,.8)*step(a.r,.05); }
+          else c = a*.50*L;
+          gl_FragColor = vec4(finish(haze(c,vW)),1.); }` });
+/** Päls i lager. */
+export const furMat = (uni: Shared) => new THREE.ShaderMaterial({ side: THREE.FrontSide, uniforms: uni, alphaToCoverage: true, /* genomskinligheten får inte hamna i själva bilden, då lyser sidans bakgrund igenom */ blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+      vertexShader: COMMON + SKIN + /* glsl */ `uniform float uN, uLong, uSnow, uDw; varying vec3 vS; varying vec4 vH; 
+        void main(){ float h = (float(gl_InstanceID)+1.)/uN; mat4 M = uB[int(aB.x)]*aW.x+uB[int(aB.y)]*aW.y+uB[int(aB.z)]*aW.z+uB[int(aB.w)]*aW.w; float l = aL*uLong;
+          vec3 n = normalize(normal), d = normalize(aD-n*dot(aD,n)+1e-4), q = position+n*l*h*.80+d*l*h*h*.62; vec4 m = M*vec4(q,1.), w = modelMatrix*m; vec3 wn = normalize(mat3(modelMatrix)*(mat3(M)*n));
+          float gu = sin(uTime*5.3+w.x*7.+position.z*18.)*.5+sin(uTime*8.7+position.y*31.); vec3 dw = vec3(uWind.x,0.,uWind.y)*(.010+.012*gu)*h*h*l; dw.y -= l*h*h*.10; dw *= uDw; w.xyz += dw;
+          vec3 v = normalize(w.xyz-uCam); vO = position; vC = coat(aC); vH = vec4(h, step(.0006,l), smoothstep(.006,.02,l), smoothstep(.15,.9,wn.y)*uSnow); vS = shade(wn,v,h);
+          gl_Position = projectionMatrix*(modelViewMatrix*m+vec4(mat3(viewMatrix)*dw,0.)); }`,
+      fragmentShader: FRAG + COMMON + /* glsl */ `uniform float uFq, uFar; varying vec3 vS, vC, vO; varying vec4 vH;
+        float hs(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
+        void main(){ float h = vH.x; vec3 q = vO*mix(620.,430.,vH.z)*uFq, i = floor(q), f = fract(q)-.5; float r = hs(i+7.), cl = texture2D(tNoise,vec2(vO.z*2.6+vO.x*9.,vO.y*9.-vO.x*6.)).b;
+          float len = (.42+.58*r)*(.76+.38*cl), e = len-h; float a = clamp(e*7.+.2,0.,1.)*smoothstep(.66,.30,length(f)*(.62+.55*h))*vH.y; if (a < .06) discard;
+          vec3 c = vC*mix(.78+.50*r,.97+.10*r,uFar)*mix(mix(.40,.72,uFar),1.16,smoothstep(0.,.85,h))*(.86+.28*cl); c = mix(c, vec3(.80,.82,.88), vH.w*smoothstep(.12,.62,cl+h*.25));
+          gl_FragColor = vec4(finish(c*vS), a); }` });
+
 export type Coat = 'vuxen' | 'valp' | 'rod';
 export class Fox {
   group = new THREE.Group(); pos = new THREE.Vector3(); yaw = 0;
@@ -138,37 +170,10 @@ export class Fox {
 
   constructor(shared: Shared, private land: Land, private kind: Coat = 'vuxen', public layers = 14) {
     const g = body(); this.size = kind === 'valp' ? .50 : kind === 'rod' ? 1.32 : 1;
-    this.uni = { ...shared, uB: { value: this.m }, uLit: { value: 1 }, uN: { value: layers }, uBlink: { value: 0 }, uCoat: { value: new THREE.Vector4(kind === 'valp' ? .55 : 0, kind === 'rod' ? 1 : 0, 0, 0) }, uSnow: { value: 0 }, uFq: { value: 1 }, uFar: { value: 0 }, uInne: { value: 0 }, uLong: { value: kind === 'valp' ? 1.15 : kind === 'rod' ? .85 : 1 } };
-    this.skin = new THREE.Mesh(g.skin, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: this.uni,
-      vertexShader: COMMON + SKIN + /* glsl */ `varying vec3 vN, vW, vE; varying float vK;
-        void main(){ mat4 M = uB[int(aB.x)]*aW.x+uB[int(aB.y)]*aW.y+uB[int(aB.z)]*aW.z+uB[int(aB.w)]*aW.w; vec4 w = modelMatrix*(M*vec4(position,1.)); vW = w.xyz; vN = normalize(mat3(modelMatrix)*(mat3(M)*normal)); vK = aK; vE = aD; vO = position; vC = aK > .5 ? aC : coat(aC); gl_Position = projectionMatrix*viewMatrix*w; }`,
-      fragmentShader: FRAG + COMMON + /* glsl */ `varying vec3 vN, vW, vE, vC, vO; varying float vK; uniform float uLit, uBlink, uInne;
-        void main(){ vec3 v = normalize(vW-uCam), n = normalize(vN); if (vK < .5 && dot(n,v) > 0.) n = -n; vec3 a = vC; float nl = dot(n,uSun), d = max(nl*.75+.25,0.);
-          vec3 L = SUNC*uLit*d+mix(skyAmb(.5+.5*n.y)*1.2, vec3(.95,.65,.43), uInne), c;
-          if (vK > .5 && vK < 1.5) {
-            vec2 e = vE.xy; float q = length(e), w = fwidth(q)+.01, an = atan(e.y,e.x); vec3 I = a*(.75+.5*smoothstep(.2,-.6,e.y))*(.9+.16*sin(an*19.+sin(an*5.)*2.));
-            I = mix(I, vec3(.010,.007,.006), max(1.-smoothstep(.40-w,.40+w,q), smoothstep(.70-w,.80+w,q)));
-            float up = mix(.70,-.18,uBlink)-e.x*e.x*.35, lo = mix(-.78,-.18,uBlink)+e.x*e.x*.25; float lid = max(smoothstep(up-w,up+w,e.y), smoothstep(lo+w,lo-w,e.y));
-            vec3 h = normalize(uSun-v), k = normalize(normalize(vec3(uSun.x*.4,1.,uSun.z*.4))-v);
-            vec3 g = I*(L*1.2+.25)+(pow(max(dot(n,h),0.),160.)*2.6*uLit+smoothstep(.955,.98,dot(n,k))*.95)*vec3(1.,.96,.9)+skyBase(reflect(v,n))*.035;
-            c = mix(g, vec3(.030,.021,.017)*L, lid);
-          } else if (vK > 1.5) { vec3 h = normalize(uSun-v); c = a*L+(pow(max(dot(n,h),0.),38.)*.55*uLit+pow(1.-abs(dot(n,v)),4.)*.12)*vec3(1.,.9,.8)*step(a.r,.05); }
-          else c = a*.50*L;
-          gl_FragColor = vec4(finish(haze(c,vW)),1.); }` }));
+    this.uni = { ...shared, uB: { value: this.m }, uLit: { value: 1 }, uN: { value: layers }, uBlink: { value: 0 }, uCoat: { value: new THREE.Vector4(kind === 'valp' ? .55 : 0, kind === 'rod' ? 1 : 0, 0, 0) }, uSnow: { value: 0 }, uFq: { value: 1 }, uFar: { value: 0 }, uInne: { value: 0 }, uDw: { value: 1 }, uLong: { value: kind === 'valp' ? 1.15 : kind === 'rod' ? .85 : 1 } };
+    this.skin = new THREE.Mesh(g.skin, skinMat(this.uni));
     this.fg = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(g.fur.attributes)) this.fg.setAttribute(k, a as THREE.BufferAttribute); this.fg.setIndex(g.fur.index); this.fg.instanceCount = layers;
-    const fm = new THREE.ShaderMaterial({ side: THREE.FrontSide, uniforms: this.uni, alphaToCoverage: true, /* genomskinligheten får inte hamna i själva bilden, då lyser sidans bakgrund igenom */ blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-      vertexShader: COMMON + SKIN + /* glsl */ `uniform float uN, uLong, uSnow; varying vec3 vS; varying vec4 vH; 
-        void main(){ float h = (float(gl_InstanceID)+1.)/uN; mat4 M = uB[int(aB.x)]*aW.x+uB[int(aB.y)]*aW.y+uB[int(aB.z)]*aW.z+uB[int(aB.w)]*aW.w; float l = aL*uLong;
-          vec3 n = normalize(normal), d = normalize(aD-n*dot(aD,n)+1e-4), q = position+n*l*h*.80+d*l*h*h*.62; vec4 w = modelMatrix*(M*vec4(q,1.)); vec3 wn = normalize(mat3(modelMatrix)*(mat3(M)*n));
-          float gu = sin(uTime*5.3+w.x*7.+position.z*18.)*.5+sin(uTime*8.7+position.y*31.); w.xyz += vec3(uWind.x,0.,uWind.y)*(.010+.012*gu)*h*h*l; w.y -= l*h*h*.10;
-          vec3 v = normalize(w.xyz-uCam); vO = position; vC = coat(aC); vH = vec4(h, step(.0006,l), smoothstep(.006,.02,l), smoothstep(.15,.9,wn.y)*uSnow); vS = shade(wn,v,h);
-          vec3 r = w.xyz-uCam; gl_Position = projectionMatrix*viewMatrix*w; }`,
-      fragmentShader: FRAG + COMMON + /* glsl */ `uniform float uFq, uFar; varying vec3 vS, vC, vO; varying vec4 vH;
-        float hs(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
-        void main(){ float h = vH.x; vec3 q = vO*mix(620.,430.,vH.z)*uFq, i = floor(q), f = fract(q)-.5; float r = hs(i+7.), cl = texture2D(tNoise,vec2(vO.z*2.6+vO.x*9.,vO.y*9.-vO.x*6.)).b;
-          float len = (.42+.58*r)*(.76+.38*cl), e = len-h; float a = clamp(e*7.+.2,0.,1.)*smoothstep(.66,.30,length(f)*(.62+.55*h))*vH.y; if (a < .06) discard;
-          vec3 c = vC*mix(.78+.50*r,.97+.10*r,uFar)*mix(mix(.40,.72,uFar),1.16,smoothstep(0.,.85,h))*(.86+.28*cl); c = mix(c, vec3(.80,.82,.88), vH.w*smoothstep(.12,.62,cl+h*.25));
-          gl_FragColor = vec4(finish(c*vS), a); }` });
+    const fm = furMat(this.uni);
     this.fur = new THREE.Mesh(this.fg, fm); for (const m of [this.skin, this.fur]) { m.frustumCulled = false; this.group.add(m); } this.fur.renderOrder = 2; void this.furs;
   }
   set inne(v: number) { this.uni.uInne.value = v; }

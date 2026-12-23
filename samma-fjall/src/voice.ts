@@ -40,13 +40,28 @@ export const LINES = {
   r_inne: [8.2, [[0, 'Välkommen hem!'], [1.75, 'Här nere är det lugnt och tryggt.'], [4.2, 'Lyan har många utgångar, och vi använder den år efter år.']]],
   r_sov: [5.2, [[0, 'Kom, mina små.'], [1.88, 'Nu vilar vi tillsammans.'], [3.8, 'God natt, fjället.']]],
   r_slut: [8, [[0, 'Vill du också hjälpa till?'], [1.7, 'Ta med dig skräpet hem från fjället.'], [3.85, 'Matrester lockar hit rödräven.'], [6.4, 'Tack för att du smög med mig.']]],
+  // fjällämmel
+  l_hej: [5.6, [[0, 'Hej! Här nere!'], [1.72, 'Jag är en fjällämmel.'], [3.2, 'För mig är gräset högt som träd.']]],
+  l_ut: [3.4, [[0, 'Jag är hungrig.'], [1.24, 'Kom, vi springer på mina stigar!']]],
+  l_mat: [4.4, [[0, 'Mums, mossa!'], [1.9, 'Mossa och gräs, det äter jag mest.']]],
+  l_rav: [6.1, [[0, 'Oj.'], [.9, 'En fjällräv! Den vill äta mig.'], [3.74, 'Tryck, så skriker vi allt vi kan!']]],
+  l_ha: [3.1, [[0, 'Ha!'], [.55, 'Jag är liten, men jag låter mycket.']]],
+  l_gras: [3.4, [[0, 'Här är mjukt gräs.'], [2, 'Det tar vi med hem till boet.']]],
+  l_skugga: [3.6, [[0, 'En skugga.'], [1.36, 'Det är örnen!'], [2.4, 'Spring till hålet!']]],
+  l_miss: [3, [[0, 'Puh, den missade!'], [1.75, 'Fort, ner i hålet!']]],
+  l_inne: [5, [[0, 'Hemma!'], [1.17, 'Titta, här är mina ungar.'], [3.42, 'Här nere är vi trygga.']]],
+  l_vinter: [4.7, [[0, 'På vintern bor vi under snön.'], [2.32, 'Där gräver vi gångar, och får ungar.']]],
+  l_ar: [4.8, [[0, 'Vissa år blir vi jättemånga!'], [2.2, 'Då får rävarna och örnarna fler ungar också.']]],
+  l_sno: [2.9, [[0, 'Men då behöver vi vintrar med bra snö.']]],
+  l_slut: [5.6, [[0, 'Jag är minst av oss tre.'], [1.95, 'Men många på fjället behöver mig.'], [4.17, 'Tack för att du sprang med mig!']]],
+  l_fri: [3, [[0, 'Vill du ut igen?'], [1.4, 'Då håller vi koll på himlen!']]],
 } as const satisfies Record<string, readonly [number, readonly (readonly [number, string])[]]>;
 export type Line = keyof typeof LINES;
 
 export class Voice {
   line: Line | null = null; t = 0; mouth = 0;
   private buf = new Map<Line, AudioBuffer>(); private src?: AudioBufferSourceNode; private gain?: GainNode; private an?: AnalyserNode; private a = new Float32Array(512); private asked = false; private t0 = 0;
-  constructor(private audio: () => { c: AudioContext; out: AudioNode } | null, private say: (s: string) => void, private pick: (k: string) => boolean = k => !k.startsWith('r_')) {}
+  constructor(private audio: () => { c: AudioContext; out: AudioNode } | null, private say: (s: string) => void, private pick: (k: string) => boolean = k => !/^[rl]_/.test(k)) {}
   preload() {
     const A = this.audio(); if (!A || this.asked) return; this.asked = true;
     void (async () => { for (const k of (Object.keys(LINES) as Line[]).filter(this.pick)) try { const r = await fetch(`${import.meta.env.BASE_URL}rost/${k}.mp3`); if (r.ok) this.buf.set(k, await A.c.decodeAudioData(await r.arrayBuffer())); } catch { /* spelet går utan röst */ } })();

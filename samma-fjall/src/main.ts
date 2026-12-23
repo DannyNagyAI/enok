@@ -233,5 +233,5 @@ async function main() {
     prev.copy(fl.pos).addScaledVector(fl.dir, 0); draw(dt); sound.update(dt, fl.speed, fl.agl, fl.lift, fl.pos.y);
   });
 }
-// ?rav eller #rav öppnar fjällräven. Den hämtas bara då, så att örnen startar lika fort som förut.
-(q.has('rav') || location.hash === '#rav' ? import('./ravspel').then(m => m.play(sun, test)) : main()).catch(e => { console.error(e); $('fel').hidden = false; $('start')?.remove(); });
+// ?rav eller #rav öppnar fjällräven, ?lammel eller #lammel lämmeln. De hämtas bara då, så att örnen startar lika fort som förut.
+(q.has('rav') || location.hash === '#rav' ? import('./ravspel').then(m => m.play(sun, test)) : q.has('lammel') || location.hash === '#lammel' ? import('./lammelspel').then(m => m.play(sun, test)) : main()).catch(e => { console.error(e); $('fel').hidden = false; $('start')?.remove(); });
