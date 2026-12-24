@@ -25,8 +25,9 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t, dr0 = (u: numb
 /** En klunga björklöv. */
 const lovklunga = (g: CanvasRenderingContext2D) => { for (let i = 0; i < 74; i++) { const a = sl() * 6.28, r = Math.sqrt(sl()) * 50, x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r, v = sl(), q = 6.5 + sl() * 5; g.save(); g.translate(x, y); g.rotate(sl() * 6.28); g.fillStyle = `rgb(${150 + v * 95 | 0},${98 + v * 84 | 0},${18 + v * 26 | 0})`; g.beginPath(); g.moveTo(0, -q); g.quadraticCurveTo(q * .95, 0, 0, q); g.quadraticCurveTo(-q * .95, 0, 0, -q); g.fill(); g.restore(); } };
 
+export type Stam = { x: number; z: number; r: number; h: number; gran: boolean };
 export class Skog {
-  group = new THREE.Group(); private p = fro(ANTAL, 91); private data: Uint8Array | null = null; private uni: Shared; private nara: THREE.InstancedBufferGeometry[] = []; private lista: { x: number; z: number; r: number; h: number; gran: boolean }[] = []; private lx = 1e9; private lz = 0;
+  group = new THREE.Group(); private p = fro(ANTAL, 91); private data: Uint8Array | null = null; private uni: Shared; private nara: THREE.InstancedBufferGeometry[] = []; private lista: Stam[] = []; /** egna träd utöver skogen */ extra: Stam[] = []; private lx = 1e9; private lz = 0;
   glantor: THREE.Vector4[] = Array.from({ length: 10 }, () => new THREE.Vector4(0, 0, 0, 0)); /** björnen, så att inget träd skymmer */ djur = new THREE.Vector3();
   constructor(private r: THREE.WebGLRenderer, shared: Shared, private land: Land, img: HTMLImageElement | ImageBitmap) {
     const t = new THREE.Texture(img as HTMLImageElement); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
@@ -78,7 +79,7 @@ export class Skog {
   set mangd(q: number) { this.fjarr.instanceCount = Math.floor(FJARR * q); }
   /** Stammarna nära björnen. Listan görs om var femte meter. */
   stammar(x: number, z: number) {
-    if (Math.hypot(x - this.lx, z - this.lz) > 5) { this.lx = x; this.lz = z; this.lista = []; const P = this.p, fr = (v: number) => v - Math.floor(v); for (let i = 0; i < ANTAL; i++) { const X0 = P[i * 4] * RUTA, Z0 = P[i * 4 + 1] * RUTA, X = X0 + Math.floor((x - X0) / RUTA + .5) * RUTA, Z = Z0 + Math.floor((z - Z0) / RUTA + .5) * RUTA; if (Math.hypot(X - x, Z - z) > 60) continue; const s = this.tat(X, Z), w = P[i * 4 + 3]; if (s < .04 + P[i * 4 + 2] * .80 || this.glantor.some(g => Math.hypot(X - g.x, Z - g.y) < g.z)) continue; const gran = s > .42 + .45 * fr(w * 7.7), H = gran ? mix(5.2, 14.5, Math.pow(fr(w * 3.3), 1.4)) * mix(.62, 1, s) : mix(3.6, 6.8, fr(w * 3.3)); this.lista.push({ x: X, z: Z, r: H * .017, h: H, gran }); } }
+    if (Math.hypot(x - this.lx, z - this.lz) > 5) { this.lx = x; this.lz = z; this.lista = []; const P = this.p, fr = (v: number) => v - Math.floor(v); for (let i = 0; i < ANTAL; i++) { const X0 = P[i * 4] * RUTA, Z0 = P[i * 4 + 1] * RUTA, X = X0 + Math.floor((x - X0) / RUTA + .5) * RUTA, Z = Z0 + Math.floor((z - Z0) / RUTA + .5) * RUTA; if (Math.hypot(X - x, Z - z) > 60) continue; const s = this.tat(X, Z), w = P[i * 4 + 3]; if (s < .04 + P[i * 4 + 2] * .80 || this.glantor.some(g => Math.hypot(X - g.x, Z - g.y) < g.z)) continue; const gran = s > .42 + .45 * fr(w * 7.7), H = gran ? mix(5.2, 14.5, Math.pow(fr(w * 3.3), 1.4)) * mix(.62, 1, s) : mix(3.6, 6.8, fr(w * 3.3)); this.lista.push({ x: X, z: Z, r: H * .017, h: H, gran }); } this.lista.push(...this.extra); }
     return this.lista;
   }
   /** Hur mycket sol som når marken här, mellan trädens skuggor. */

@@ -173,6 +173,9 @@ Källor: [N] [Naturhistoriska riksmuseet, brunbjörn](https://www.nrm.se/fakta-o
 |---|---|
 | Sex stora hinkar bär på en dag | [L]: en björn på 100 kg kan på en dag äta lika mycket bär som ryms i sex stora hinkar |
 | Den äter mest bär, och myror är en favorit | [N] |
+| Nosen är björnens bästa sinne | [D]: nosen är björnens viktigaste sinnesorgan, med ett fenomenalt finkänsligt luktsinne |
+| Myrorna sprutar syra, och den sticker i nosen | [Naturskyddsföreningen, Studera myror](https://www.naturskyddsforeningen.se/inspiration-tips-och-verktyg/studera-myror-och-upptack-myrstackens-hemligheter/): myrsyra sprutas ut som försvar, sticker i näsan och luktar surt |
+| Flera björnar kan röra sig i samma skog | [D]: björnar har inga revir, och deras hemområden överlappar ofta varandra |
 | Den reser sig för att se bättre och känna vittring | [S], [D]: för att få en bättre bild av vad som finns framför den, inte för att hota |
 | Den gnider gärna ryggen mot träd | [De 5 stora, svar av Finn Sandegren](https://www.de5stora.com/fragor-svar/bjorn/jag-gor-ett-skolarbete-om-brunbjornar-och-hoppas-att-ni-k/): björnar gnuggar sig mot träd, vilket kan vara en markering |
 | Den är skygg, man ser oftare spår och rivmärken på träd | [L] |
@@ -182,4 +185,4 @@ Källor: [N] [Naturhistoriska riksmuseet, brunbjörn](https://www.nrm.se/fakta-o
 | Den sover från oktober till våren och varken äter eller dricker | [N], [L] |
 | Skogen: fjällbjörk överst, gran på fuktig mark, kala kvartsittoppar | [L] |
 
-Förenklingar: en hel höst ryms i några minuter, björnen blir rund efter en dag, bären är större än i verkligheten och första snön kommer fort. Tall och lavmark finns på Sonfjället men inte i provbiten än. Toppen är 1 275 m i spelet, mot 1 278 m i verkligheten.
+Förenklingar: dofterna syns som färgade stråk för att vi människor ska förstå dem. Att gnuggandet är en hälsning är björnens egen gissning i spelet ("kanske"), källan säger att det kan vara en markering. En hel höst ryms i några minuter, björnen blir rund efter en dag, bären är större än i verkligheten och första snön kommer fort. Tall och lavmark finns på Sonfjället men inte i provbiten än. Toppen är 1 275 m i spelet, mot 1 278 m i verkligheten.
