@@ -171,6 +171,7 @@ Källor: [N] [Naturhistoriska riksmuseet, brunbjörn](https://www.nrm.se/fakta-o
 | Sex stora hinkar bär på en dag | [L]: en björn på 100 kg kan på en dag äta lika mycket bär som ryms i sex stora hinkar |
 | Den äter mest bär, och myror är en favorit | [N] |
 | Den reser sig för att se bättre och känna vittring | [S], [D]: för att få en bättre bild av vad som finns framför den, inte för att hota |
+| Den gnider gärna ryggen mot träd | [De 5 stora, svar av Finn Sandegren](https://www.de5stora.com/fragor-svar/bjorn/jag-gor-ett-skolarbete-om-brunbjornar-och-hoppas-att-ni-k/): björnar gnuggar sig mot träd, vilket kan vara en markering |
 | Den är skygg, man ser oftare spår och rivmärken på träd | [L] |
 | Idet är grävt under en gammal myrstack | [N]: ofta så, eller under en rotvälta, ibland bara under en stor gran |
 | Den sover från oktober till våren och varken äter eller dricker | [N], [L] |
