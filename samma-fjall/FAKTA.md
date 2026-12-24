@@ -95,7 +95,9 @@ Bra att veta inför steg 2 och 3:
 | "Värre är det när det regnar på vintern. Då fryser snön till is, och vi får svårt att nå maten." Is växer på boets väggar | Mer vinterregn ger hård skare och isbark, och smågnagare får mycket svårare att nå maten. Artdatabanken anger klimatförändringar som negativ påverkan | [Felles Fjellrev](https://www.fellesfjellrev.se/om-fjallraven/), [SLU Artdatabanken](https://artfakta.se/taxa/206021/information) |
 | "Än så länge är vi många. Men vi behöver kalla vintrar med mjuk snö" | Rödlistan 2025: livskraftig (LC). Stora lämmeltåg har inte setts sedan mitten av 1980-talet. Gynnsamt snötäcke två år i rad fick stammen att öka, enligt professor Birger Hörnfeldt, SLU | SLU Artdatabanken, [SVT 2011](https://www.svt.se/nyheter/lokalt/vasterbotten/lammelar-i-fjallen-1) |
 
-Varför topparna kommer är inte helt klarlagt ([Sveriges Radio 2008](https://www.sverigesradio.se/artikel/2179397)). Därför säger lämmeln inte att snön är enda orsaken, och inte heller att lämlarna håller på att försvinna. Att isen växer inne i boet är en bild av vad som händer i snön ovanför.
+Varför topparna kommer är inte helt klarlagt ([Sveriges Radio 2008](https://www.sverigesradio.se/artikel/2179397)). Därför säger lämmeln inte att snön är enda orsaken, och inte heller att lämlarna håller på att försvinna. Att isen växer på väggarna är en bild av vad som händer i snön omkring boet.
+
+**Vinterboet, vår tolkning:** när lämmeln berättar om vintern blir jordhålan ett rum i snön, med gräsboet på marken. Att lämlar gräver gångar under snön och hindras av is mot marken står hos [Laponia](https://laponia.nu/habitatskarta/fjalllammel/). Att vinterbon byggs av växtdelar på marken under snön har vi bara hittat i en [engelsk studie från Arktis](https://www.zoology.ubc.ca/~krebs/papers/273.pdf) om lämlar, inte i någon svensk källa om fjällämmeln. Be gärna en biolog bekräfta det.
 
 ## Övergångarna och slutet (steg 4)
 
@@ -192,6 +194,7 @@ Källor: [N] [Naturhistoriska riksmuseet, brunbjörn](https://www.nrm.se/fakta-o
 | Flera björnar kan röra sig i samma skog | [D]: björnar har inga revir, och deras hemområden överlappar ofta varandra |
 | Den reser sig för att se bättre och känna vittring | [S], [D]: för att få en bättre bild av vad som finns framför den, inte för att hota |
 | Den gnider gärna ryggen mot träd | [De 5 stora, svar av Finn Sandegren](https://www.de5stora.com/fragor-svar/bjorn/jag-gor-ett-skolarbete-om-brunbjornar-och-hoppas-att-ni-k/): björnar gnuggar sig mot träd, vilket kan vara en markering |
+| Puckeln över skuldrorna och de långa klorna | Över skuldrorna buktar ryggen upp i en liten puckel, och fötterna har långa klor ([SLU Artdatabanken, brunbjörn](https://artfakta.se/taxa/100145/information), [De 5 stora](https://www.de5stora.com/om-rovdjuren/artfakta/brunbjorn/kortfakta-om-bjornen/)) |
 | Den är skygg, man ser oftare spår och rivmärken på träd | [L] |
 | Idet är grävt under en gammal myrstack | [N]: ofta så, eller under en rotvälta, ibland bara under en stor gran |
 | Bädden är av kvistar, ris och mossa | [Världsnaturfonden, fakta om brunbjörnen](https://www.wwf.se/djur/arter/brunbjorn/) |
@@ -244,6 +247,7 @@ Källor: [L] [Länsstyrelsen Norrbotten, fiskräkning](https://www.lansstyrelsen
 | Jockfall är nio meter högt, och människor har byggt en trappa | [L]: trappan byggdes 1980 för att hjälpa lax och öring förbi det nio meter höga fallet |
 | Laxarna räknas i trappan, i en vit tunnel med kamera | [L]: räknaren känner igen arten på bild och noterar längd, tid och riktning |
 | Silver med svarta kryss, sedan brunröd med röda och svarta fläckar | [S] |
+| "Hanen bredvid har fått krok på käken!" Hanen är rödare och har uppåtböjd underkäke, honan inte | Lekande hanar får utdragen nos, och underkäkens spets bildar en uppåtriktad krok ([SLU Artdatabanken, lax](https://artfakta.se/taxa/100126/information)) |
 | Honan gräver en grop i gruset och täcker äggen, på hösten | [S], [Y] |
 | Äggen kläcks på våren, och ynglet har en gulesäck | [S]: kläcks april till maj. [M]: lever av gulesäcken i gruset ungefär en månad |
 

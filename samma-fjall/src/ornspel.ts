@@ -138,16 +138,16 @@ export async function orn(v: Varld): Promise<Spel> {
   const shot = (): string => {
     if (fl.mode !== 'mark' || fl.idle < .15 || !voice.line && !queue.length) return '';
     const L = voice.line ?? queue[0], t = voice.line ? voice.t : 0, tall = camera.aspect < 1, P = fl.pos, w = tall ? 1.5 : 1;
-    const face = (side: number, d: number, up: number, f: number) => { const a = fl.yaw + side; const fr = L === 'topp' ? .16 : .09; dp.set(P.x - Math.sin(a) * d, P.y + up, P.z - Math.cos(a) * d); dl.set(P.x - Math.sin(fl.yaw) * fr, P.y + (L === 'topp' ? .16 : tall ? .20 : .23), P.z - Math.cos(fl.yaw) * fr); sf = f; };
+    const face = (side: number, d: number, up: number, f: number) => { const a = fl.yaw + side; const fr = L === 'topp' ? .10 : .17; dp.set(P.x - Math.sin(a) * d, P.y + up, P.z - Math.cos(a) * d); dl.set(P.x - Math.sin(fl.yaw) * fr, P.y + (L === 'topp' ? .02 : tall ? .07 : .09), P.z - Math.cos(fl.yaw) * fr); sf = f; };
     const beast = (m: THREE.Vector3, d: number, up: number, f: number) => { const s = sun, l = Math.hypot(s.x, s.z), a = .75, x = s.x / l, z = s.z / l; dp.set(m.x + (x * Math.cos(a) - z * Math.sin(a)) * d, m.y + up, m.z + (z * Math.cos(a) + x * Math.sin(a)) * d); dl.copy(m); dl.y += .04; sf = f; };
     if (L === 'hot' && !voice.line && hunt.state === 'bo') { const n = home.nest; dp.set(n.x - 1.15 * w, n.y + 1.0 * w, n.z + 1.25 * w); dl.set(n.x - .12, n.y + .22, n.z - .05); sf = 44; return 'maten'; } // ripan ligger i boet
-    if (L === 'bo' && t > 3.8 || (L === 'agg' || L === 'ungar' && t < 8.3) && t > 1.5 || L === 'ungar' && t < 1.6) { const n = home.nest, close = L !== 'bo'; dp.set(n.x - .95 * w * (close ? .9 : 1.5), n.y + (close ? 1.05 : 1.15) * w * (close ? .85 : 1), n.z + 1.0 * w * (close ? .9 : 1.7)); dl.set(n.x - (close ? .02 : tall ? .12 : .5), n.y + (close ? .16 : .22), n.z - (close ? 0 : .25)); sf = close ? 42 : 50; return close ? 'bo2' : 'bo1'; }
+    if (L === 'bo' && t > 3.8 || (L === 'agg' || L === 'ungar' && t < 8.3) && t > 1.5 || L === 'ungar' && t < 1.6) { const n = home.nest, close = L !== 'bo'; dp.set(n.x - .95 * w * (close ? .9 : 1.5), n.y + (close ? 1.05 : 1.15) * w * (close ? .85 : 1), n.z + 1.0 * w * (close ? .9 : 1.7)); dl.set(n.x - (close ? .02 : tall ? .12 : .5), n.y + (close ? .16 : .22), n.z - (close ? 0 : .25)); sf = close ? L === 'ungar' ? 33 : 42 : 50; return close ? 'bo2' : 'bo1'; }
     if (voice.line && view(L)) { // över axeln, ut mot det örnen berättar om
       const x = viewAt.x - P.x, z = viewAt.z - P.z, l = Math.hypot(x, z), fx = x / l, fz = z / l, far = l > 200, d = tall ? 2.9 : 2.5, sd = tall ? .42 : .95; dp.set(P.x - fx * d - fz * sd, P.y + (far ? .75 : .62), P.z - fz * d + fx * sd);
       const s = (viewAt.y - P.y) / l; dl.set(P.x + fx * 40, P.y + s * 40 + (far ? (tall ? -5 : -7) : (tall ? -4 : -1.5)), P.z + fz * 40); sf = 52; return 'vy' + (far ? L : ''); }
     if (L === 'lammel' && voice.line && t > .5 && t < 4.6) { beast(home.lemmings[0].mesh.position, .80 * w, .24, 34); return 'lammel'; }
     if (L === 'ripa' && voice.line && t < 3) { beast(home.grouse[0].mesh.position, 2.3 * w, .65, 38); return 'ripa'; }
-    face(L === 'topp' ? .95 : sida, (L === 'topp' ? 2.0 : .94) * w, L === 'topp' ? .34 : .12, L === 'topp' ? 46 : 38); return 'ansikte' + L;
+    face(L === 'topp' ? .95 : sida, (L === 'topp' ? 2.0 : 1.12) * w, L === 'topp' ? .30 : .10, L === 'topp' ? 46 : 38); return 'ansikte' + L;
   };
   /** Vrider blicken så att örnen ligger inom en del av bilden. */
   const inom = (f: number, kx: number, ky: number) => {

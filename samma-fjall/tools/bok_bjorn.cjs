@@ -10,6 +10,9 @@ const { chromium } = require('playwright'), ut = process.argv[2], vill = process
     // kameran: vinkel från björnens nos, avstånd, höjd, blickens höjd, hur långt fram den tittar
     window.kam = (v, r, h, bh, fram = 0, fov = 40, sida = 0) => { const a = d.yaw + Math.PI + v, X = d.pos.x - Math.sin(d.yaw) * fram + Math.cos(d.yaw) * sida, Z = d.pos.z - Math.cos(d.yaw) * fram - Math.sin(d.yaw) * sida; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(X + Math.sin(a) * r, 0, Z + Math.cos(a) * r); cam.position.y = Math.max(d.pos.y + h, S.film ? -1e9 : land.ground(cam.position.x, cam.position.z) + .35); cam.lookAt(X, d.pos.y + bh, Z); cam.updateMatrixWorld(); shared.uCam.value.copy(cam.position); S.avst = r; }; });
   const S = {
+    sida: () => { const f = prov.spel.ris.flackar[0]; till(f, 5, 1.9); kor(.8); kam(1.57, 5.2, .9, .55, .1, 36); },
+    tass: () => { const f = prov.spel.ris.flackar[0]; till(f, 5, 1.9); kor(.8); kam(.55, 1.7, .55, .12, .42, 34); },
+    kort: () => { const f = prov.spel.ris.flackar[0]; till(f, 5, 1.9); kor(.8); kam(.72, 2.25, 1.02, .90, .80, 32); },
     b_hink: () => { const f = prov.spel.ris.flackar[0]; till(f, 1.2, 1.9); kor(1.8); kam(.75, 3.1, .75, .45, .5); },
     b_res: () => { const s = prov.spel, f = s.ris.flackar[0]; till(f, 1, s.camYaw); prov.ris.at(f, 0); s.hinkar = 1; s.tryck(); kor(3.1); kam(3.0, 7.2, 2.9, 1.25, 0, 44); },
     b_myra: () => { const k = prov.spel.stack; till(k, k.R + 1.2, 2.2); kor(2.4); kam(1.0, 3.9, .95, .55, .9); },

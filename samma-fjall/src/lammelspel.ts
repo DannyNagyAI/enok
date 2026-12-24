@@ -26,7 +26,7 @@ const IS = 2.7;
 /** Lämmelns berättelse. */
 export async function lammel(v: Varld): Promise<Spel> {
   const { r, land, shared, scene, camera, terrain, flora, eagle, sound, input, calm, quality, text, test } = v, canvas = r.domElement, grupp = new THREE.Group();
-  const ang = await v.en('ang', async () => { await jamn(form(1)); return jamn(bygg(shared, land)); }), O = ang.O, puff = new Puff(shared); let bo!: Bohal, rav!: Fox; await jamn(brus());
+  const ang = await v.en('ang', async () => { await jamn(form(1)); return jamn(bygg(shared, land)); }), O = ang.O, puff = new Puff(shared); let vit = 0, bo!: Bohal, rav!: Fox; await jamn(brus());
   const L = new Lemming(shared, (x, z) => inne ? bo.golv(x, z) : ang.mark(x, z)), P = L.pos;
   grupp.visible = false; scene.add(grupp); grupp.add(ang.group, puff.mesh, L.group); const ute: THREE.Object3D[] = [...v.ute, ang.group];
   const w = (p: P2, o = new THREE.Vector3()) => { o.set(O.x + p[0], 0, O.z + p[1]); o.y = ang.mark(o.x, o.z); return o; }, lx = (v: XZ): P2 => [v.x - O.x, v.z - O.z];
@@ -139,7 +139,7 @@ export async function lammel(v: Varld): Promise<Spel> {
     } else if (act === 'upp') { const k = ss(0, 1.1, tA); utv(0, mix(-.06, .16, k), P); L.v = k < 1 ? .3 : 0; if (tA > 1.3) { nyMat(); go('fri'); } }
     // räven
     if (rav?.group.visible) { rav.look = L.head(t2); rav.wag = 0; const l = away(rav.pos, ravTill); rav.crouch = .5; if (act === 'rav') { rav.v = l > .05 ? Math.min(1.1, .25 + l) : 0; rav.yaw += turn(toward(rav.pos, l > .25 ? ravTill : P) - rav.yaw) * Math.min(1, dt * 5); rav.nod = l < .3 ? .16 : 0; } else { const T = act === 'skrik' ? tA : 9; rav.nod = 0; if (T < 1.9) { rav.v = T < .55 ? -.5 : 0; rav.crouch = .1; rav.hear = P; } else { rav.look = null; rav.hear = null; rav.crouch = 0; const a = Math.atan2(rav.pos.x - P.x, rav.pos.z - P.z) + Math.PI; rav.yaw += turn(a - rav.yaw) * Math.min(1, dt * 3.2); rav.v = damp(rav.v, 2.4, 2, dt); } if (away(rav.pos, P) > 11) rav.group.visible = false; } rav.pos.x -= Math.sin(rav.yaw) * rav.v * dt; rav.pos.z -= Math.cos(rav.yaw) * rav.v * dt; rav.update(dt); }
-    frost = damp(frost, inne && V === 'l_is' && voice.t > IS ? 1 : 0, V === 'l_is' ? .9 : .7, dt); if (bo) bo.is.value = frost;
+    frost = damp(frost, inne && V === 'l_is' && voice.t > IS ? 1 : 0, V === 'l_is' ? .9 : .7, dt); if (bo) { bo.is.value = frost; const V2 = inne && voice.line; if (V2 === 'l_inne' || V2 === 'l_slut') vit = 0; else if (V2) vit = 1; bo.sno.value = damp(bo.sno.value, inne ? vit : 0, 1.1, dt); }
     me.set(P.x - O.x, P.z - O.z, me.z, L.group.visible ? 1 : 0);
     // det som bärs och äts
     bunt.visible = (carrying || buntLigger && inne) && L.group.visible; if (carrying) { bunt.matrix.copy(L.carry); S1(bunt.matrix); } else if (buntLigger) { bo.put(tmp, bo.skal[0] + .055, bo.skal[1] - .075, .028); bunt.matrix.makeRotationY(.7).setPosition(tmp); } tuss.visible = act === 'mums' && tA > .5 && chew > .05; if (tuss.visible) { tuss.matrix.copy(L.hands); S1(tuss.matrix, Math.sqrt(chew)); } bunt.matrixWorldNeedsUpdate = tuss.matrixWorldNeedsUpdate = true;

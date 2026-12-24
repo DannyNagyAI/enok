@@ -175,13 +175,20 @@ export class Home {
     this.eggs = this.add(new THREE.Mesh(eg.geo(), lit(shared)), this.nest.x, top - .02, this.nest.z); this.eggs.visible = false;
     // två duniga ungar
     for (let i = 0; i < 2; i++) { yield;
-      const c = new Shape(), W: V3 = [.50, .475, .45], G: V3 = [.33, .31, .30], fl2 = new THREE.Vector3(), fm = new THREE.Vector3();
-      const fluff = (o: V3, r: number, n: number, l: number) => { for (let q = 0; q < n; q++) { const y = 1 - 2 * (q + .5) / n, w = Math.sqrt(1 - y * y), a = q * 2.39996; if (o[1] > .15 && w * Math.sin(a) < -.55 && y < .5) continue; fm.set(Math.cos(a) * w, y, Math.sin(a) * w); fl2.set(o[0], o[1], o[2]).addScaledVector(fm, r * .93); fm.y -= 1.0; c.stick(fl2, fl2.clone().addScaledVector(fm, l * (.6 + R() * .8)), .0013, mix3(W, [.62, .60, .57], R())); } };
-      c.ball([0, .085, .02], [.075, .085, .095], n => mix3(W, G, ss(.3, -.8, n.y)), 14, 12, -.25); c.ball([0, .185, -.045], [.046, .046, .052], () => W, 14, 12);
-      for (const s of [-1, 1]) { fluff([s * .018, .085, .02], .080, 420, .012); c.ball([s * .034, .194, -.073], [.0075, .0068, .0068], () => [.015, .012, .012], 8, 6); c.ball([s * .072, .085, .025], [.018, .045, .06], () => G, 8, 7, -.4); }
-      fluff([0, .187, -.043], .046, 420, .008); for (const s of [-1, 1]) c.ball([s * .030, .193, -.069], [.011, .011, .010], () => [.30, .28, .27], 9, 7);
-      c.ball([0, .177, -.104], [.0095, .0105, .026], n => n.z < -.1 ? [.035, .033, .038] : [.42, .29, .07], 11, 9, .38); c.ball([0, .164, -.094], [.011, .006, .022], () => [.40, .12, .10], 8, 6, .55);
-      const m = this.add(new THREE.Mesh(c.geo(), lit(shared, { fur: 9 })), this.nest.x + (i ? .13 : -.12), top + .13, this.nest.z + (i ? -.06 : .09)); m.visible = false; this.chicks.push(m);
+      /* örnunge på några veckor: framåtlutad, stort huvud med krokig näbb, vitt ojämnt dun, stora fötter och de första mörka pennorna på vingen */
+      const c = new Shape(), W: V3 = [.50, .475, .45], G: V3 = [.30, .275, .26], fl2 = new THREE.Vector3(), fm = new THREE.Vector3(), k = i ? 1 : 1.12, hy = .176, hz = -.092;
+      const ner = (m: THREE.Vector3) => { m.y -= .75; m.z += .55; return m; };
+      const fluff = (o: V3, rr: V3, n: number, l: number, fri = 0) => { for (let q = 0; q < n; q++) { const y = 1 - 2 * (q + .5) / n, w = Math.sqrt(1 - y * y), a = q * 2.39996; fm.set(Math.cos(a) * w, y, Math.sin(a) * w); if (fri && fm.z < -.72) continue; const tuss = .35 + 1.5 * Math.pow(.5 + .5 * Math.sin(a * 3 + y * 11 + i * 2) * Math.sin(y * 17 - a * 2), 2); fl2.set(o[0] + fm.x * rr[0] * .92, o[1] + fm.y * rr[1] * .92, o[2] + fm.z * rr[2] * .92); ner(fm); fm.x += (R() - .5) * .5; fm.y += (R() - .5) * .5; c.stick(fl2, fl2.clone().addScaledVector(fm, l * tuss * (.5 + R() * .9)), .0021, mix3(mix3(W, G, .5 * R() * R()), [.56, .54, .51], R() * .7)); } };
+      c.ball([0, .082, .030], [.066, .064, .098], n => mix3(W, G, ss(.35, -.7, n.y)), 16, 12, .30); c.ball([0, .118, -.046], [.046, .058, .046], n => mix3(W, G, ss(.2, -.9, n.y) * .7), 12, 10, .5);
+      c.ball([0, hy, hz], [.041, .038, .049], () => W, 14, 12); fluff([0, .082, .030], [.066, .064, .098], 900, .016); fluff([0, .118, -.046], [.046, .058, .046], 420, .013); fluff([0, hy, hz], [.041, .038, .049], 700, .0075, 1);
+      for (const s of [-1, 1]) {
+        c.ball([s * .031, hy + .004, hz - .028], [.0125, .0120, .0135], () => [.26, .235, .22], 10, 8); c.ball([s * .0362, hy + .0055, hz - .033], [.0066, .0072, .0072], () => [.015, .012, .012], 10, 8); c.ball([s * .0408, hy + .0088, hz - .0358], [.0017, .0017, .0017], () => [1.6, 1.55, 1.45], 6, 5);
+        c.ball([s * .062, .088, .038], [.017, .034, .064], n => mix3(W, G, ss(.2, -.8, n.y)), 10, 8, .25); fluff([s * .062, .088, .038], [.017, .034, .064], 260, .018); for (let q = 0; q < 7; q++) { const z0 = .052 + q * .008; fl2.set(s * .078, .094 - q * .005, z0); c.stick(fl2, fl2.clone().add(new THREE.Vector3(s * .004, -.018, .030 + q * .003)), .0032, [.060, .042, .032]); }
+        for (const [dx, dz] of [[-.5, -.9], [0, -1], [.5, -.9]]) { fl2.set(s * .034, .010, -.010); fm.set(s * .034 + dx * .030, .006, -.010 + dz * .046); c.stick(fl2, fm.clone(), .0072, [.60, .41, .07]); c.stick(fm, fm.clone().add(new THREE.Vector3(dx * .010, -.004, dz * .014)), .0030, [.03, .026, .03]); }
+      }
+      /* näbben: gul rot, mörk krok, gul mungipa */ c.ball([0, hy - .006, hz - .047], [.0165, .0155, .0170], () => [.60, .41, .07], 12, 9, .2); c.ball([0, hy - .008, hz - .066], [.0125, .0135, .0215], n => mix3([.20, .16, .10], [.030, .028, .034], ss(.4, -.5, n.z)), 12, 10, .30); c.ball([0, hy - .020, hz - .081], [.0058, .0125, .0066], () => [.028, .026, .032], 9, 8, -.35);
+      c.ball([0, hy - .020, hz - .050], [.0145, .0055, .0225], n => mix3([.60, .41, .07], [.05, .045, .05], ss(-.2, -.8, n.z)), 10, 7, .22); for (const s of [-1, 1]) c.ball([s * .0135, hy - .014, hz - .036], [.0050, .0045, .0140], () => [.66, .46, .10], 8, 6);
+      const m = this.add(new THREE.Mesh(c.geo(), lit(shared, { fur: 9 })), this.nest.x + (i ? .13 : -.12), top + .13, this.nest.z + (i ? -.06 : .09)); m.scale.setScalar(k); m.visible = false; this.chicks.push(m);
     }
     yield;
     // ripor i höstdräkt: brunspräckliga med vita vingar och vit mage

@@ -7,6 +7,7 @@ const S = {
   u_lya: () => { const q = pl('lya'); kana(318); stanna(); ga(q.x + 2, q.z, .8); ga(q.x, q.z, .1); vanta(3.2); },
   u_dyk: () => { tillvak(); for (let i = 0; i < 1500 && !(s.lage === 'dyk' && s.lageT > 6.2); i++) { simma(); steg(); } s.lageT > 0 && kam(.8, 1.5, .10, -.03, .15, 44); },
   u_morr: () => { tillvak(); for (let i = 0; i < 6000 && !(s.lage === 'dyk' && s.lageT > 5 && prov.under.nara(d.pos)?.distanceTo(d.pos) < 1.0); i++) { simma(); steg(); } const f = prov.under.nara(d.pos); kam(.95, 1.5, .28, -.04, .45, 46); },
+  simsida: () => { tillvak(); for (let i = 0; i < 1500 && !(s.lage === 'dyk' && s.lageT > 6.2); i++) { simma(); steg(); } kam(1.57, 1.9, .35, -.02, -.12, 40); },
   kort: () => { kana(112); stanna(); vanta(2.2); d.look = null; kam(.42, 1.35, .36, .20, .12, 27); },
   plats: () => { kana(196); kam(2.95, 3.0, 1.15, .75, .9, 58); },
 };

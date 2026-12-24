@@ -9,7 +9,7 @@ const NAR = { l_mat: 1.2, l_ha: .8, l_skugga: 1.7, l_inne: 2.4, l_vinter: 3, l_i
     await p.addStyleTag({ content: 'body>:not(#fjall){display:none!important}#fjall{opacity:1!important;transition:none!important}' });
     await p.evaluate(({ d, NAR }) => {
       const R = prov.r, f = R.render.bind(R), tagna = new Set(); let n = 0; R.render = () => {}; prov.input.open = true; document.body.classList.add('igang', 'flyger');
-      const steg = { lammel() { const L = prov.L, f = prov.fram, e = prov.camYaw - (f ? Math.atan2(-(f.x - L.pos.x), -(f.z - L.pos.z)) : 0), m = prov.lage.act === 'bo' ? 0 : 1; prov.sim(.1, Math.sin(e) * m, Math.cos(e) * m, false); },
+      const steg = { lammel() { const L = prov.L, f = prov.fram, e = prov.camYaw - (f ? Math.atan2(-(f.x - L.pos.x), -(f.z - L.pos.z)) : 0), m = prov.lage.act === 'bo' || prov.lage.act === 'lyssna' ? 0 : 1; prov.sim(.1, Math.sin(e) * m, Math.cos(e) * m, false); },
         rav() { const L = prov.lage, g = L.act === 'fri' ? prov.den.mouth : prov.goal || prov.hem.nest, P = prov.fox.pos, e = prov.camYaw - Math.atan2(-(g.x - P.x), -(g.z - P.z)), m = L.slept || L.act === 'mat' && L.tA < 60 || prov.voice.line === 'r_inne' ? 0 : .6; if (L.act === 'redo' && n % 9 === 8) prov.tap(); prov.sim(.1, Math.sin(e) * m, Math.cos(e) * m, false); },
         orn() { const F = prov.fl, P = prov.peak; prov.sim(.1, 0, 0, false); if (!tagna.has('ripa') || prov.voice.line) return; // boet är klart: vinden, toppen och tacket
           if (!tagna.has('luft')) { F.mode = 'luft'; F.pos.set(P.x - 900, P.y - 40, P.z + 500); F.yaw = Math.atan2(-(P.x - F.pos.x), -(P.z - F.pos.z)); F.speed = 20; prov.sim(1.5, 0, 0, false); prov.voice.stop(); prov.tell('luft'); }

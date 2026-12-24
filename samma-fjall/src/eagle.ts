@@ -47,8 +47,8 @@ function geometry() {
     const neck = ss(-.09, -.235, z), skull = ss(-.315, -.415, z);
     let c: V3 = lerp3(BROWN, DARK, ss(.3, -.6, cy) * .5);
     c = lerp3(c, GOLD, ss(-.15, -.31, z) * ss(-.55, .5, cy) * (1 - ss(-.385, -.425, z) * .75)); // guldnacke, mörkare ansikte
-    if (z < -.45) c = lerp3(c, [.42, .27, .06], ss(-.455, -.459, z)); // vaxhud
-    if (z < -.464) c = lerp3(c, [.022, .022, .028], ss(-.464, -.469, z)); // näbb
+    if (z < -.43) c = lerp3(c, [.50, .32, .05], ss(-.449, -.454, z)); // vaxhuden: gul näbbrot
+    if (z < -.455) c = lerp3(c, [.022, .022, .028], ss(-.462, -.467, z)); // näbb
     const gap = cy < 0 ? ss(-.440, -.452, z) : 0; if (gap > .5 && z > -.480 && cy < -.35) c = [.16, .035, .03];
     return B.vert([sx * rx, y + cy * ry * (1 - gap * .92), z], c, [0, 18, 1], [1 - neck, neck * (1 - skull), neck * skull], [u * 15, v * 12, -1, 0]);
   });
@@ -77,7 +77,7 @@ function geometry() {
   // underkäke och tunga
   B.grid(7, 10, (u, v) => {
     const z = mix(-.432, -.490, u), a = v * Math.PI * 2, sx = Math.sin(a), cy = Math.cos(a), w = mix(.0235, .0065, Math.pow(u, 1.2)) * (u > .98 ? .4 : 1), y = mix(-.003, -.013, u);
-    const c: V3 = cy > .25 ? [.20, .045, .038] : lerp3([.42, .27, .06], [.024, .023, .028], ss(.38, .52, u));
+    const c: V3 = cy > .25 ? [.20, .045, .038] : lerp3([.50, .32, .05], [.024, .023, .028], ss(.44, .56, u));
     return B.vert([sx * w, y + (cy > 0 ? cy * .0015 : cy * mix(.015, .006, u)), z], c, [9, 0, 0], [1, 0, 0], [u, v, -1, 0]);
   });
   B.grid(5, 6, (u, v) => { const a = v * Math.PI * 2; return B.vert([Math.sin(a) * .006 * (1 - u * .7), .001 + Math.cos(a) * .003 - u * .008, mix(-.436, -.478, u)], [.45, .11, .10], [9, 0, 0], [1, 0, 0], [u, v, -1, 0]); });
@@ -89,7 +89,7 @@ function geometry() {
   };
   for (const s of [1, -1]) {
     const o = s === 1 ? 10 : 13;
-    tube([HIP[0] - .012, HIP[1] + .05, HIP[2]], ANK, .070, .038, o, s, u => lerp3(BROWN, TAWNY, ss(.2, 1, u) * .6), .018, 14);
+    tube([HIP[0] - .014, HIP[1] + .012, HIP[2]], ANK, .058, .038, o, s, u => lerp3(BROWN, TAWNY, ss(.2, 1, u) * .6), .018, 14);
     tube([ANK[0], ANK[1] + .035, ANK[2]], [FOOT[0], FOOT[1] + .004, FOOT[2]], .040, .021, o + 1, s, u => lerp3(TAWNY, [.27, .20, .13], u));
     for (const [an, len] of [[-.42, .072], [0, .085], [.42, .070], [Math.PI, .050]]) {
       const dx = Math.sin(an), dz = -Math.cos(an), k = (t: number, y: number): V3 => [FOOT[0] + dx * t, FOOT[1] + y, FOOT[2] + dz * t];
@@ -102,10 +102,10 @@ function geometry() {
   for (const s of [1, -1]) {
     const o = s === 1 ? 16 : 17;
     B.grid(26, 12, (u, v) => {
-      const z = mix(-.215, .40, u), a = mix(mix(.10, .50, u), mix(2.25, 1.75, u) * (1 - ss(.55, 1, u) * .12), v), end = Math.sqrt(Math.min(1, u * 7 + .01));
-      const th = Math.pow(Math.sin(Math.PI * Math.min(1, v * .94 + .03)), .5) * end * (mix(.040, .018, u) + .016 * Math.exp(-Math.pow((u - .13) / .12, 2))), rx = Math.max(at(z, 2), .040) * mix(.9, 1, end) + th, ry = Math.max(at(z, 3), .036) * mix(.9, 1, end) + th;
-      let c = lerp3(BROWN, TAWNY, ss(.22, .4, u) * ss(.72, .5, u) * ss(.15, .4, v) * ss(1, .7, v) * 1.15); c = lerp3(c, DARK, Math.max(ss(.55, .85, u), ss(.75, 1, v) * .5)); c = lerp3(c, GOLD, ss(.16, .02, u) * .12);
-      return B.vert([s * Math.sin(a) * rx, at(z, 1) + Math.cos(a) * ry, z], c, [o, 0, 0], [1, 0, 0], [u * 15, v * 9, -1, 0]);
+      const z = mix(-.150, .42, u), a = mix(mix(.10, .50, u), mix(1.95, 1.80, u) * (1 - ss(.55, 1, u) * .10) + .22 * Math.sin(Math.PI * Math.min(1, u * 2.2)), v), end = Math.sqrt(Math.min(1, u * 7 + .01));
+      const th = Math.pow(Math.sin(Math.PI * Math.min(1, v * .94 + .03)), .32) * end * (mix(.046, .026, u) + .026 * Math.exp(-Math.pow((u - .12) / .12, 2))), rx = Math.max(at(z, 2), .040) * mix(.9, 1, end) + th, ry = Math.max(at(z, 3), .036) * mix(.9, 1, end) + th;
+      let c = lerp3(BROWN, TAWNY, ss(.10, .30, u) * ss(.80, .50, u) * ss(.10, .30, v) * ss(.86, .62, v) * 1.5); c = lerp3(c, DARK, Math.max(ss(.62, .90, u) * .9, ss(.72, .90, v))); c = lerp3(c, GOLD, ss(.18, .02, u) * .22);
+      return B.vert([s * Math.sin(a) * rx, at(z, 1) + Math.cos(a) * ry, z], c, [o, 0, 0], [1, 0, 0], [u, v, -4, 0]);
     }, s < 0);
     for (let i = 0; i < 7; i++) feather([.052 - i * .005, .028 + i * .0035, .06 + i * .022], Math.PI / 2 + .07 + i * .012, .37 + i * .012, .026, -.012, 35, 0,
       (t) => lerp3(lerp3(BROWN, GREY, ss(.1, .5, t)), DARK, ss(.45, .8, t)), () => [[o, 0, 0], [1, 0, 0]], s);
@@ -219,10 +219,13 @@ export class Eagle {
             float c = abs(vF.y); a *= 1.+.22*sin((vF.x*1.6+c*.55)*46.)*(1.-c*.5);
             a = mix(a, a*1.6, smoothstep(.09,.02,c)); a *= mix(1.,.55,smoothstep(.70,1.,c));
           } else if (!eye) {                                              /* täckfjädrar i lager: den främre ligger alltid överst */
-            float fj = step(vC.b,vC.r*.8)*step(vC.r,.40)*step(vC.r*.3,vC.g); vec2 q = vF.xy*vec2(2.1,2.); vec2 fw = fwidth(q); float nog = fj*smoothstep(.75,.22,max(fw.x,fw.y)), t = .45, c = .5, k = .4, rad = floor(q.x);
+            float fj = step(vC.b,vC.r*.8)*step(vC.r,.40)*step(vC.r*.3,vC.g); bool ving = vF.z < -3.5; vec2 q = ving ? vec2(vF.x*19.,vF.y*11.) : vF.xy*vec2(2.1,2.); vec2 fw = fwidth(q); float nog = fj*smoothstep(.75,.22,max(fw.x,fw.y)), t = .45, c = .5, k = .4, rad = floor(q.x);
             for (int i = 2; i >= 0; i--) { float r = rad-float(i), y = q.y+.5*mod(r,2.)+.12*sin(r*2.4), l = (q.x-r)/2.7, d = (fract(y)-.5)*2., b = (l < .35 ? 1. : pow(max(0.,1.-(l-.35)/.65),.62))*(1.+.10*sin(l*61.+r*5.)); if (abs(d) < b*1.02) { t = l; c = d; k = fract(sin(dot(vec2(r,floor(y)),vec2(12.99,78.2)))*437.5); break; } }
             float kant = smoothstep(.62,.98,length(vec2(max(t-.5,0.)*2.,c))), skaft = smoothstep(.10,.02,abs(c))*smoothstep(1.,.6,t), str = sin((t*1.7-abs(c)*.8)*52.+k*9.);
             float ton = (.66+.55*k)*mix(.72,1.08,smoothstep(.20,.70,t))*(1.+.17*str)*(1.+.30*skaft); vec3 af = a*ton; af = mix(af, a*1.42+vec3(.006,.004,.002), kant*.30*(.5+.5*k)); a = mix(a*.95, af, nog);
+            if (ving) {                                                   /* den hopfällda vingens långa pennor, omlott */
+              float y = vF.y*7.5-vF.x*1.1, r = floor(y), s = fract(y), l = smoothstep(.40+.05*sin(r*2.7),.43+.05*sin(r*2.7),vF.x), w = fwidth(y); vec3 p = vC*(.80+.35*fract(r*.37))*mix(1.25,.62,s)*(1.+.12*sin((vF.x*9.-s)*30.)); p = mix(p, vC*1.9+vec3(.012,.008,.005), smoothstep(.14+w,.05,s)*.75); p *= mix(1.,.40,smoothstep(.90-w,.99,s)); a = mix(a, p, l*smoothstep(1.2,.4,w));
+            }
           }
           float nl = dot(n,uSun), dif = max(nl*.86+.14,0.); dif *= dif*.35+.65;
           float ndv = max(dot(-v,n),0.), sd = max(dot(v,uSun),0.);
@@ -262,21 +265,21 @@ export class Eagle {
     const W = p.wing, open = Math.max(.001, 1 - ss(.35, .95, W)), shell = Math.max(.001, ss(.25, .8, W));
     for (const [o, sg] of [[3, 1], [6, -1]]) { r[o].scale.setScalar(open); r[o].rotation.y -= sg * W * 1.15; r[o + 1].rotation.y -= sg * W * .5; r[o].rotation.z -= sg * W * .35; }
     r[16].scale.setScalar(shell); r[17].scale.setScalar(shell);
-    const up = .70 * p.stand, sway = s(p.step) * p.walk;
+    const up = .36 * p.stand, sway = s(p.step) * p.walk;
     // ben
     for (const [o, ph] of [[10, 0], [13, Math.PI]]) {
-      const a = s(p.step + ph) * .36 * p.walk, lift = Math.max(0, Math.cos(p.step + ph)) * .75 * p.walk, air = p.legs * (1 - p.stand), cr = p.crouch * .55;
+      const a = s(p.step + ph) * .36 * p.walk, lift = Math.max(0, Math.cos(p.step + ph)) * .75 * p.walk, air = p.legs * (1 - p.stand), cr = p.crouch * .55 + .46 * p.stand * (1 - p.crouch * .6);
       r[o].scale.setScalar(Math.max(.001, p.legs)); r[o].rotation.x = a + lift * .45 + air * .75 + cr; r[o + 1].rotation.x = -lift + air * .25 - cr * 1.75; r[o + 2].rotation.x = -(r[o].rotation.x + r[o + 1].rotation.x) - lift * .5 + air * .5;
       r[o].updateMatrixWorld(true);
     }
     r[9].rotation.x = -p.mouth * .62;
     // halsen reser sig ur kroppen och huvudet vilar vågrätt ovanpå, som hos en sittande örn
-    const S = p.stand, rise2 = (.52 - p.crouch * .45) * S; r[18].rotation.set(rise2 + p.lookPitch * mix(.5, .25, S), p.lookYaw * mix(.45, .4, S), 0); r[18].position.z = NECK + .045 * S; r[1].position.z = SKULL - NECK + .055 * S; r[1].scale.setScalar(1 + .13 * S);
+    const S = p.stand, rise2 = (.66 - p.crouch * .45) * S; r[18].rotation.set(rise2 + p.lookPitch * mix(.5, .25, S), p.lookYaw * mix(.45, .4, S), 0); r[18].position.z = NECK + .045 * S; r[1].position.z = SKULL - NECK + .072 * S; r[1].scale.setScalar(1 + .13 * S);
     r[1].rotation.set(p.lookPitch * mix(.5, .75, S) - (up + rise2 - p.crouch * .25) * .97 + p.mouth * .07, p.lookYaw * mix(.55, .6, S), p.lookYaw * -.12);
     // på marken riktas huvudet i förhållande till marken, inte till den lutande kroppen, så blicken når dit den ska
     if (S > .001) { r[0].updateMatrix(); Q.copy(r[0].quaternion).multiply(r[18].quaternion).invert(); QT.setFromEuler(EU.set(p.lookPitch + p.mouth * .10, p.lookYaw, p.lookYaw * -.10, 'YXZ')); r[1].quaternion.slerp(Q.multiply(QT), S); }
-    r[2].rotation.set(-.03 + p.load * -.05 - .02 * p.stand, 0, p.tail);
-    r[0].position.set(sway * .012, -down * A * .055 + Math.abs(Math.cos(p.step)) * .012 * p.walk - p.crouch * .10 + breathe * .25 * p.stand, 0); r[0].rotation.set(Math.cos(f) * A * .035 + up - p.crouch * .25, sway * .06, sway * .085);
+    r[2].rotation.set(-.03 + p.load * -.05 + .10 * p.stand, 0, p.tail);
+    r[0].position.set(sway * .012, -down * A * .055 + Math.abs(Math.cos(p.step)) * .012 * p.walk - p.crouch * .10 - .080 * p.stand * (1 - p.crouch * .6) + breathe * .25 * p.stand, 0); r[0].rotation.set(Math.cos(f) * A * .035 + up - p.crouch * .25, sway * .06, sway * .085);
     r[0].updateMatrixWorld(true);
     for (let i = 0; i < BONES; i++) this.mats[i].multiplyMatrices(r[i].matrixWorld, this.rest[i]);
     (this.uni.uFlex.value as THREE.Vector4).set(.13 + .12 * p.load - Math.cos(f) * A * .10 + Math.max(0, -Math.cos(f)) * A * .16, 1, (mix(.9, .1, F) + Math.abs(p.turn) * .5) * (1 - .85 * W), 0);
