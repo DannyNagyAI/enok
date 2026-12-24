@@ -130,7 +130,10 @@ Texterna i boken är djurens egna repliker, ordagrant, så de har samma källor 
 - Uppvindarna är starkare än i verkligheten och syns som svävande frön.
 - Örnen svänger tätare än en riktig örn, för att en tumme ska räcka.
 
-## Ekorren (provbiten `ekorre.html`)
+## Ekorren (`ekorre.html`)
+
+- Platsen är Ljungdalen, byn nedanför Helags. Ekorren finns i hela Sverige. [Artfakta, SLU Artdatabanken](https://artfakta.se/taxa/102606)
+- Skogen i spelet är påhittad, inte uppmätt i Ljungdalen. Fjället man ser från grantoppen är det riktiga, ur höjddatan, sett från en höjd knappt en mil öster om Helags.
 
 Det här säger ekorren i provbiten:
 

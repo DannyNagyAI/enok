@@ -44,14 +44,14 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 
 ## Kartan och naturboken
 
-- **Kartan** (`src/karta.ts`) är första sidan. Fjället går att besöka, resten ligger i dis tills det är byggt. Adresser med `#lammel`, `#rav` eller `#orn` går direkt till fjället.
+- **Kartan** (`src/karta.ts`) är första sidan. Tre platser går att besöka: Helags (`index.html`), ekorrens skog i Ljungdalen (`ekorre.html`) och björnens Sonfjället (`bjorn.html`). Nålarna pekar på de riktiga platserna, uträknade med kartans projektion i `tools/baka_karta.py`. Resten ligger i dis tills det är byggt. `src/kartknapp.ts` är vägen tillbaka till kartan. Adresser med `#lammel`, `#rav` eller `#orn` går direkt till fjället.
 - **Naturboken** (`src/bok.ts`) fylls när en replik har hörts till större delen. Den visas aldrig mitt i spelet. Allt sparas bara på den egna enheten (`localStorage`, nyckel `wilda-bok`) och töms under Om Wilda.
 - Prova kartan i testläge: `?prov&hela&karta`.
 
 
-## Provbiten: Ekorren
+## Ekorren i Ljungdalen
 
-`ekorre.html` är ett fristående prov, inte länkat från spelet: en glänta, en ekorre, springa, klättra, hoppa, samla, bygga ett bo och klättra upp i toppen med utsikt mot fjället. Koden ligger i `src/skog/`.
+`ekorre.html` öppnas från kartan: en glänta, en ekorre, springa, klättra, hoppa, samla, bygga ett bo och klättra upp i toppen med utsikt mot fjället. Koden ligger i `src/skog/`.
 
 - `skog.ts` träden, grenarna som gungar, marken och solens skuggkarta. Varje gren pekar mot ett annat träd
 - Två snabba tryck (eller mellanslag två gånger) är hopp ner på marken, `hoppaNer` i `spel.ts`. Knappen `#platsen` visar var boet ska vara. Nära boet, med något i munnen, blir den `Bygg här!` och ekorren tar sig dit själv (`tillBo`)
@@ -62,10 +62,10 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 - `mard.ts` mården: den följer ekorrens spår, faller mjukt när grenen är för tunn och kommer tillbaka efter en stund. Samma skelett som ekorren, med egna mått och färger (`MARD` i `ekorre.ts`)
 - `rost.ts` det ekorren säger. Texterna står överst i filen. En fras utan ljudfil visas som text medan munnen rör sig och ekorren smackar
 - Ge en fras röst: lägg `e_namn.mp3` i `skog-rost/` och skriv in längden och starttiderna i `rost.ts`. Rösten är ElevenLabs "Filip", upptonad 1,10 gånger. Med röst: e_hej, e_forst, e_snart. Saknas: e_latt, e_nott, e_svans, e_klart, e_upp, e_topp, e_orn, e_slut
-- Bygg för sig: `npx vite build -c vite.ekorre.config.ts --outDir <mapp>`. Det vanliga bygget tar inte med provbiten
+- Bygg för sig: `npx vite build -c vite.ekorre.config.ts --outDir <mapp>`. Då syns ingen kartknapp. Det vanliga bygget (`npm run build`) tar med alla tre platserna
 - Granska: `ekorre.html?prov` ger `window.prov` i konsolen
 
-## Provbiten med björnen (`bjorn.html`)
+## Björnen på Sonfjället (`bjorn.html`)
 
 En höstdag som brunbjörn på det riktiga Sonfjället. Dra för att gå, släpp i bärriset för att äta, tryck för att resa dig och vädra. Tryck vid en björk så kliar björnen ryggen. När björnen pratar och står still går kameran runt och visar den framifrån (inte vid minskad rörelse). Sex hinkar bär, sedan snöar det och björnen kryper in i idet, snurrar ett varv i bädden och somnar.
 
