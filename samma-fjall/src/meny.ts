@@ -24,11 +24,12 @@ export class Menu {
     for (const b of document.querySelectorAll<HTMLButtonElement>('.ljud')) b.onclick = () => { this.mute = !this.mute; try { localStorage.setItem('wilda-tyst', this.mute ? '1' : '0'); } catch { /* får inte sparas */ } this.quiet(); };
     for (const b of document.querySelectorAll<HTMLButtonElement>('.om')) b.onclick = () => om.showModal();
     for (const b of document.querySelectorAll<HTMLButtonElement>('.stang')) b.onclick = () => b.closest('dialog')!.close();
-    $('spela').onclick = () => this.start(); $('paus').onclick = () => this.pause(paus);
+    $('spela').onclick = () => this.start(); $('marke').onclick = () => this.karta.hem(); $('paus').onclick = () => this.pause(paus);
     $('byt').onclick = () => { byts = true; paus.close(); byts = false; byt(); };
     paus.addEventListener('close', () => { this.paused = false; if (!byts) input.open = this.oppen; sound.pause(false); $('fjall').focus(); });
     addEventListener('keydown', e => {
       if (e.repeat || document.querySelector('dialog[open]')) return;
+      if (document.body.classList.contains('hero')) { if ((e.code === 'Enter' || e.code === 'Space') && document.activeElement !== $('upptack') && !(document.activeElement as HTMLElement)?.closest('button')) { e.preventDefault(); $('upptack').click(); } return; }
       if (this.karta.oppen) { if ((e.code === 'Enter' || e.code === 'Space') && document.activeElement === document.body) { e.preventDefault(); this.karta.in(); } return; }
       if (!this.on && (e.code === 'Enter' || e.code === 'Space') && (document.activeElement === document.body || document.activeElement === $('fjall'))) { e.preventDefault(); this.start(); }
       else if (this.on && (e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); this.pause(paus); }
@@ -39,7 +40,7 @@ export class Menu {
   }
   /** Något ligger över hela bilden, så att fjället inte behöver ritas. */
   get tackt() { return this.karta.oppen || this.bok.oppen; }
-  private start() { if (this.on || this.karta.oppen || !document.body.classList.contains('klar')) return; this.on = true; document.body.classList.add('igang'); this.begin(this.djur); $('fjall').focus(); }
+  private start() { if (this.on || this.karta.oppen || document.body.classList.contains('hero') || !document.body.classList.contains('klar')) return; this.on = true; document.body.classList.add('igang'); this.begin(this.djur); $('fjall').focus(); }
   /** Menyn kommer tillbaka. sedda: djuren man har varit. */
   visa(sedda: Set<Djur>) { this.on = false; document.body.classList.remove('igang'); for (const b of document.querySelectorAll<HTMLElement>('[data-djur]')) b.classList.toggle('sedd', sedda.has(b.dataset.djur as Djur)); }
   /** När djurets berättelse är slut: ett nytt djur, hela fjället eller mer av samma. Utan argument stängs frågan. */
@@ -55,12 +56,13 @@ export class Menu {
   private pick(d: Djur) { this.djur = d; this.nu(d); for (const b of document.querySelectorAll<HTMLButtonElement>('[data-djur]')) b.setAttribute('aria-pressed', String(b.dataset.djur === d)); }
   /** Djuret man är just nu. */
   nu(d: Djur) { $('styr').textContent = STYR[d]; }
-  private fragar = false; private q = 0;
+  private fragar = false; private q = 0; /** Öppningsbilden syns, 0 till 1. */ hero = document.body.classList.contains('hero') ? 1 : 0;
   /** Före start står djuret bredvid menyn: ovanför på höjden, till höger på bredden. När frågan kommer glider djuret upp ovanför den. */
   frame(dt: number, c: THREE.PerspectiveCamera) {
     if (!this.on && !this.test) this.k = this.still ? 1 : 1 - (1 - this.k) * Math.exp(-1.2 * dt); else if (this.k) { this.k = this.still ? 0 : this.k * Math.exp(-2.2 * dt); if (this.k < .002) this.k = 0; }
     const f = this.fragar ? 1 : 0; this.q = this.still ? f : f + (this.q - f) * Math.exp(-2.6 * dt); if (Math.abs(this.q - f) < .002) this.q = f;
-    if (!this.k && !this.q) { if (c.view?.enabled) c.clearViewOffset(); return; }
-    const w = innerWidth, h = innerHeight; if (w < h) c.setViewOffset(w, h, 0, h * (.09 * this.k + .17 * this.q), w, h); else c.setViewOffset(w, h, -w * .2 * this.k, h * .15 * this.q, w, h);
+    const a = document.body.classList.contains('hero') ? 1 : 0; this.hero = this.still ? a : a + (this.hero - a) * Math.exp(-1.6 * dt); if (Math.abs(this.hero - a) < .002) this.hero = a; const m = this.k * (1 - this.hero);
+    if (!m && !this.q && !this.hero) { if (c.view?.enabled) c.clearViewOffset(); return; }
+    const w = innerWidth, h = innerHeight; if (w < h) c.setViewOffset(w, h, 0, h * (.09 * m + .17 * this.q - .075 * this.hero), w, h); else c.setViewOffset(w, h, -w * .2 * m, h * (.15 * this.q - .1 * this.hero), w, h);
   }
 }

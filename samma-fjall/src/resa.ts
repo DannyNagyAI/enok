@@ -7,7 +7,7 @@ import { bild, varmResten } from './jamn';
 import { Menu } from './meny';
 import { Motes } from './motes';
 import { orn } from './ornspel';
-import { leave, tillbaka } from './start';
+import { tillbaka } from './start';
 import type { Blick, Djur, Spel, Varld } from './varld';
 import { Voice } from './voice';
 
@@ -39,7 +39,7 @@ export class Resa {
 
   constructor(private v: Varld, djur: Djur) {
     this.cam = v.camera; const sr = document.getElementById('rost')!; this.rost = new Voice(() => v.sound.voiceOut(), t => { sr.textContent = t; }, k => k === 'dar' || k === 'alla' || k === 'ut');
-    this.meny = new Menu(djur, v.input, v.sound, d => this.borja(d), () => this.hem(), v.calm.matches, v.test); v.ram = dt => this.meny.frame(dt, v.camera); v.input.onFirst = () => document.body.classList.add('flyger');
+    this.meny = new Menu(djur, v.input, v.sound, d => this.borja(d), () => this.hem(), v.calm.matches, v.test); v.ram = dt => { this.meny.frame(dt, v.camera); v.hero = this.meny.hero; }; v.input.onFirst = () => document.body.classList.add('flyger');
     PLATS.y = v.land.height(PLATS.x, PLATS.z); for (let i = 0; i < 2; i++) { const l = new Motes(v.shared); l.mesh.visible = false; v.scene.add(l.mesh); this.ljus.push(l); }
     if (v.test) Object.assign(window, { resa: this });
   }
@@ -54,11 +54,12 @@ export class Resa {
   async forbered(d: Djur) { if (this.klara.has(d)) return; const s = await this.bygg(d); if (!this.v.test) await varmResten(this.v.r, this.v.scene, this.cam, s.grupp, () => this.meny.paused); this.klara.set(d, s); }
   /** direkt: bara ett djur, för prov. */
   async oppna(direkt: boolean) { const d = direkt ? this.meny.djur : 'orn'; this.v.menyn = !direkt; this.spel = await this.bygg(d); this.klara.set(d, this.spel); this.meny.nu(d); this.v.ren(); this.spel.in(); }
-  forsta() { this.spel.step(1 / 60, 1 / 60); this.spel.draw(1, true); }
+  /** Öppningsbilden börjar när örnen har solen och Helags framför sig. */
+  forsta(hero = false) { if (hero) for (let i = 0; i < 470; i++) this.spel.step(1 / 60, 1 / 60); this.v.hero = this.meny.hero; this.spel.step(1 / 60, 1 / 60); this.spel.draw(1, true); }
 
   // --- början: menyn släpper taget och det bär av
   private borja(d: Djur) {
-    const { v } = this; v.quality.vila(1.5); v.sound.start(); leave(); this.v.menyn = false; this.sedda.clear(); this.sagt = 0;
+    const { v } = this; v.quality.vila(1.5); v.sound.start(); this.v.menyn = false; this.sedda.clear(); this.sagt = 0;
     if (v.test && this.spel.djur === d) return this.tumme();
     if (d === 'orn') { const f = (this.spel as unknown as { plats: Flight }).plats; if (Math.hypot(f.pos.x - 3150, f.pos.z - 3050) < 900) return this.tumme(); }
     this.res(d);

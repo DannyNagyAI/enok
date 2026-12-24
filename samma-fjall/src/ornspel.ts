@@ -158,7 +158,7 @@ export async function orn(v: Varld): Promise<Spel> {
     cPitch = damp(cPitch, (fl.mode === 'landar' ? .1 : 1) * fl.pitch * (fl.pitch < 0 ? .42 : .55), 2.6 * k, dt); roll = damp(roll, soft ? 0 : -fl.bank * .34, 3 * k, dt);
     const fast = Math.min(1, Math.max(0, (fl.speed - 24) / 32));
     zoom = damp(zoom, 1 - fast * .10 + Math.max(0, fl.lift) * .02, 1.5 * k, dt);
-    const e = intro * intro * (3 - 2 * intro), g = gr * gr * (3 - 2 * gr), ang = cYaw + e * 2.25 + orbit, dist = ((tall ? 5.0 : 4.3) * (1 - g) + (tall ? 3.3 : 2.7) * g) * zoom * (1 - e * (tall ? .12 : .35)), hgt = ((tall ? 1.75 : 1.5) * (1 - g) + .85 * g) * (1 - e * .75);
+    const e = intro * intro * (3 - 2 * intro), g = gr * gr * (3 - 2 * gr), ang = cYaw + e * 2.25 + orbit + v.hero * (soft ? 0 : Math.sin(time * .19) * .62), dist = ((tall ? 5.0 : 4.3) * (1 - g) + (tall ? 3.3 : 2.7) * g) * zoom * (1 - e * (tall ? .12 : .35)) * (1 - v.hero * (tall ? .3 : .12)), hgt = ((tall ? 1.75 : 1.5) * (1 - g) + .85 * g) * (1 - e * .75) + v.hero * (soft ? 0 : Math.sin(time * .13) * .55);
     const cpit = cPitch * (1 - e);
     cp.set(fl.pos.x + Math.sin(ang) * Math.cos(cpit) * dist, fl.pos.y - Math.sin(cpit) * dist + hgt, fl.pos.z + Math.cos(ang) * Math.cos(cpit) * dist);
     const floor = land.ground(cp.x, cp.z) + 1.3 - g * .85; if (cp.y < floor) cp.y = floor;
@@ -187,11 +187,12 @@ export async function orn(v: Varld): Promise<Spel> {
   const camAt = fl.pos.clone(); const preyAt = new THREE.Vector3(); let hemW = 0, lineW = 0, preyW = 0; const shP = new THREE.Vector3(), shL = new THREE.Vector3();
   const prev = new THREE.Vector3().copy(fl.pos);
 
-  let time = 40, peek: THREE.Vector3 | null = null;
+  let slag = 50, time = 40, peek: THREE.Vector3 | null = null;
   const step = (dt: number, real = dt) => {
     time += dt; input.update(dt); prev.copy(fl.pos);
     // före trycket kretsar örnen lugnt på samma höjd
     const ix = input.used ? input.x : input.open ? Math.sin(time * .22) * .12 : .16, iy = input.used || input.open ? input.y : Math.max(-.5, Math.min(.5, (home0 - fl.pos.y) * .02));
+    if (v.hero > .5 && !calm.matches && time > slag) { slag = time + 6.5; fl.tag = 4; }
     fl.update(dt, fl.mode === 'luft' ? hjalp(dt, ix) : ix, iy, time);
     story(real); home.update(dt, time, camera.position, fl.pos, fl.mode === 'mark' || fl.mode === 'landar'); hunt.update(dt, time, fl); mind.update(dt, time, voice.line, voice.t, fl.pos, nestYaw, camera, camera.aspect < 1);
     if (intro > 0) intro = Math.max(input.open || input.used ? 0 : Math.min(intro, .5), intro - dt / (input.open || input.used ? 2.4 : 7.5));

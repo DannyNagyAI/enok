@@ -31,7 +31,7 @@ export class Varld {
   ute: THREE.Object3D[]; calm = matchMedia('(prefers-reduced-motion: reduce)');
   /** Justerar kameran precis innan bilden ritas. */ efter: ((dt: number) => void) | null = null;
   /** Startmenyn flyttar bilden lite åt sidan. */ ram: (dt: number) => void = () => {};
-  /** Startmenyn syns. */ menyn = true;
+  /** Startmenyn syns. */ menyn = true; /** Öppningsbilden med namnet syns, 0 till 1. */ hero = 0;
   private skap = new Map<string, unknown>();
   constructor(public r: THREE.WebGLRenderer, public land: Land, public shared: Shared, public sun: THREE.Vector3, public test: boolean, dpr: number) {
     const el = r.domElement; this.terrain = new Terrain(land, shared); this.flora = new Flora(shared); this.eagle = new Eagle(shared); this.input = new Input(el); this.text = new Text(document.getElementById('text')!);

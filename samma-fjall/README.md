@@ -35,7 +35,8 @@ Tryck på Spela för att börja (då får mobilen också spela ljud). Dra sedan 
 - `src/lammelspel.ts` lämmelns spel, `src/lammel.ts` lämmelns form, päls och rörelser, `src/ang.ts` gräsängen med stigar och hål, `src/bohal.ts` boet under stenen
 - `src/lya.ts` kullen med öppningarna, `src/hem.ts` hemmet under marken, `src/sno.ts` spåren, lämmeln under snön och snön som yr
 - `src/meny.ts` startmenyn, pausen (Esc eller P på dator) och ljud av/på. Bilderna på korten är tagna ur spelet
-- `src/start.ts` laddningsbilden, som väntar på första trycket. Linjen är Helags kam ur höjddatan, och örnen flyger så långt som datan har kommit
+- `src/start.ts` öppningsbilden: Wilda, sloganen och knappen "Upptäck", som fylls medan datan kommer. Bakom flyger örnen live. `start-hog.webp` och `start-bred.webp` är exakt örnens första bild, så ta nya om ljuset eller kameran i öppningen ändras
+- `src/glas.css` glaset: startsidan, kartan, menyn och rutorna. Platserna med egen sida har samma stil i `src/kartknapp.css`
 - `src/quality.ts` sänker och höjer kvaliteten efter uppmätt bildtid
 - `src/prat.ts` det som ekorren och björnen säger: orden i takt, munnen, och rösten om filen finns
 - [`FAKTA.md`](FAKTA.md) kontrollerade djurfakta
@@ -44,9 +45,9 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 
 ## Kartan och naturboken
 
-- **Kartan** (`src/karta.ts`) är första sidan. Tre platser går att besöka: Helags (`index.html`), ekorrens skog i Ljungdalen (`ekorre.html`) och björnens Sonfjället (`bjorn.html`). Nålarna pekar på de riktiga platserna, uträknade med kartans projektion i `tools/baka_karta.py`. Resten ligger i dis tills det är byggt. `src/kartknapp.ts` är vägen tillbaka till kartan. Adresser med `#lammel`, `#rav` eller `#orn` går direkt till fjället.
+- **Kartan** (`src/karta.ts`) kommer efter öppningsbilden. Tre platser går att besöka: Helags (`index.html`), ekorrens skog i Ljungdalen (`ekorre.html`) och björnens Sonfjället (`bjorn.html`). Nålarna pekar på de riktiga platserna, uträknade med kartans projektion i `tools/baka_karta.py`. Resten ligger i dis tills det är byggt. `src/kartknapp.ts` är vägen tillbaka till kartan. Adresser med `#lammel`, `#rav` eller `#orn` går direkt till fjället.
 - **Naturboken** (`src/bok.ts`) fylls när en replik har hörts till större delen. Den visas aldrig mitt i spelet. Allt sparas bara på den egna enheten (`localStorage`, nyckel `wilda-bok`) och töms under Om Wilda.
-- Prova kartan i testläge: `?prov&hela&karta`.
+- Prova kartan i testläge: `?prov&hela&karta`, och öppningsbilden: `?prov&hela&start`.
 
 
 ## Ekorren i Ljungdalen

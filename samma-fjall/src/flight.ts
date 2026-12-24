@@ -28,6 +28,7 @@ export class Flight {
   private T = 1; private tt = 0; private p0 = new THREE.Vector3(); private v0 = new THREE.Vector3(); private p1 = new THREE.Vector3(); private y0 = 0; private y1 = 0; private pit0 = 0;
   /** Tid i närheten av ett mål man inte har landat vid än. */ private round = 0;
   private push = 0; private clear = 1; private cool = 0; private low = 0; private edge = 0; private step = 0; private wing = 0; private legs = 0; private stand = 0; private crouch = 0; private gy = 0; private gp = 0; private gt = 0; private tiltP = 0; private tiltR = 0;
+  /** Så många vingslag tar örnen nu, även om den inte behöver dem. */ tag = 0;
   onFlap: (a: number) => void = () => {};
   dir = new THREE.Vector3(); quat = new THREE.Quaternion();
   pose: Pose = { flap: 0, amp: 0, fold: 0, turn: 0, lookYaw: 0, lookPitch: 0, tail: 0, load: 0, time: 0, stand: 0, wing: 0, legs: 0, step: 0, walk: 0, crouch: 0, mouth: 0 };
@@ -173,6 +174,7 @@ export class Flight {
     const want = Math.max(ss(.12, .6, iy) * ss(26, 17, this.speed), ss(19, 14, this.speed), save ? ss(24, 15, this.speed) : 0) * (1 - ss(1.5, 5, this.lift) * .8);
     this.rest -= dt;
     if (this.flapT <= 0 && this.rest <= 0 && want > .25) this.flapT = 3 + Math.floor(want * 3);
+    if (this.tag && this.flapT <= 0) { this.flapT = this.tag; this.tag = 0; }
     const active = this.flapT > 0;
     this.amp = damp(this.amp, active ? .85 + .25 * want : 0, active ? 5 : 2.6, dt); this.flapping = this.amp;
     if (active || this.amp > .03) {
