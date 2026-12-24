@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import type { Ekorre } from './ekorre';
 import { mat } from './ljus';
-import { mix, type Gren, type Skog, type Trad } from './skog';
+import { BO_R, mix, type Gren, type Skog, type Trad } from './skog';
 
 /* Boet och det som behövs för att bygga det. Efter Naturhistoriska riksmuseet: ett klot på cirka 30 cm, tätt intill stammen
    i en gran, 6 till 10 meter upp. Torra kvistar ytterst, sedan barkstrimlor, mossa, lav och torrt gräs. */
 export type Slag = 'kvist' | 'mossa' | 'lav' | 'gras' | 'bark';
 export type Sak = { slag: Slag; mesh: THREE.Mesh; pos: THREE.Vector3; g?: Gren; s?: number; /** 0 väntar, 1 bärs, 2 i boet */ lage: 0 | 1 | 2 };
-const R = .158, slump = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const R = BO_R, slump = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export const NAMN: Record<Slag, string> = { kvist: 'En torr kvist till väggen', mossa: 'Mjuk mossa att ligga på', lav: 'Lav som stoppar draget', gras: 'Torrt gräs till bädden', bark: 'Barkstrimlor som värmer' };
 
 export class Bo {
@@ -20,7 +20,7 @@ export class Bo {
     // --- boet: kvistar lagda runt ett klot, nedifrån och upp. Öppningen är åt +z
     const n = new THREE.Vector3(), d = new THREE.Vector3(), a = new THREE.Vector3(); for (let i = 0; i < 900; i++) { const y = 1 - 2 * (i + .5) / 900, w = i * 2.39996, q = Math.sqrt(1 - y * y); n.set(Math.cos(w) * q, y, Math.sin(w) * q); const lager = r(); if (n.z * .99 + n.y * .12 > .84) continue; d.set(r() - .5, (r() - .5) * .7, r() - .5).cross(n).normalize(); const l = .07 + r() * .12, rr = R * (.86 + lager * .16); a.copy(n).multiplyScalar(rr).addScaledVector(d, -l * .5); const slag = r(), c = slag < .62 ? [.235, .150, .095] : slag < .80 ? [.135, .165, .050] : slag < .90 ? [.20, .22, .165] : [.40, .29, .13]; strimla(a, d.clone(), n.clone(), l, slag < .62 ? .0032 : .0052, c, (1 - y) * -.5 + 1 + (r() - .5) * .14, .28); }
     const bo = new THREE.Mesh(geo(), m); const bg = new THREE.SphereGeometry(R * .90, 26, 18), inne = new THREE.Mesh(bg, mat(uni, 'varying vec3 vP, vW, vN; void main(){ vec4 w = modelMatrix*vec4(position,1.); vP = position; vW = w.xyz; vN = mat3(modelMatrix)*normal; gl_Position = projectionMatrix*viewMatrix*w; }', `uniform float uK; varying vec3 vP, vW, vN; void main(){ vec3 q = vP/${(R * .9).toFixed(4)}; float e = texture2D(tNoise,vP.xy*4.+vP.z*3.).g; if (q.y > uK*2.1-1.02+(e-.5)*.25 || q.z*.99+q.y*.12 > .86) discard; vec3 n = normalize(vN); bool b = !gl_FrontFacing; if (b) n = -n; vec3 c = mix(vec3(.10,.075,.045),vec3(.17,.17,.06),smoothstep(.4,.65,e)); if (b) c = mix(c,vec3(.36,.28,.13),.55)*.42; gl_FragColor = vec4(finish(c*(SUNC*(b ? .16 : .35*max(dot(n,uSun),0.))+skyig(.5+.5*n.y,.7)*1.3)),1.); }`, { side: THREE.DoubleSide }));
-    const g = this.gren, t = this.trad; skog.tangent(g, skog.radie(t, g.h) + .2, this.ut); this.ut.y = 0; this.ut.normalize(); const sid = new THREE.Vector3(-this.ut.z, 0, this.ut.x); skog.axel(t, g.h, this.pos); this.pos.addScaledVector(this.ut, skog.radie(t, g.h) * .55).addScaledVector(sid, skog.radie(t, g.h) + R * .62); this.pos.y += R * .72;
+    const g = this.gren, t = this.trad; skog.boPlats(R, this.ut, this.pos);
     const hem = new THREE.Group(); hem.position.copy(this.pos); hem.rotation.y = Math.atan2(this.ut.x, this.ut.z); hem.add(bo, inne); this.group.add(hem);
     // --- det man samlar
     const bygg = (slag: Slag) => { const up = new THREE.Vector3(), o = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0); const k = slag === 'kvist' ? 4 : slag === 'bark' ? 8 : slag === 'mossa' ? 70 : slag === 'lav' ? 46 : 30; for (let i = 0; i < k; i++) { const w = r() * 6.28; if (slag === 'mossa' || slag === 'lav') { d.set(Math.cos(w), .25 + r() * 1.1, Math.sin(w)).normalize(); up.set(-d.z, .2, d.x).normalize(); o.set((r() - .5) * .05, 0, (r() - .5) * .035); strimla(o, d.clone(), up.clone(), slag === 'mossa' ? .022 + r() * .018 : .03 + r() * .03, slag === 'mossa' ? .0034 : .0022, slag === 'mossa' ? [.17, .27, .045] : [.20, .235, .165], 0, slag === 'lav' ? .5 : 0); } else { up.set(0, Math.cos(w), Math.sin(w)); d.copy(X).addScaledVector(up, (r() - .5) * .35).normalize(); const l = slag === 'kvist' ? .11 + r() * .06 : .10 + r() * .04; o.set(-l * .5, (r() - .5) * .014, (r() - .5) * .014); strimla(o, d.clone(), up.clone(), l, slag === 'kvist' ? .0038 : slag === 'bark' ? .0065 : .0017, slag === 'kvist' ? [.30, .19, .12] : slag === 'bark' ? [.55, .27, .11] : [.62, .47, .19], 0, slag === 'bark' ? .35 : slag === 'gras' ? .2 : 0); } } const s = new THREE.Mesh(geo(), m); s.frustumCulled = false; s.matrixAutoUpdate = false; this.group.add(s); return s; };

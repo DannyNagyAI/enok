@@ -15,6 +15,7 @@ export type Trad = { x: number; z: number; y: number; H: number; R: number; lx: 
 export type Stock = { x: number; z: number; dx: number; dz: number; l: number; r: number; y: number };
 
 const FN = 256;
+/** boets radie */ export const BO_R = .158;
 export class Skog {
   trad: Trad[] = []; grenar: Gren[] = []; stockar: Stock[] = []; boGren!: Gren; group = new THREE.Group(); private boj = new Float32Array(FN * 4); private tBoj = new THREE.DataTexture(this.boj, FN, 1, THREE.RGBAFormat, THREE.FloatType); tid = 0; vind = 1; /** hur långt grantoppen svajar */ sv = new THREE.Vector2();
   private skuggor: [THREE.Mesh, THREE.Material][] = []; private djup: Uint8Array | null = null; private skv = new THREE.Matrix4(); uni: Shared;
@@ -63,6 +64,15 @@ export class Skog {
       this.boj[g.id * 4] = Math.max(-.6, Math.min(.75, g.b)) + (Math.sin(t * 1.1 + g.fas) * .018 + Math.sin(t * 2.3 + g.fas * 3) * .007) * this.vind; this.boj[g.id * 4 + 1] = (Math.sin(t * .8 + g.fas * 2) * .03) * this.vind; g.last = 0;
     } this.tBoj.needsUpdate = true;
   }
+  /** Var boet ligger: tätt intill stammen, bredvid grenen man springer på. ut är dit öppningen vetter. */
+  boPlats(R: number, ut: THREE.Vector3, o: THREE.Vector3) { const g = this.boGren, t = this.trad[g.tr], r = this.radie(t, g.h); this.tangent(g, r + .2, ut); ut.y = 0; ut.normalize(); this.axel(t, g.h, o); o.x += ut.x * r * .55 - ut.z * (r + R * .62); o.z += ut.z * r * .55 + ut.x * (r + R * .62); o.y += R * .72; return o; }
+  /** Den korta grenen som bär boet, med en klyka av kvistar runt om. */
+  private klyka(t: Trad, ror: (pt: (u: number, o: THREE.Vector3) => void, rad: (u: number) => number, nu: number, nv: number, attr: (u: number) => [number, number, number, number], knol?: number) => void, barr: (p: THREE.Vector3, v: THREE.Vector3, s: number, id: number, u: number) => void) {
+    const g = this.boGren, V = () => new THREE.Vector3(), R = BO_R, ut = V(), bo = this.boPlats(R, ut, V()), ax = this.axel(t, g.h, V()), d = V().copy(bo).sub(ax).setY(0), l = d.length(); d.normalize(); const s = V().set(-d.z, 0, d.x), y0 = bo.y - R - .012, a = (): [number, number, number, number] => [-1, 0, 1, t.y + g.h], ur = this.radie(t, g.h) * .6, L = l + R * 1.75 - ur;
+    const mitt = (u: number, o: THREE.Vector3) => { o.copy(ax).addScaledVector(d, ur + u * L); o.y = y0 - .085 * (1 - u) * (1 - u) + .10 * u * u * u; return o; }; ror(mitt, u => mix(.036, .010, u) * (1 + .8 * Math.exp(-u * 12)), 10, 8, a, .8); const p = V(), v = V(), c = V();
+    for (const [u, sd, le, upp] of [[.40, 1, .25, .13], [.50, -1, .27, .15], [.72, 1, .20, .10], [.80, -1, .18, .08]]) { mitt(u, p); const p0 = p.clone(); const fram = s.dot(ut) * sd > 0; if (fram) { p0.y -= .004; } v.copy(s).multiplyScalar(sd).addScaledVector(d, .45).normalize(); const v0 = v.clone(); const kv = (w: number, o: THREE.Vector3) => { o.copy(p0).addScaledVector(v0, w * le); o.y += upp * (fram ? .45 : 1) * w * w; return o; }; ror(kv, w => mix(.015, .005, w), 5, 6, a); if (fram) continue; /* fritt framför öppningen */ for (let k = 0; k < 5; k++) { kv(.72 + k * .07, c); v.copy(v0).add(V().set(Math.sin(k * 2.4) * .5, .05 + (k % 3) * .22, Math.cos(k * 2.4) * .5)); barr(c, v, .10 + (k % 3) * .02, g.id, 0); } }
+    for (let k = 0; k < 6; k++) { mitt(.90 + k * .02, c); v.copy(d).add(V().set(Math.sin(k * 2.1) * .6, .1 + (k % 3) * .2, Math.cos(k * 2.1) * .6)); barr(c, v, .12, g.id, 0); }
+  }
   /* --- trä och barr --- */
   private bygg() {
     const P: number[] = [], N: number[] = [], A: number[] = [], I: number[] = []; // A: gren, u, slag (0 stam, 1 gren), höjd
@@ -85,6 +95,7 @@ export class Skog {
         }
         this.punkt(g, g.L + .04, c); this.tangent(g, g.L, d); for (let k = 0; k < 5; k++) { e.copy(d); e.x += (R() - .5) * 1.2; e.z += (R() - .5) * 1.2; e.y -= .25 + R() * .25; barr(c, e, .14 + R() * .05, g.id, 1.02); }
       }
+      if (t.grenar.includes(this.boGren)) this.klyka(t, ror, barr);
       for (let i = 0; i < 5; i++) { const h = .9 + R() * (t.topp - 1), a = R() * 6.28, l = .10 + R() * .28; if (t.grenar.some(g => Math.abs(g.h - h) < .3)) continue; this.axel(t, h, c); const c0 = c.clone(), v0 = new THREE.Vector3(Math.cos(a), -.1 + R() * .3, Math.sin(a)), r = this.radie(t, h); ror((v, o) => o.copy(c0).addScaledVector(v0, r * .7 + v * l), v => mix(.016, .006, v), 2, 5, () => [-1, 0, 1, t.y + h]); } // torra stumpar
       if (t.gran) { /* granens topp: kransar av hängande grenar som blir kortare och reser sig mot spetsen */
         const n = 250; for (let i = 0; i < n + 6; i++) { const f = Math.min(1, i / (n - 1)), h = i < n ? mix(t.topp + .15, t.H - .20, Math.pow(f, .92)) : t.H - .11, a = i * 2.4 + (R() - .5) * .3, l = i < n ? mix(1.85, .22, Math.pow(f, .8)) * (.8 + R() * .35) : .26 + R() * .05, res = i < n ? -.34 + f * f * .95 : .42; this.axel(t, h, c); const c0 = c.clone(), v0 = new THREE.Vector3(Math.cos(a), res, Math.sin(a)), hang = l * .13; ror((v, o) => { o.copy(c0).addScaledVector(v0, v * l); o.y += hang * v * v; }, v => mix(.017, .004, v) * (1 - f * .45), 3, 4, () => [-1, 0, 1, 1]);
