@@ -8,7 +8,7 @@ import { BO_R, mix, type Gren, type Skog, type Trad } from './skog';
 export type Slag = 'kvist' | 'mossa' | 'lav' | 'gras' | 'bark';
 export type Sak = { slag: Slag; mesh: THREE.Mesh; pos: THREE.Vector3; g?: Gren; s?: number; /** 0 väntar, 1 bärs, 2 i boet */ lage: 0 | 1 | 2 };
 const R = BO_R, slump = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
-export const NAMN: Record<Slag, string> = { kvist: 'En torr kvist till väggen', mossa: 'Mjuk mossa att ligga på', lav: 'Lav som stoppar draget', gras: 'Torrt gräs till bädden', bark: 'Barkstrimlor som värmer' };
+/** det som står på skylten */ export const NAMN: Record<Slag, string> = { kvist: 'Kvist', mossa: 'Mossa', lav: 'Lav', gras: 'Torrt gräs', bark: 'Bark' };
 
 export class Bo {
   group = new THREE.Group(); saker: Sak[] = []; pos = new THREE.Vector3(); /** dit öppningen vetter */ ut = new THREE.Vector3(); bar: Sak | null = null; klart = 0; gren: Gren; trad: Trad; private uK = { value: .30 }; private mun = new THREE.Matrix4(); private v = new THREE.Vector3();
@@ -31,7 +31,8 @@ export class Bo {
   private fran(x: number, z: number) { return Math.hypot(x - this.trad.x, z - this.trad.z); }
   get antal() { return this.saker.filter(s => s.lage === 2).length; } /** har varit högst upp */ toppad = false; toppen = new THREE.Vector3(); get full() { return this.antal === this.saker.length; }
   /** Dit man är på väg: närmaste sak, eller hem med det man bär. */
-  mal(p: THREE.Vector3): THREE.Vector3 | null { if (this.bar) return this.v.copy(this.pos).setY(this.pos.y + .1); if (this.full) return this.toppad ? null : this.toppen; let b = 1e9, v: THREE.Vector3 | null = null; for (const s of this.saker) if (!s.lage) { const d = s.pos.distanceTo(p); if (d < b) { b = d; v = s.pos; } } return v; }
+  mal(p: THREE.Vector3): THREE.Vector3 | null { if (this.bar) return this.v.copy(this.pos).setY(this.pos.y + .1); if (this.full) return this.toppad ? null : this.toppen; let b = 1e9, v: THREE.Vector3 | null = null; for (const s of this.saker) if (!s.lage) { const d = s.pos.distanceTo(p); if (d < b) { b = d; v = s.pos; } } this.v2 = v; return v; }
+  /** den sak man är på väg till */ get nasta() { return this.bar || !this.v2 ? null : this.saker.find(s => !s.lage && s.pos === this.v2) ?? null; } private v2: THREE.Vector3 | null = null;
   ta(p: THREE.Vector3) { if (this.bar) return null; for (const s of this.saker) if (!s.lage && s.pos.distanceTo(p) < .36) { s.lage = 1; return this.bar = s; } return null; }
   lamna() { const s = this.bar; if (!s) return null; s.lage = 2; s.mesh.visible = false; this.bar = null; return s; }
   tick(dt: number, e: Ekorre | null) {

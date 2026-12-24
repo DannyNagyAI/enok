@@ -73,7 +73,7 @@ function* form(A: Art): Steg<{ skin: THREE.BufferGeometry; fur: THREE.BufferGeom
 export type Lage = 'gren' | 'stam' | 'mark' | 'luft';
 export class Ekorre {
   group = new THREE.Group(); pos = new THREE.Vector3(); /** vart kroppen vill vara vänd */ q = new THREE.Quaternion(); size: number; private A: ReturnType<typeof matt>; /** stampar i barken, 0 till 1 */ stamp = 0;
-  /** meter per sekund längs underlaget */ v = 0; luft = 0; /** 0 i avstampet, 1 i landningen */ fas = 0; sit = 0; ata = 0; /** munnen när den pratar, 0 till 1 */ prat = 0; huk = 0; /** i boet, med svansen rullad runt kroppen */ kura = 0; /** hur kröklig marken är: 1/radie */ rund = 0; look: THREE.Vector3 | null = null; stadig = 0; svang = 0;
+  /** meter per sekund längs underlaget */ v = 0; luft = 0; /** 0 i avstampet, 1 i landningen */ fas = 0; sit = 0; ata = 0; /** munnen när den pratar, 0 till 1 */ prat = 0; huk = 0; /** i boet, med svansen rullad runt kroppen */ kura = 0; /** hur kröklig marken är: 1/radie */ rund = 0; look: THREE.Vector3 | null = null; stadig = 0; svang = 0; /** håller upp ett fynd i tassarna, 0 till 1 */ hall = 0; private hk = 0;
   onSteg: () => void = () => {};
   private m = Array.from({ length: BONES }, () => new THREE.Matrix4()); private uni: Shared; private fg = new THREE.InstancedBufferGeometry(); private t = 3; private ph = 0; private ned = false;
   private s = { v: 0, luft: 0, sit: 0, ata: 0, huk: 0, sv: 0 }; private ty = new Array<number>(NT).fill(0); private tp = new Array<number>(NT).fill(-.2); private hy = 0; private hp = 0; private nasta = 0; private ry = 0; private rp = 0;
@@ -98,7 +98,7 @@ export class Ekorre {
     const n = this.b.set(boj[0] * s, boj[1], boj[2]); n.addScaledVector(v, -n.dot(v)).normalize(); this.j.copy(A).addScaledVector(v, x).addScaledVector(n, y); this.seg(this.m[i], r[0], r[1], A, this.j); this.seg(this.m[i + 1], r[1], r[2], this.j, mal);
   }
   update(dt: number) {
-    const { D, F, H, TAIL, NECK, h } = this.A, k = this.s, m = this.m, S = this.size; this.t += dt; const t = this.t; k.v = damp(k.v, this.v, 14, dt); k.luft = damp(k.luft, this.luft, 16, dt); k.sit = damp(k.sit, this.sit, 8, dt); k.ata = damp(k.ata, this.ata, 8, dt); k.huk = damp(k.huk, this.huk, 20, dt); k.sv = damp(k.sv, this.svang, 7, dt);
+    const { D, F, H, TAIL, NECK, h } = this.A, k = this.s, m = this.m, S = this.size; this.t += dt; const t = this.t; k.v = damp(k.v, this.v, 14, dt); k.luft = damp(k.luft, this.luft, 16, dt); k.sit = damp(k.sit, this.sit, 8, dt); k.ata = damp(k.ata, this.ata, 8, dt); k.huk = damp(k.huk, this.huk, 20, dt); k.sv = damp(k.sv, this.svang, 7, dt); this.hk = damp(this.hk, this.hall * k.sit, 9, dt);
     const v = k.v, L = k.luft, go = ss(.03, .35, v) * (1 - L), run = ss(.7, 1.8, v) * (1 - L), fq = mix(2.6, 4.3, ss(.4, 3.4, v)); if (v > .03 && L < .5) this.ph = (this.ph + fq * dt) % 1; const c = this.ph * 6.2832, sit = k.sit * (1 - go) * (1 - L), br = Math.sin(t * 7) * .0012;
     const ut = ss(0, .22, this.fas) * ss(1, .72, this.fas), land = ss(.62, .95, this.fas); // sträckt i luften, tar emot med framtassarna
     // skutt: ryggen kröker sig och sträcks
@@ -114,7 +114,7 @@ export class Ekorre {
     const y0 = (x: number) => -Math.min(.05, x * x * .5 * this.rund * S), rf = .085 * go * mix(.6, 1.15, run), rh = .090 * go * mix(.6, 1.2, run), M = this.j2;
     for (const i of [0, 1]) {
       const s = i ? 1 : -1, p = c + 2.5 + i * mix(Math.PI, .45, run), fz = -Math.cos(p) * rf, up = Math.max(0, Math.sin(p)) * .040 * go; M.set(F[2][0] * s * (1 + k.huk * .3), .014 + up + y0(F[2][0]), F[2][2] + fz + k.huk * .01);
-      if (sit > .01) { /* framför bröstet i vila, vid munnen när den äter */ this.d.set(s * .016, .057, -.090 - D + Math.sin(t * 34 + i) * .002).applyMatrix4(m[1]); /* nära bröstet, så att armbågen hänger och axeln ligger still: huvudet böjs ner till tassarna */ this.k.set(s * .018, .041 + br * 2, -.078 - D).applyMatrix4(m[1]).lerp(this.d, k.ata).lerp(M, 1 - ss(.1, .8, sit)); M.copy(this.k); }
+      if (sit > .01) { /* framför bröstet i vila, vid munnen när den äter */ this.d.set(s * .016, .057, -.090 - D + Math.sin(t * 34 + i) * .002).applyMatrix4(m[1]); /* nära bröstet, så att armbågen hänger och axeln ligger still: huvudet böjs ner till tassarna */ this.k.set(s * .018, .041 + br * 2 - this.hk * .010, -.078 - D + this.hk * .020).applyMatrix4(m[1]).lerp(this.d, k.ata).lerp(M, 1 - ss(.1, .8, sit)); M.copy(this.k); }
       if (L > .01) { this.d.set(s * mix(.060, .040, land), mix(.118, .060, land), mix(-.205, -.185, land) - D); M.lerp(this.d, L); } this.ben(4 + i * 2, F, s, m[1], M.clone(), [mix(.4, .22, sit), -.1, 1]);
       const p2 = c + i * mix(Math.PI, .35, run), hz = -Math.cos(p2) * rh, u2 = Math.max(0, Math.sin(p2)) * .036 * go; M.set(H[2][0] * s, .030 + u2 * 1.2 + y0(H[2][0]), H[2][2] + hz - sit * .012 - k.huk * .012);
       if (L > .01) { this.d.set(s * mix(.062, .050, land), mix(.088, .045, land), mix(.250, .085, land)); M.lerp(this.d, L); } const an = M.clone(); this.ben(8 + i * 3, H, s, m[0], an, [.45, .2, -1]);
@@ -132,6 +132,6 @@ export class Ekorre {
   }
   private j2 = new THREE.Vector3();
   /** Där ekorren håller något i munnen. */
-  munnen(o: THREE.Matrix4) { const { h } = this.A; return o.copy(this.group.matrixWorld).multiply(this.m[2]).multiply(this.T.makeTranslation(...h(0, -.029, -.070))).scale(this.c.setScalar(.78 / this.size)); }
+  munnen(o: THREE.Matrix4) { const { h } = this.A; o.copy(this.m[2]).multiply(this.T.makeTranslation(...h(0, -.029, -.070))); if (this.hk > .001) { /* mellan tassarna */ const F = this.A.F[2]; this.a.set(-F[0], .002, F[2] - .036).applyMatrix4(this.m[5]); this.b.set(F[0], .002, F[2] - .036).applyMatrix4(this.m[7]); this.a.add(this.b).multiplyScalar(.5); this.a.y -= .012; this.b.setFromMatrixPosition(o).lerp(this.a, this.hk); o.setPosition(this.b); } return o.premultiply(this.group.matrixWorld).scale(this.c.setScalar((.78 - .06 * this.hk) / this.size)); }
 }
 

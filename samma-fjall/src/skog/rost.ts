@@ -5,6 +5,13 @@ import type { Sound } from '../sound';
    Saknas den visas orden i samma takt, med ett litet tjatter till, så att en ny ljudfil bara är att lägga dit. */
 const ORD = {
   e_hej: [6.06, [[.03, 'Hej! Jag är en ekorre.'], [2.05, 'Snart kommer vintern, och jag har inget bo!'], [4.80, 'Hjälper du mig att bygga?']]],
+  e_leta: [0, [[0, 'Följ guldglittret! Där ligger något vi behöver.']]],
+  t_mossa: [0, [[0, 'Titta, mossa! Den blir skön att ligga på.']]],
+  t_kvist: [0, [[0, 'En torr kvist! Den blir vägg i boet.']]],
+  t_bark: [0, [[0, 'Barkstrimlor! De håller värmen i boet.']]],
+  t_lav: [0, [[0, 'Lav! Den stoppar draget.']]],
+  t_gras: [0, [[0, 'Torrt gräs! Det blir en mjuk bädd.']]],
+  t_hem: [0, [[0, 'Kom, nu bygger vi på boet!']]],
   e_latt: [0, [[0, 'Jag väger bara ungefär tre hekto.'], [0, 'Därför vågar jag mig ut på tunna grenar!']]],
   e_forst: [3.79, [[.03, 'Perfekt! Här, tätt intill stammen, ska boet sitta.']]],
   e_nott: [0, [[0, 'Jag gömmer nötter i marken. En här, och en där.'], [0, 'Vänta. Var var det nu igen?']]],

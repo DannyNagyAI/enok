@@ -55,6 +55,7 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 
 - `skog.ts` träden, grenarna som gungar, marken och solens skuggkarta. Varje gren pekar mot ett annat träd
 - Två snabba tryck (eller mellanslag två gånger) är hopp ner på marken, `hoppaNer` i `spel.ts`. Knappen `#platsen` visar var boet ska vara. Nära boet, med något i munnen, blir den `Bygg här!` och ekorren tar sig dit själv (`tillBo`)
+- Fyndet: ekorren tar bara saker på marken eller en gren, aldrig i luften. Då stannar den, håller upp saken och säger vad den är till (`fynd` i `spel.ts`, replikerna `t_*` i `rost.ts`). Ett nytt drag hoppar över stunden. Skylten `#saken` visar vad som ligger där
 - `spel.ts` styrningen, hoppet som siktar själv och kameran. `ekorre.ts` form, päls och rörelser
 - `bo.ts` boet i granen, de sex sakerna och vad man bär. `vag()` i `spel.ts` räknar ut vilka grenar som leder dit man är på väg
 - `topp.ts` granens topp: skogen runt om, fjället i diset och örnen som flyger förbi. Utsikten ligger i `skog-data/utsikt.webp` och bakas av `python3 tools/baka_utsikt.py` ur höjddatan i `data/`
