@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wilda för er plats</title>
+<meta name="description" content="Wilda är ett 3D-spel där barn är lämmel, fjällräv och kungsörn på ett riktigt svenskt fjäll. Öppnas direkt i mobilen.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Nunito; src: url(../nunito.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fffaf0; color: #1f3f22; font: 17px/1.6 ui-rounded, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, .knapp { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 6.2vw, 3.3rem); } h2 { font-size: clamp(1.65rem, 4.4vw, 2.3rem); } h3 { font-size: 1.22rem; }
+p { margin: 0; max-width: 36em; } a { color: inherit; }
+.in { width: min(1120px, 100% - 40px); margin: auto; }
+.topp { position: relative; min-height: min(86vh, 760px); display: grid; align-items: end; color: #fff8e9; background: #33190f; overflow: hidden; }
+.bild { position: absolute; inset: 0 0 auto; height: 440px; background: url(../start-bred.webp) 27% 0 / auto 100%; }
+.topp::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(#33190f00 200px, #33190f 430px); }
+.topp .in { position: relative; z-index: 2; align-self: end; margin-block: 0; padding: 24px 0 48px; display: grid; gap: 18px; }
+.topp img { position: absolute; z-index: 2; top: 24px; left: max(20px, 50vw - 560px); width: clamp(150px, 24vw, 250px); height: auto; }
+.topp h1 { max-width: 15em; } .topp p { font-size: 1.12rem; }
+.rad { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; }
+.knapp { display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; border-radius: 28px; border: 4px solid #1f3f22; background: #ffc24a; color: #1f3f22; box-shadow: 0 5px 0 #1f3f22; font-size: 1.15rem; text-decoration: none; } .knapp.ljus { background: #fffaf0; } .knapp:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f3f22; } :focus-visible { outline: 4px solid #d9791a; outline-offset: 3px; }
+section { padding: clamp(52px, 8vw, 88px) 0; }
+.tre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 4vw, 48px); margin-top: 34px; }
+figure { margin: 0; } figure img { display: block; width: 100%; height: auto; border-radius: 28px; border: 5px solid #1f3f22; } figcaption { padding-top: 16px; } figcaption h3 { margin-bottom: 4px; }
+.gul { background: #ffc24a; } .gul .tva { display: grid; grid-template-columns: 1fr 1fr; gap: 36px clamp(28px, 6vw, 80px); }
+ul { margin: 14px 0 0; padding: 0; list-style: none; } li { padding: 11px 0; border-top: 2px solid #1f3f2233; }
+ol { margin: 32px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(24px, 5vw, 60px); } ol li { border: 0; padding: 0; } ol h3 { margin-bottom: 6px; }
+.slut { background: #1f3f22; color: #fff8e9; } .slut .in { display: grid; gap: 18px; } .slut .knapp { box-shadow: 0 5px 0 #0f2312; border-color: #0f2312; } .slut small { font-size: .92rem; opacity: .85; max-width: 44em; }
+@media (max-width: 700px) { .tre { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding-inline: 20px; scroll-padding: 20px; } .tre figure { flex: 0 0 74%; scroll-snap-align: start; } .gul .tva, ol { grid-template-columns: minmax(0, 1fr); } .rad .knapp { flex: 1 1 100%; justify-content: center; } }
+@media (min-width: 701px) { .bild { height: auto; bottom: 0; background-size: cover; background-position: 50% 50%; transform: scale(-1.25, 1.25); transform-origin: 55% 100%; } .topp::before { background: linear-gradient(75deg, #2a120acc 12%, #2a120a00 62%); } .topp h1 { max-width: 12em; } .topp p { max-width: 28em; } }
+</style>
+</head>
+<body>
+<header class="topp"><div class="bild"></div><img src="../wilda.webp" width="792" height="290" alt="Wilda"><div class="in">
+<h1>Barnen lär känna fjället innan de kommer dit</h1>
+<p>Wilda är ett 3D-spel där barn från 7 år är lämmel, fjällräv och kungsörn på samma svenska fjäll. Första platsen är Helags, byggd av riktiga höjddata.</p>
+<div class="rad"><a class="knapp" href="https://dannenagy.com/wilda/">Spela Wilda</a><a class="knapp ljus" href="#prata">Vill ni vara med?</a></div>
+</div></header>
+<main>
+<section><div class="in">
+<h2>Inga faktarutor. Barnen upptäcker själva.</h2>
+<div class="tre" tabindex="0" role="group" aria-label="Bilder ur spelet">
+<figure><img src="karta.webp" width="640" height="1280" alt="En karta över Sverige i kvällssol där Helagsfjället lyser gult"><figcaption><h3>Hitta platsen</h3><p>Allt börjar på kartan över Sverige. Ett tryck, så är man på fjället.</p></figcaption></figure>
+<figure><img src="lammel.webp" width="640" height="1280" loading="lazy" alt="En fjällämmel står på bakbenen i högt gräs"><figcaption><h3>Var djuret</h3><p>Göm dig som lämmel, lyssna under snön som räv och flyg hem till boet som örn.</p></figcaption></figure>
+<figure><img src="bok.webp" width="640" height="1280" loading="lazy" alt="Naturboken med foton av fjällräven och tomma rutor kvar att fylla"><figcaption><h3>Fyll naturboken</h3><p>Varje upptäckt blir ett foto. Tryck på det, så berättar djuret igen.</p></figcaption></figure>
+</div>
+</div></section>
+<section class="gul"><div class="in tva">
+<div><h2>Det här finns i dag</h2><ul>
+<li>Ett helt fjäll och tre djur, med svenska röster och text</li>
+<li>Öppnas direkt i mobil och dator, utan app och konto</li>
+<li>Ingen reklam och inget att köpa</li>
+<li>Naturboken sparas bara på barnets egen enhet</li>
+<li>Jakten visas utan blod</li>
+</ul></div>
+<div><h2>Det här kan vi göra för er</h2><ul>
+<li>QR-kod vid entrén, i stugan eller vid leden</li>
+<li>Spelet på er egen webbplats</li>
+<li>Er plats och era djur på kartan</li>
+<li>Bilder i naturboken som bara finns hos er</li>
+<li>Fler språk och handledning för lärare</li>
+</ul></div>
+</div></section>
+<section><div class="in">
+<h2>Vi börjar litet</h2>
+<ol>
+<li><h3>Ni provar</h3><p>Spela en stund, gärna tillsammans med ett barn.</p></li>
+<li><h3>Vi pratar</h3><p>Vad vill ni att besökarna ska upptäcka? Ni får se källorna bakom djurens berättelser och kan rätta dem.</p></li>
+<li><h3>Vi testar hos er</h3><p>En säsong, med ett fast pris som vi bestämmer innan något byggs.</p></li>
+</ol>
+</div></section>
+</main>
+<footer class="slut" id="prata"><section style="padding-block:clamp(48px,7vw,76px)"><div class="in">
+<h2>Vilket djur ska barnen vara hos er?</h2>
+<p>Jag heter Danne och gör Wilda. Hör av dig, så visar jag spelet på tio minuter.</p>
+<div class="rad"><a class="knapp" href="https://dannenagy.com/#connect">Kontakta Danne</a></div>
+<small>Wilda är ett fristående projekt. <a href="../KALLOR.txt">Källor till kartor och höjddata</a></small>
+</div></section></footer>
+</body>
+</html>
