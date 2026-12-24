@@ -132,7 +132,14 @@ Texterna i boken är djurens egna repliker, ordagrant, så de har samma källor 
 
 ## Ekorren (provbiten `ekorre.html`)
 
-Provbiten säger inga fakta till spelaren. Det här ligger bakom utseende och rörelser.
+Det här säger ekorren i provbiten:
+
+- "Jag väger bara ungefär tre hekto." 250 till 350 gram. [Naturhistoriska riksmuseet](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/gnagare/ekorre)
+- "Den hjälper mig att hålla balansen." Svansen är balansstång. Samma källa.
+- "Jag gömmer nötter i marken. En här, och en där." Hasselnötter göms en eller två i taget, på måfå. Samma källa.
+- "Här, tätt intill stammen, ska boet sitta." och "Mossa, lav och gräs." Samma källa.
+
+Det här ligger bakom utseende och rörelser:
 
 - Kropp 19 till 28 cm, svans 14 till 24 cm. [Artfakta](https://artfakta.se/taxa/102606)
 - Vit buk, lång yvig svans som balansstång. Svansen kan vikas upp tätt mot ryggen när ekorren sitter och äter. [Naturhistoriska riksmuseet](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/gnagare/ekorre)
@@ -142,4 +149,6 @@ Provbiten säger inga fakta till spelaren. Det här ligger bakom utseende och r�
 - Boet sitter oftast intill stammen, 6 till 10 meter upp, mest i granar, och är cirka 30 cm brett. Ytterst torra grenar, innanför barkstrimlor, mossa, lav och torrt gräs. [Naturhistoriska riksmuseet](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/gnagare/ekorre)
 - Nötter göms en eller två i taget i marken, inte i boet. Därför samlar man material till boet i spelet, inte mat. Samma källa.
 
-Förenklingar: ett bo byggs av sex saker på ett par minuter, grenarna som visas som förslag leder alltid mot nästa sak eller hem, ekorren landar nästan alltid, hoppen är långsammare än i verkligheten, och ett fall i mossan gör aldrig ont. Gläntan är påhittad.
+Förenklingar: ett bo byggs av sex saker på ett par minuter, grenarna som visas som förslag leder alltid mot nästa sak eller hem, ekorren landar nästan alltid, hoppen är långsammare än i verkligheten, och ett fall i mossan gör aldrig ont. Gläntan är påhittad. Språnget från granens topp är längre än ett riktigt ekorrhopp, det är ett lekfullt slut.
+
+Utsikten från toppen är räknad ur samma höjddata som fjällspelet, från en punkt knappt en mil öster om Helags. Höjden är förstärkt 1,8 gånger för att fjället ska synas på en liten skärm, och skogen runt om är målad.

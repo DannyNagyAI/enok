@@ -29,12 +29,13 @@ export class Bo {
     const nara = skog.grenar.filter(q => q.tr !== g.tr && q.h > 2.5 && q.h < 6).sort((p, q) => this.fran(skog.trad[p.tr].x, skog.trad[p.tr].z) - this.fran(skog.trad[q.tr].x, skog.trad[q.tr].z)), en = nara[0], tva = nara.find(q => q.tr !== en.tr)!; pa('lav', en, .66); pa('bark', tva, .66); this.tick(0, null);
   }
   private fran(x: number, z: number) { return Math.hypot(x - this.trad.x, z - this.trad.z); }
-  get antal() { return this.saker.filter(s => s.lage === 2).length; } get full() { return this.antal === this.saker.length; }
+  get antal() { return this.saker.filter(s => s.lage === 2).length; } /** har varit högst upp */ toppad = false; toppen = new THREE.Vector3(); get full() { return this.antal === this.saker.length; }
   /** Dit man är på väg: närmaste sak, eller hem med det man bär. */
-  mal(p: THREE.Vector3): THREE.Vector3 | null { if (this.bar) return this.v.copy(this.pos).setY(this.pos.y + .1); let b = 1e9, v: THREE.Vector3 | null = null; for (const s of this.saker) if (!s.lage) { const d = s.pos.distanceTo(p); if (d < b) { b = d; v = s.pos; } } return v; }
+  mal(p: THREE.Vector3): THREE.Vector3 | null { if (this.bar) return this.v.copy(this.pos).setY(this.pos.y + .1); if (this.full) return this.toppad ? null : this.toppen; let b = 1e9, v: THREE.Vector3 | null = null; for (const s of this.saker) if (!s.lage) { const d = s.pos.distanceTo(p); if (d < b) { b = d; v = s.pos; } } return v; }
   ta(p: THREE.Vector3) { if (this.bar) return null; for (const s of this.saker) if (!s.lage && s.pos.distanceTo(p) < .36) { s.lage = 1; return this.bar = s; } return null; }
   lamna() { const s = this.bar; if (!s) return null; s.lage = 2; s.mesh.visible = false; this.bar = null; return s; }
   tick(dt: number, e: Ekorre | null) {
+    this.skog.axel(this.trad, this.trad.H, this.toppen);
     const till = mix(.30, 1.10, this.antal / this.saker.length); this.uK.value += (till - this.uK.value) * (1 - Math.exp(-3 * dt)); for (const s of this.saker) {
       if (s.lage === 0) { if (s.g) { this.skog.punkt(s.g, s.s!, s.pos); s.pos.y += this.skog.grad(s.g, s.s!) + .008; } s.mesh.matrix.makeScale(1.7, 1.7, 1.7).setPosition(s.pos); } else if (s.lage === 1 && e) { e.munnen(this.mun); s.mesh.matrix.copy(this.mun); } s.mesh.matrixWorldNeedsUpdate = true; }
   }

@@ -63,7 +63,7 @@ export function* form(): Steg<{ skin: THREE.BufferGeometry; fur: THREE.BufferGeo
 export type Lage = 'gren' | 'stam' | 'mark' | 'luft';
 export class Ekorre {
   group = new THREE.Group(); pos = new THREE.Vector3(); /** vart kroppen vill vara vänd */ q = new THREE.Quaternion(); size = .56;
-  /** meter per sekund längs underlaget */ v = 0; luft = 0; /** 0 i avstampet, 1 i landningen */ fas = 0; sit = 0; ata = 0; huk = 0; /** i boet, med svansen rullad runt kroppen */ kura = 0; /** hur kröklig marken är: 1/radie */ rund = 0; look: THREE.Vector3 | null = null; stadig = 0; svang = 0;
+  /** meter per sekund längs underlaget */ v = 0; luft = 0; /** 0 i avstampet, 1 i landningen */ fas = 0; sit = 0; ata = 0; /** munnen när den pratar, 0 till 1 */ prat = 0; huk = 0; /** i boet, med svansen rullad runt kroppen */ kura = 0; /** hur kröklig marken är: 1/radie */ rund = 0; look: THREE.Vector3 | null = null; stadig = 0; svang = 0;
   onSteg: () => void = () => {};
   private m = Array.from({ length: BONES }, () => new THREE.Matrix4()); private uni: Shared; private fg = new THREE.InstancedBufferGeometry(); private t = 3; private ph = 0; private ned = false;
   private s = { v: 0, luft: 0, sit: 0, ata: 0, huk: 0, sv: 0 }; private ty = new Array<number>(NT).fill(0); private tp = new Array<number>(NT).fill(-.2); private hy = 0; private hp = 0; private nasta = 0; private ry = 0; private rp = 0;
@@ -99,7 +99,7 @@ export class Ekorre {
     if ((this.nasta -= dt) < 0) { this.nasta = .35 + Math.random() * 1.3; this.ry = (Math.random() - .5) * 1.5; this.rp = (Math.random() - .4) * .5; }
     let ty = this.ry * (1 - go) * (1 - L) * (1 - k.ata), tp = this.rp * (1 - go) * (1 - L) * (1 - k.ata) - .04; if (this.look) { this.a.copy(this.look).sub(this.pos).applyQuaternion(this.qq.copy(this.group.quaternion).invert()); this.a.y -= .16 * S; ty = Math.max(-1.1, Math.min(1.1, Math.atan2(-this.a.x, -this.a.z))); tp = Math.max(-.7, Math.min(.8, Math.atan2(this.a.y, Math.hypot(this.a.x, this.a.z)))); } ty += k.sv * .4;
     this.hy = damp(this.hy, ty, 17, dt); this.hp = damp(this.hp, tp, 17, dt); const nib = k.ata * Math.sin(t * 34) * .04;
-    this.hinge(m[2], m[1], NECK, this.hp - pit * .85 - flex * .18 - sit * .10 + nib - k.ata * .12, this.hy, this.hy * -.15); this.hinge(m[3], m[2], h(0, -.022, -.020), -k.ata * (.14 + .14 * Math.sin(t * 34)), 0, 0);
+    this.hinge(m[2], m[1], NECK, this.hp - pit * .85 - flex * .18 - sit * .10 + nib - k.ata * .12 + this.prat * .05, this.hy, this.hy * -.15); this.hinge(m[3], m[2], h(0, -.022, -.020), -k.ata * (.14 + .14 * Math.sin(t * 34)) - this.prat * .46, 0, 0);
     for (const i of [0, 1]) { const s = i ? 1 : -1; this.hinge(m[14 + i], m[2], h(.0215 * s, .026, .010), .10 + run * .35 + L * .45 + Math.max(0, Math.sin(t * .9 + i * 2) - .95) * 6 * Math.sin(t * 50), 0, -s * (.10 + run * .1)); }
     const y0 = (x: number) => -Math.min(.05, x * x * .5 * this.rund * S), rf = .085 * go * mix(.6, 1.15, run), rh = .090 * go * mix(.6, 1.2, run), M = this.j2;
     for (const i of [0, 1]) {

@@ -49,10 +49,13 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 
 ## Provbiten: Ekorren
 
-`ekorre.html` är ett fristående prov, inte länkat från spelet: en glänta, en ekorre, springa, klättra, hoppa, samla och bygga ett bo. Koden ligger i `src/skog/`.
+`ekorre.html` är ett fristående prov, inte länkat från spelet: en glänta, en ekorre, springa, klättra, hoppa, samla, bygga ett bo och klättra upp i toppen med utsikt mot fjället. Koden ligger i `src/skog/`.
 
 - `skog.ts` träden, grenarna som gungar, marken och solens skuggkarta. Varje gren pekar mot ett annat träd
 - `spel.ts` styrningen, hoppet som siktar själv och kameran. `ekorre.ts` form, päls och rörelser
 - `bo.ts` boet i granen, de sex sakerna och vad man bär. `vag()` i `spel.ts` räknar ut vilka grenar som leder dit man är på väg
+- `topp.ts` granens topp: skogen runt om, fjället i diset och örnen som flyger förbi. Utsikten ligger i `skog-data/utsikt.webp` och bakas av `python3 tools/baka_utsikt.py` ur höjddatan i `data/`
+- `rost.ts` det ekorren säger. Texterna står överst i filen. En fras utan ljudfil visas som text medan munnen rör sig och ekorren smackar
+- Ge en fras röst: lägg `e_namn.mp3` i `skog-rost/` och skriv in längden och starttiderna i `rost.ts`. Rösten är ElevenLabs "Filip", upptonad 1,10 gånger. Med röst: e_hej, e_forst, e_snart. Saknas: e_latt, e_nott, e_svans, e_klart, e_upp, e_topp, e_orn, e_slut
 - Bygg för sig: `npx vite build -c vite.ekorre.config.ts --outDir <mapp>`. Det vanliga bygget tar inte med provbiten
 - Granska: `ekorre.html?prov` ger `window.prov` i konsolen

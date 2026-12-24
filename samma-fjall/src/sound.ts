@@ -53,6 +53,8 @@ export class Sound {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 2, len + .05);
   }
   tramp() { this.puff(1500 + Math.random() * 900, 700, .16, .07); }
+  /** Ekorrens lilla tjatter, ett ljud för varje ord. */
+  tjatter() { const c = this.live; if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime, f = 1050 + Math.random() * 420; o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .62, t + .055); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.055, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .075); o.connect(g).connect(this.master); o.start(t); o.stop(t + .09); this.puff(3000, 1700, .035, .03); }
   thud() { this.puff(260, 70, .9, .22, 'lowpass'); this.puff(1800, 600, .3, .16); }
   /** Ripor som smattrar upp ur ljungen. */
   burst() { for (let i = 0; i < 16; i++) setTimeout(() => this.puff(520 + Math.random() * 300, 260, .34 * (1 - i / 20), .05), i * 46 + Math.random() * 14); }
