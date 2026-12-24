@@ -42,7 +42,7 @@ export function* form(grov: number): Steg<{ skin: THREE.BufferGeometry; fur: THR
     c = mix3(c, LJUS, ss(.080, .064, y)); c = mix3(c, mix3(ROST, SVART, .45), ss(-.160, -.190, p[2]) * ss(.088, .100, y) * .32);
     const e = Math.hypot(ax - EYE[0], (p[1] - EYE[1]) * 1.1, p[2] - EYE[2]); c = mix3(c, SVART, ss(.0215, .0145, e) * .85);
     let len = mix(.021, .0045, ss(-.128, -.172, p[2])); len = mix(len, .026, ss(.028, .050, ax) * ss(-.150, -.115, p[2])); len *= ss(.0165, .030, e) * .93 + .07;
-    len *= mix(1, .35, ss(.034, .018, Math.hypot(ax - EAR[0], p[1] - EAR[1], p[2] - EAR[2] + .008))); return { c, len, d: [Math.sign(p[0]) * .45 * ss(.01, .04, ax), -.18, 1] };
+    len *= mix(1, .35, ss(.034, .018, Math.hypot(ax - EAR[0], p[1] - EAR[1], p[2] - EAR[2] + .008))); len *= mix(.3, 1, ss(.012, .030, Math.hypot(ax, p[1] - .0945, p[2] + .1985))); return { c, len, d: [Math.sign(p[0]) * .45 * ss(.01, .04, ax), -.18, 1] };
   }, .010);
   yield* B.skin(LIMB, .0062 * grov, (p, n) => { const f = ss(.034, .020, p[1]); return { c: mix3(mix3(GUL, ROST, .4), mix3(ROSA, ROST, .35), f), len: f > .6 ? (n[1] < -.3 ? .0008 : .0030) : mix(.004, .014, ss(.03, .06, p[1])), d: [0, -.6, -.5] }; });
   for (const s of [-1, 1]) {
@@ -52,7 +52,7 @@ export function* form(grov: number): Steg<{ skin: THREE.BufferGeometry; fur: THR
     // morrhår
     for (let i = 0; i < 6; i++) { const o: V3 = [s * (.017 + i % 2 * .004), .083 + (i % 3) * .004, -.178 + (i >> 1) * .005], d = new THREE.Vector3(s * 1, .25 - (i % 3) * .28, -.15 + (i >> 1) * .38).normalize(), l = .058 + (i % 3) * .012, k: V3 = [.20, .16, .12], w = .0006; const q = (t: number, y: number) => B.vert([o[0] + d.x * l * t, o[1] + d.y * l * t - t * t * .010 + y, o[2] + d.z * l * t], [0, 1, 0], k, [2], [1], 0, [0, 0, 0], 0); const a = q(0, w), b = q(0, -w), c = q(.55, w * .7), e = q(.55, -w * .7), g = q(1, 0); B.tri(a, b, c, false); B.tri(b, e, c, false); B.tri(c, e, g, false); }
   }
-  B.ball([0, .0940, -.1965], [.0066, .0052, .0046], () => [.075, .034, .030], 2, 0, 2);
+  B.ball([0, .0945, -.2015], [.0076, .0060, .0062], () => [.045, .022, .020], 2, 0, 2);
   B.ball([0, .0755, -.1700], [.0070, .0050, .0120], () => [.13, .035, .032], 2, 0, 2);
   for (const s of [-1, 1]) B.ball([s * .0024, .0765, -.1862], [.0023, .0052, .0018], () => [.62, .52, .32], 2, 0, 0, 8, 6);
   B.ball([0, .0700, -.1600], [.0115, .0072, .0210], n => mix3(LJUS, ROST, ss(0, 1, n[1]) * .3), 3, .004);
