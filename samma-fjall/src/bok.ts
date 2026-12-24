@@ -1,4 +1,4 @@
-import { LINES, hort, type Line } from './voice';
+import { LINES, STUM, hort, type Line } from './voice';
 import type { Djur } from './varld';
 import { lasBok, skrivBok } from './spara';
 import { BJORN, EKORRE, UPPSLAG, UTTER, rader, type BjornBild, type EkorrBild, type UtterBild } from './uppslag';
@@ -7,9 +7,9 @@ import { BJORN, EKORRE, UPPSLAG, UTTER, rader, type BjornBild, type EkorrBild, t
    Texten är alltid djurets egna ord, så att bok, röst och FAKTA.md säger samma sak. */
 type Upptackt = readonly [Line, string, string]; // replik, namn, ledtråd innan man har upptäckt den
 export const DJUR: Record<Djur, { namn: string; allt: readonly Upptackt[] }> = {
-  lammel: { namn: 'Lämmel', allt: [['l_mat', 'Mossa och gräs', 'Ät något gott'], ['l_ha', 'Liten men modig', 'Skrik åt räven'], ['l_skugga', 'Skuggan', 'Håll koll på himlen'], ['l_inne', 'Ungarna', 'Spring hem till boet'], ['l_vinter', 'Under snön', 'Lyssna hemma i boet'], ['l_is', 'När snön blir is', 'Stanna kvar i boet']] },
+  lammel: { namn: 'Lämmel', allt: [['l_hor', 'Lämmelns öron', 'Lyssna när gräset prasslar'], ['l_mat', 'Mossa och gräs', 'Ät något gott'], ['l_ha', 'Liten men modig', 'Skrik åt räven'], ['l_skugga', 'Skuggan', 'Håll koll på himlen'], ['l_inne', 'Ungarna', 'Spring hem till boet'], ['l_vinter', 'Under snön', 'Lyssna hemma i boet'], ['l_is', 'När snön blir is', 'Stanna kvar i boet']] },
   rav: { namn: 'Fjällräv', allt: [['r_lyssna', 'Ljud under snön', 'Stå stilla på snön'], ['r_skugga', 'Örnen kommer', 'På vägen hem'], ['r_is', 'Snö och is', 'Ge valparna mat'], ['r_rod', 'Rödräven', 'Titta bort mot heden'], ['r_forr', 'Nästan borta', 'Sitt med valparna'], ['r_inne', 'Lyan', 'Kryp ner i lyan']] },
-  orn: { namn: 'Kungsörn', allt: [['bo', 'Boet', 'Flyg hem till klippan'], ['agg', 'Två ägg', 'Stanna vid boet'], ['ungar', 'Ungarna', 'Lyssna vid boet'], ['ripa', 'Ripan', 'Titta ner på heden'], ['topp', 'Högst upp', 'Landa på Helags'], ['hopp', 'Fridlyst', 'Jaga och flyg hem']] },
+  orn: { namn: 'Kungsörn', allt: [['syn', 'Örnblicken', 'Glid lugnt mot heden'], ['bo', 'Boet', 'Flyg hem till klippan'], ['agg', 'Två ägg', 'Stanna vid boet'], ['ungar', 'Ungarna', 'Lyssna vid boet'], ['ripa', 'Ripan', 'Titta ner på heden'], ['topp', 'Högst upp', 'Landa på Helags'], ['hopp', 'Fridlyst', 'Jaga och flyg hem']] },
 };
 /** Trådarna mellan djuren. De syns först när man har upptäckt dem själv. */
 const TRADAR: readonly { kraver: readonly Line[]; mellan: string; sager: Line; vem: string; tips: string }[] = [
@@ -58,6 +58,7 @@ export class Bok {
     }
     if (this.flik === 'ihop') return this.ihop(sida); const D = SIDOR[this.flik], n = this.antal(this.flik);
     const h = el('h3', '', D.namn), r = el('span', 'raknat', n === D.allt.length ? 'Alla bilder!' : `${n} av ${D.allt.length} bilder`); h.append(r); const g = el('div', 'album');
+    if (D.allt.length % 2) g.classList.add('sinne'); // djurets eget sinne får en bred bild överst
     for (const [k, namn, tips] of D.allt) {
       if (!this.har.has(k)) { const t = el('div', 'foto tomt'); t.append(el('b', '', '?'), el('span', '', tips)); g.append(t); continue; }
       const b = el('button', 'foto'), i = el('img'); i.src = `${bas}bok/${k}.webp`; i.alt = ''; i.width = 480; i.height = 360; b.append(i, el('span', '', namn)); if (this.nya.delete(k)) b.classList.add('ny'); b.onclick = () => this.upp(k, i.src, namn); g.append(b);
@@ -85,7 +86,7 @@ export class Bok {
   private ner() { this.tystna(); $('stort').hidden = true; }
   private las(k: Bild, ruta: HTMLElement, skriv = false) {
     this.tystna(); const egen = k in LINES, [T, ord] = egen ? LINES[k as Line] : rader(k as BjornBild | EkorrBild | UtterBild); let S: HTMLElement[] = []; if (skriv) { ruta.replaceChildren(); S = ord.map(([, t], i) => { const s = el('span', '', (i ? ' ' : '') + t); ruta.append(s); return s; }); }
-    const tyst = this.tyst() || !egen, t0 = performance.now(), a = tyst ? null : new Audio(`${bas}rost/${k}.mp3`); this.ljud = a ?? undefined; let utan = !a; if (a) { a.play().catch(() => { utan = true; }); }
+    const tyst = this.tyst() || !egen || STUM.has(k), t0 = performance.now(), a = tyst ? null : new Audio(`${bas}rost/${k}.mp3`); this.ljud = a ?? undefined; let utan = !a; if (a) { a.play().catch(() => { utan = true; }); }
     const steg = () => { const t = utan ? (performance.now() - t0) / 1000 : a!.currentTime; S.forEach((s, i) => s.classList.toggle('sagt', t >= ord[i][0] - .05)); if (t < T && !(a?.ended)) this.raf = requestAnimationFrame(steg); else for (const s of S) s.classList.add('sagt'); }; steg();
   }
   private tystna() { cancelAnimationFrame(this.raf); this.ljud?.pause(); this.ljud = undefined; }

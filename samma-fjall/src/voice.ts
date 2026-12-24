@@ -22,6 +22,7 @@ export const LINES = {
   hopp: [9.4, [[0, 'Men så blev vi fridlysta.'], [2.4, 'Nu är vi ungefär sjuhundra par i Sverige.'], [5.28, 'Det går att hjälpa oss!'], [7.6, 'Tack för att du flög med mig.']]],
   ut: [6.6, [[0, 'Nu är det din tur.'], [1.42, 'Gå ut och titta, lyssna och smyg.'], [4.75, 'Vilka djur bor nära dig?']]],
   gang: [6.1, [[0, 'Mina vingar är ungefär två meter breda.'], [3.69, 'Men på marken går jag lite vaggande.']]],
+  syn: [6, [[0, 'Mina ögon är mycket skarpare än dina.'], [3.2, 'Titta! Där borta går ripan.']]],
   dyk: [4.9, [[0, 'När jag dyker från skyn kan jag nå nästan tvåhundra kilometer i timmen.']]],
   // slutet: örnen ser hela fjället
   dar: [5.3, [[0, 'Ser du?'], [1.1, 'Där nere bor lämmeln.'], [2.88, 'Och där sover räven med sina valpar.']]],
@@ -59,9 +60,12 @@ export const LINES = {
   l_is: [6.3, [[.1, 'Värre är det när det regnar på vintern.'], [2.72, 'Då fryser snön till is,'], [4.48, 'och vi får svårt att nå maten.']]],
   l_bra: [5.3, [[0, 'Än så länge är vi många.'], [2.16, 'Men vi behöver kalla vintrar med mjuk snö.']]],
   l_slut: [5.6, [[0, 'Jag är minst av oss tre.'], [1.95, 'Men många på fjället behöver mig.'], [4.17, 'Tack för att du sprang med mig!']]],
+  l_hor: [7.6, [[0, 'Vänta. Stå stilla.'], [1.9, 'Hör du?'], [3.2, 'Någon går i gräset!'], [5.2, 'Vänd dig dit det prasslar.']]],
   l_fri: [3, [[0, 'Vill du ut igen?'], [1.4, 'Då håller vi koll på himlen!']]],
 } as const satisfies Record<string, readonly [number, readonly (readonly [number, string])[]]>;
 export type Line = keyof typeof LINES;
+/** Repliker som ännu inte är inlästa. De visas som text, med små ljud från djuret. Ta bort nyckeln när filen finns i public/rost/. */
+export const STUM: ReadonlySet<string> = new Set<Line>(['syn', 'l_hor']);
 /** Naturboken lyssnar här: en replik räknas när större delen av den har hörts. */
 export const hort: { nar: (k: Line) => void } = { nar: () => {} };
 
@@ -70,7 +74,7 @@ export class Voice {
   private buf = new Map<Line, AudioBuffer>(); private src?: AudioBufferSourceNode; private gain?: GainNode; private an?: AnalyserNode; private a = new Float32Array(512); private asked = false; private t0 = 0;
   constructor(private audio: () => { c: AudioContext; out: AudioNode } | null, private say: (s: string) => void, private pick: (k: string) => boolean = k => !/^[rl]_/.test(k)) {}
   private fil = new Map<Line, Promise<ArrayBuffer | null>>();
-  private hamta(k: Line) { let p = this.fil.get(k); if (!p) this.fil.set(k, p = fetch(`${import.meta.env.BASE_URL}rost/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)); return p; }
+  private hamta(k: Line) { if (STUM.has(k)) return Promise.resolve(null); let p = this.fil.get(k); if (!p) this.fil.set(k, p = fetch(`${import.meta.env.BASE_URL}rost/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)); return p; }
   /** Hämtar de första replikerna i förväg, så att hälsningen kommer direkt. */
   forbered(...k: Line[]) { for (const l of k) void this.hamta(l); }
   preload() {

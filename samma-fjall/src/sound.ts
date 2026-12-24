@@ -87,6 +87,11 @@ export class Sound {
     const c = this.live; if (!c) return; const n = 2 + Math.floor(Math.random() * 4), t0 = c.currentTime + .02, p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(this.master); p.connect(this.wet);
     for (let i = 0; i < n; i++) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = t0 + i * (.075 + Math.random() * .03); s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.value = (2300 + Math.random() * 1500) * (.35 + .65 * klart); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .055); s.connect(f).connect(g).connect(p); s.start(t, Math.random() * 2, .07); }
   }
+  /** Någon går i gräset: ett mjukt steg och strån som viker sig. pan -1 vänster, 1 höger */
+  prassel(pan: number, vol: number) {
+    const c = this.live; if (!c) return; const t = c.currentTime + .02, p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(this.master);
+    for (const [f0, f1, v, d, l] of [[210, 90, 1.5, 0, .10], [2900, 1500, .42, .03, .20], [4200, 2100, .26, .13, .24]] as const) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), a = t + d; s.buffer = this.noise; f.type = f0 < 300 ? 'lowpass' : 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(f0 * (.9 + Math.random() * .2), a); f.frequency.exponentialRampToValueAtTime(f1, a + l); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(vol * v, a + .025); g.gain.exponentialRampToValueAtTime(.001, a + l); s.connect(f).connect(g).connect(p); s.start(a, Math.random() * 2, l + .05); }
+  }
   /** Räven försvinner ner i snön. */
   poff() { this.puff(900, 120, .9, .34, 'lowpass'); this.puff(3600, 700, .32, .42); }
   /** Valparna gnyr: små korta toner som glider. */

@@ -26,6 +26,7 @@ Tryck på Spela för att börja (då får mobilen också spela ljud). Dra sedan 
 - `src/eagle.ts` örnens form och vingar, `src/flight.ts` hur den flyger
 - `src/props.ts` klippan, boet, äggen, ungarna och lämlarna på håll (samma form som i `lammel.ts`)
 - `src/ripa.ts` ripans form och vingar
+- `STUM` i `src/voice.ts` är repliker som väntar på inläsning (`syn`, `l_hor`). Lägg filen i `public/rost/`, sätt tiderna i `LINES` och ta bort nyckeln
 - `src/voice.ts` örnens röst och näbbens rörelse. Texterna står där, ljudfilerna i `public/rost/` (en syntetisk röst från ElevenLabs)
 - `src/text.ts` texten på skärmen, som lyser upp ord för ord med rösten (typsnitt: Nunito, SIL OFL)
 - `src/jakt.ts` ripjakten, `src/tankar.ts` bilderna som ritas i skyn när örnen berättar om hoten

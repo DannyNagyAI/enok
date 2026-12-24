@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { brus } from './sound';
 import type { Pose } from './eagle';
-import { Voice, type Line } from './voice';
+import { STUM, Voice, hort, type Line } from './voice';
 import { Fox, form as ravform } from './rav';
 import { Lemming, form } from './lammel';
 import { bild, jamn } from './jamn';
@@ -19,7 +19,7 @@ const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max
 const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), toward = (a: XZ, b: XZ) => Math.atan2(-(b.x - a.x), -(b.z - a.z)), away = (a: XZ, b: XZ) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Det lämmeln gör just nu. */
-type Act = 'vila' | 'ut' | 'mums' | 'vidare' | 'rav' | 'skrik' | 'gras' | 'plock' | 'hem' | 'fly' | 'duck' | 'ner' | 'bo' | 'upp' | 'fri' | 'gomd';
+type Act = 'vila' | 'ut' | 'mums' | 'vidare' | 'lyssna' | 'rav' | 'skrik' | 'gras' | 'plock' | 'hem' | 'fly' | 'duck' | 'ner' | 'bo' | 'upp' | 'fri' | 'gomd';
 
 /** Så långt in i repliken om vinterregnet som isen börjar växa i boet. */
 const IS = 2.7;
@@ -80,9 +80,9 @@ export async function lammel(v: Varld): Promise<Spel> {
   // --- rörelsen
   let slutT = 0, frost = 0, lugn = 0, vagT = 0, vag: P2[] | null = null, framfor: P2 | null = null;
   const control = (dt: number) => {
-    const last = !['ut', 'vidare', 'gras', 'hem', 'fly', 'fri'].includes(act) || act === 'ut' && tA < .3; let ix = last ? 0 : input.x, iy = last ? 0 : input.y, mag = Math.min(1, Math.hypot(ix, iy)); if (mag < .07) mag = 0; idle = mag ? 0 : idle + dt;
+    const last = !['ut', 'vidare', 'gras', 'hem', 'fly', 'fri', 'lyssna'].includes(act) || act === 'ut' && tA < .3; let ix = last ? 0 : input.x, iy = last ? 0 : input.y, mag = Math.min(1, Math.hypot(ix, iy)); if (mag < .07) mag = 0; idle = mag ? 0 : idle + dt;
     if (act === 'ner' || act === 'upp') return; const g = goal(), fly = act === 'fly', fart = fly ? 1.75 : carrying ? 1.15 : 1.25;
-    let want = mag ? cYaw - Math.atan2(ix, iy) : yv, speed = mag ? (mag < .4 ? mix(.12, .5, mag / .4) : mix(.5, fart, (mag - .4) / .6)) : 0; const pl = lx(P);
+    let want = mag ? cYaw - Math.atan2(ix, iy) : yv, speed = mag && act !== 'lyssna' ? (mag < .4 ? mix(.12, .5, mag / .4) : mix(.5, fart, (mag - .4) / .6)) : 0; const pl = lx(P);
     if (g && (vagT -= dt) < 0) { vagT = .12; vag = ang.vag(pl[0], pl[1], g, .24, 16); framfor = vag[Math.min(2, vag.length - 1)]; if (!voice.line && act === 'ut' && idle > 6) idle = 6; } if (!g) { vag = null; framfor = null; }
     // hjälp: benen följer stigen, mer ju längre det dröjer
     if (framfor && g) { const d = ang.langd(...pl, g), a = toward(P, { x: O.x + framfor[0], z: O.z + framfor[1] }), late = Math.max(ss(6, 22, tA), fly ? .55 : 0); if (mag) { const e = turn(a - want); if (Math.abs(e) < 1.9 + late * 1.2) want += e * mix(.55, .97, late) * (d < .25 ? .4 : 1); } else if (fly && missar > 1) { want = a; speed = 1.1; mag = .6; } if (act === 'fri' && !fly && tA < 1) want = mag ? want : yv; }
@@ -103,7 +103,7 @@ export async function lammel(v: Varld): Promise<Spel> {
 
   const story = (dt: number) => {
     voice.update(dt); text.update(dt, voice.line, voice.t); sound.duck(!!voice.line); const V = voice.line; tA += dt; pipT = Math.max(0, pipT - dt); L.mouth = Math.max(voice.mouth * (carrying ? .35 : .95), pipT > .1 ? .8 + .2 * Math.sin(time * 55) : 0); if (pipT <= 0) L.shake = 0; L.look = null; L.sit = 0; L.eat = 0; L.duck = 0; L.lift = 0; L.blund = 0;
-    radd = damp(radd, act === 'fly' || act === 'duck' || act === 'gomd' ? 1 : act === 'rav' ? .8 : inne ? .85 : 0, 3, dt); sound.hush = radd; if (!V && queue.length && (gap -= dt) <= 0) { say(queue.shift()!); gap = .6; }
+    radd = damp(radd, act === 'fly' || act === 'duck' || act === 'gomd' ? 1 : act === 'rav' || act === 'lyssna' ? .8 : inne ? .85 : 0, 3, dt); sound.hush = radd; if (!V && queue.length && (gap -= dt) <= 0) { say(queue.shift()!); gap = .6; }
     const g = goal(), d = g ? ang.langd(...lx(P), g) : 9;
     if (act === 'vila') { L.sit = 1; L.look = camera.position; if (input.open && !told) { if (!sagt) { sagt = true; tA = 0; say('l_hej'); } else if (!V && tA > 1.5) start(); } }
     else if (act === 'ut' || act === 'fri') {
@@ -113,7 +113,9 @@ export async function lammel(v: Varld): Promise<Spel> {
     } else if (act === 'mums') { // sitter upp och äter ur händerna
       L.sit = 1; L.eat = tA > .5 && tA < 4.6 ? 1 : 0; L.look = V && tA > 4.6 ? camera.position : null; chew = ss(4.6, .6, tA); if (L.eat && (gnagT -= dt) < 0) { gnagT = .13; sound.gnag(); }
       if (tA > 5 && !V) { rakna++; sound.chime(rakna); if (visits) { nyMat(); const keep = tA; go('fri'); void keep; } else { go('vidare'); } }
-    } else if (act === 'vidare') { if (d < .75 && hemma) { go('rav'); vel = 0; say('l_rav'); sound.tass(false, 1); const p = lx(P), a = Math.atan2(RAV[1] + .5 - p[1], RAV[0] + .3 - p[0]); w([p[0] + Math.cos(a) * .66, p[1] + Math.sin(a) * .66], tmp); t2.copy(tmp); rav.pos.copy(tmp).add(new THREE.Vector3(Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5)); rav.yaw = toward(rav.pos, P); rav.group.visible = true; ravTill.copy(t2); } }
+    } else if (act === 'vidare') { if (d < .75 && hemma) borjaLyssna(); }
+    else if (act === 'lyssna') { if (V && STUM.has(V) && voice.t < 6.6 && (ordT -= dt) < 0) { ordT = .34; sound.pip(.3); } L.sit = 1; L.look = prassel(dt); const ratt = Math.abs(turn(toward(P, prP) - yv)); if (tA > 8.5) yv += turn(toward(P, prP) - yv) * Math.min(1, dt * 1.6); riktat = tA > 3.4 && ratt < .32 ? riktat + dt : 0;
+      if (riktat > .7) { sound.chime(2); hort.nar('l_hor'); voice.stop(); uL.w = 0; go('rav'); vel = 0; say('l_rav'); sound.tass(false, 1); const p = lx(P), a = prA; w([p[0] + Math.cos(a) * .66, p[1] + Math.sin(a) * .66], tmp); t2.copy(tmp); rav.pos.copy(tmp).add(new THREE.Vector3(Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5)); rav.yaw = toward(rav.pos, P); rav.group.visible = true; ravTill.copy(t2); } }
     else if (act === 'rav' || act === 'skrik') {
       yv += turn(toward(P, rav.pos) - yv) * Math.min(1, dt * 7); L.yaw = yv; rav.head(tmp); L.look = tmp;
       if (act === 'rav') { L.duck = tA < 2.6 ? .9 : .3; if (tA > 11 && !V) { skrik(); go('skrik'); } }
@@ -144,6 +146,18 @@ export async function lammel(v: Varld): Promise<Spel> {
     for (const [i, f] of ungar.entries()) if (inne) { f.look = Math.sin(time * .8 + i * 2) > -.2 ? L.head(t2.clone()) : null; f.blund = !V && Math.sin(time * .23 + i) > .8 ? 1 : 0; f.sit = Math.max(0, Math.sin(time * .9 + i * 1.9)) * .25; f.mouth = Math.max(0, Math.sin(time * 3.1 + i * 2.2) - .82) * 4; if (f.mouth > .3 && Math.random() < dt * 1.5) sound.pip(voice.line ? .2 : .5); f.lit = bo.ljus(f.pos.x); f.update(dt); }
     { const d = Math.hypot(F.x - me.x, F.y - me.y); L.lit = inne ? bo.ljus(P.x) : 1 - .62 * F.w * ss(.95, .35, d); }
   };
+  // --- lämmelns öron: räven hörs i gräset innan den syns. Stråna viker sig där ljudet kommer ifrån
+  const uL = ang.uni.uLjud.value as THREE.Vector4, prP = new THREE.Vector3(); let prA = 0, prT = 0, riktat = 0, ordT = 0;
+  const borjaLyssna = () => {
+    go('lyssna'); vel = 0; riktat = 0; prT = .9; say('l_hor'); const p = lx(P), h = Math.atan2(-Math.cos(yv), -Math.sin(yv)), fri = (a: number) => { let m = 9; for (let r = .4; r < 2.3; r += .1) { const x = p[0] + Math.cos(a) * r, z = p[1] + Math.sin(a) * r; for (const s of ang.sten) m = Math.min(m, Math.hypot(x - s.x, z - s.z) - s.r); if (Math.hypot(x, z) > 6.2) m = 0; } return m; };
+    prA = [1.15, -1.15, .95, -.95, 1.4, -1.4].map(o => h + o).find(a => fri(a) > .28) ?? Math.atan2(RAV[1] + .5 - p[1], RAV[0] + .3 - p[0]);
+  };
+  /** Stegen kommer närmare, ett i taget. */
+  const prassel = (dt: number) => {
+    const l = mix(2.9, 1.9, ss(0, 9, tA)), p = lx(P); w([p[0] + Math.cos(prA) * l, p[1] + Math.sin(prA) * l], prP); prP.y += .12;
+    if ((prT -= dt) < 0) { prT = 1.5; uL.set(prP.x - O.x, prP.z - O.z, .05, 1); const o = turn(toward(P, prP) - cYaw); sound.prassel(-Math.sin(o) * .9, mix(.30, .5, ss(0, 9, tA))); }
+    uL.z += dt * 2.3; uL.w = (calm.matches ? .35 : 1) * ss(3.4, 2.2, uL.z); return prP;
+  };
   const S1 = (m: THREE.Matrix4, k = 1) => { const s = 1 / L.size * k; m.scale(t2.set(s, s, s)); }, inat = () => (P.x - Hw[hal].x) * HAL[hal].ut[0] + (P.z - Hw[hal].z) * HAL[hal].ut[1], facing = () => inat() < .08; const ravTill = new THREE.Vector3(); let buntLigger = false;
   L.onStep = () => { if (inne) return; sound.tass(false, .1 + vel * .3); };
 
@@ -154,6 +168,7 @@ export async function lammel(v: Varld): Promise<Spel> {
     const k = tall ? 1.25 : 1, V = voice.line;
     if (inne) { const [bx, bz] = bo.skal, nar = V && V !== 'l_inne'; bo.put(sp, nar ? .115 : .135, nar ? .125 : .135, nar ? .085 : .115); bo.put(sl, bx + (nar ? .030 : .020), bz - .03, tall ? .050 : .036); if (nar) sl.lerp(L.head(tmp), .35); sf = tall ? 62 : 50; return nar ? 'prat' : 'bo'; }
     if (act === 'vila') { om(yv + .42 + orbit, .36 * k, .070, tall ? .040 : .050); sf = 46; return 'vila'; }
+    if (act === 'lyssna' && tA < 1.8) { om(yv + .62, .40 * k, .062, tall ? .046 : .054); sf = 42; return 'oron'; } // ansiktet, när den stannar och lyssnar
     if (act === 'mums' || act === 'plock') { om(yv + .80 + orbit, .38 * k, .066, tall ? .048 : .056); sf = 44; return 'ansikte'; }
     if (act === 'rav' || act === 'skrik') { if (act === 'skrik' && skrek === 2) { om(yv + .55, .30 * k, .055, .045); sf = 46; return 'ha'; } const a = toward(P, rav.pos) + (tall ? .16 : .42); sp.set(P.x + Math.sin(a) * .34 * k, P.y + .055, P.z + Math.cos(a) * .34 * k); rav.head(sl); sl.lerp(tmp.copy(P).setY(P.y + .05), tall ? .36 : .42); sf = tall ? 62 : 52; return 'rav'; }
     if (act === 'duck') { om(E.a + .35, .40 * k, .050, tall ? .20 : .15); sf = tall ? 74 : 66; return 'duck'; }
@@ -163,9 +178,9 @@ export async function lammel(v: Varld): Promise<Spel> {
   };
   const cam = (dt: number, snap0 = false) => {
     const snap = snap0 || hopp; hopp = false; const tall = camera.aspect < 1, soft = calm.matches, K = snap ? 1e6 : 1, fly = act === 'fly', fart = Math.min(1, vel / 1.5); orbit = soft ? 0 : Math.sin(time * .17) * .16;
-    const g = goal(), back = Math.abs(turn(yv - cYaw)), sikte = vel < .08 && framfor && g ? toward(P, { x: O.x + framfor[0], z: O.z + framfor[1] }) : yv; if (act !== 'duck') cYaw += turn(sikte - cYaw) * (1 - Math.exp(-(vel > .05 ? mix(1.4, 3.1, fart) * (back > 2.2 ? .35 : 1) : .9) * K * dt));
-    cd = damp(cd, (.29 + fart * .07) * (tall ? 1.12 : 1), 3 * K, dt); ch = damp(ch, fly ? .135 : .165, 2 * K, dt); gr = damp(gr, P.y, 10 * K, dt); const sd = .155 * (1 - fart * .15); /* lite från sidan, så att huvudet syns */ cp.set(P.x + Math.sin(cYaw) * cd + Math.cos(cYaw) * sd, 0, P.z + Math.cos(cYaw) * cd - Math.sin(cYaw) * sd); cp.y = gr + ch; lk.set(P.x - Math.sin(cYaw) * .30, gr + (tall ? .045 : .062) + (fly ? .035 : 0), P.z - Math.cos(cYaw) * .30); let Fv = (tall ? 66 : 56) + (soft ? 0 : fart * 7 + (fly ? 5 : 0));
-    const key = shot(tall); if (key) { cp.copy(sp); lk.copy(sl); Fv = sf * (tall ? 1.1 : 1); } if (key !== key0 || snap) { const j = snap || soft || camera.position.distanceTo(cp) > 1.6 || key === 'ha' || key === 'duck'; if (j) { eye.copy(cp); at.copy(lk); fov = Fv; } key0 = key; ease = j ? 1 : 0; }
+    const g = goal(), back = Math.abs(turn(yv - cYaw)), sikte = vel < .08 && framfor && g ? toward(P, { x: O.x + framfor[0], z: O.z + framfor[1] }) : yv; if (act !== 'duck') cYaw += turn(sikte - cYaw) * (1 - Math.exp(-(act === 'lyssna' ? 2.2 : vel > .05 ? mix(1.4, 3.1, fart) * (back > 2.2 ? .35 : 1) : .9) * K * dt));
+    const hor = act === 'lyssna'; cd = damp(cd, (hor ? .46 : .29 + fart * .07) * (tall ? 1.12 : 1), 3 * K, dt); ch = damp(ch, fly ? .135 : hor ? .235 : .165, 2 * K, dt); gr = damp(gr, P.y, 10 * K, dt); const sd = hor ? .05 : .155 * (1 - fart * .15); /* lite från sidan, så att huvudet syns */ cp.set(P.x + Math.sin(cYaw) * cd + Math.cos(cYaw) * sd, 0, P.z + Math.cos(cYaw) * cd - Math.sin(cYaw) * sd); cp.y = gr + ch; lk.set(P.x - Math.sin(cYaw) * .30, gr + (tall ? .045 : .062) + (fly ? .035 : 0), P.z - Math.cos(cYaw) * .30); let Fv = (tall ? 66 : 56) + (soft ? 0 : fart * 7 + (fly ? 5 : 0));
+    const key = shot(tall); if (key) { cp.copy(sp); lk.copy(sl); Fv = sf * (tall ? 1.1 : 1); } if (key !== key0 || snap) { const j = snap || soft || camera.position.distanceTo(cp) > 1.6 || key === 'ha' || key === 'duck' || key === 'oron' || key0 === 'oron'; if (j) { eye.copy(cp); at.copy(lk); fov = Fv; } key0 = key; ease = j ? 1 : 0; }
     ease = Math.min(1, ease + dt * 1.1); const k = snap ? 1 : 1 - Math.exp(-(key ? mix(2.6, 6, ease) : mix(3, 17, ease * ease)) * dt); if (!key) { tmp.copy(P).sub(base); eye.add(tmp); at.add(tmp); } base.copy(P); eye.lerp(cp, k); at.lerp(lk, k); fov = damp(fov, Fv, 3 * K, dt);
     if (!key && !inne) { const x = eye.x - P.x, z = eye.z - P.z, d = Math.hypot(x, z); if (d < .24 && d > 1e-4) { eye.x += x / d * (.24 - d); eye.z += z / d * (.24 - d); } } // svänger runt djuret, aldrig genom det
     if (!inne) { const f = ang.mark(eye.x, eye.z) + .035; if (eye.y < f) eye.y = f; for (const s of ang.sten) { const x = eye.x - O.x - s.x, z = eye.z - O.z - s.z, d = Math.hypot(x, z), m = s.r + .05; if (d < m && d > 1e-4) { eye.x += x / d * (m - d); eye.z += z / d * (m - d); } } }

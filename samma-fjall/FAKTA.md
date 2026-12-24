@@ -14,6 +14,7 @@ Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23.
 | I luften är örnen nästan tyst | Ger sällan ifrån sig ljud | Naturhistoriska riksmuseet |
 
 - Örnens blick, den runda linsen i jakten: "en del stora örnar och gamar" har dubbelt så skarp syn som människor. [Lunds universitet](https://www.naturvetenskap.lu.se/artikel/falken-ser-bytet-tydligt-i-over-350-kmh). Kungsörnen nämns inte själv där, så vi säger "en del stora örnar". Mätt på en nära släkting, kilstjärtsörn: 132 till 143 linjepar per grad. [Reymond 1985](https://pubmed.ncbi.nlm.nih.gov/4090282/). Det vanliga påståendet "åtta gånger skarpare" har vi inte hittat stöd för. Linsen i spelet förstorar mycket mer än så, för att det ska synas på en liten skärm.
+- "Mina ögon är mycket skarpare än dina": kungsörnar har "bland de skarpaste" ögonen av alla djur och ser "flerdubbelt så bra som vi människor". [Skånes Djurpark](https://www.skanesdjurpark.se/djur/kungsorn). Källorna är inte överens om hur många gånger bättre, så örnen säger ingen siffra.
 
 ## Boet och örnens berättelse (steg 1b)
 
@@ -83,6 +84,7 @@ Bra att veta inför steg 2 och 3:
 |---|---|---|
 | Storlek och färg | Kroppen 130–155 mm, svans 15–19 mm. Svart på hjässa och nacke, gulbrun till orangegul, ljus undertill | [SLU Artdatabanken](https://artfakta.se/taxa/206021/information) |
 | "Kom, vi springer på mina stigar!" | Gör gångar i gräset, under stenar och i mossan | SLU Artdatabanken |
+| "Hör du? Någon går i gräset!" Lämmeln stannar, reser sig och lyssnar, och hör räven innan den syns | Sorkar och lämlar har välutvecklade sinnen, som lukt och hörsel. **Bara engelsk källa.** Vågen i gräset är vårt sätt att visa ljudet. Att marken skulle darra har vi inte hittat stöd för, så det är inte med | [Animal Diversity Web](https://animaldiversity.org/accounts/Lemmus_lemmus/) |
 | "Mossa och gräs, det äter jag mest" | Äter mest mossa, starr och gräs | SLU Artdatabanken |
 | "Jag är liten, men jag låter mycket" | Mer högljudd och aggressiv än andra gnagare, och står på sig mot rovdjur och vandrare | SLU Artdatabanken |
 | "Här är mjukt gräs. Det tar vi med hem till boet" | Stora, bollformade bon av gräs och mossa | SLU Artdatabanken |

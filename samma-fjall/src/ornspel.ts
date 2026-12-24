@@ -157,12 +157,12 @@ export async function orn(v: Varld): Promise<Spel> {
   // --- örnens ögon: när den glider lugnt mot heden öppnas blicken, och man ser ripan gå där långt borta. Hjälper också till att hålla kursen
   let syn = 0, lugn = 0, ryck = 0, sag = false; const lins = await v.en('lins', () => new Lins(r)), sy = new THREE.Vector3(), sm = new THREE.Vector3();
   const ogon = (dt: number, ix: number) => {
-    const C = hunt.center, dx = C.x - fl.pos.x, dz = C.z - fl.pos.z, d = Math.hypot(dx, dz), off = Math.abs(turn(Math.atan2(-dx, -dz) - fl.yaw)), kan = act === 3 && hunt.state === 'mark' && fl.mode === 'luft' && !voice.line && d < 720 && d > 95 && off < (syn > .3 ? .8 : .5);
+    const C = hunt.center, dx = C.x - fl.pos.x, dz = C.z - fl.pos.z, d = Math.hypot(dx, dz), off = Math.abs(turn(Math.atan2(-dx, -dz) - fl.yaw)), kan = act === 3 && hunt.state === 'mark' && fl.mode === 'luft' && (!voice.line || voice.line === 'syn') && d < 720 && d > 95 && off < (syn > .3 ? .8 : .5);
     ryck = Math.abs(ix) > .8 ? ryck + dt : 0; lugn = kan && ryck < 1 ? lugn + dt : 0; const pa = lugn > .5; if (pa && !sag) { sag = true; sound.chime(4); } if (!pa && syn < .05) { sag = false; if (!syn) lins.slut(); }
-    syn = damp(syn, pa ? 1 : 0, calm.matches ? 60 : pa ? 4 : 6, dt); if (syn < .01 && !pa) syn = 0;
+    syn = damp(syn, pa ? 1 : 0, calm.matches ? 60 : pa ? 4 : 6, dt); if (syn < .01 && !pa) syn = 0; if (syn > .9 && !berattat && !voice.line) { berattat = true; voice.play('syn'); }
     if (syn > 0) { let b = home.grouse[0], n = 1e9; for (const w of home.grouse) { const q = Math.hypot(w.x - C.x, w.z - C.z) - (w === sedd ? 2.5 : 0); if (q < n) { n = q; b = w; } } sedd = b; sm.copy(b.mesh.position); lins.sikta(dt, fl.pos, sm, (x, z) => land.ground(x, z)); }
   };
-  let sedd = home.grouse[0];
+  let sedd = home.grouse[0], berattat = false;
   const blick = () => {
     const w = innerWidth, h = innerHeight, R = Math.min(118, w * .27, h * .2), k = syn * syn * (3 - 2 * syn); sy.copy(sedd.mesh.position).project(camera); const bak = sy.z > 1, x = w / 2 + (bak ? 0 : Math.max(-.35, Math.min(.35, sy.x * .5)) * w * .5), y = Math.max(74, h * .1) + R;
     lins.visa(r, x, y, R * (.55 + .45 * k), k, bak ? x : (sy.x * .5 + .5) * w, bak ? y : Math.max(y, (.5 - sy.y * .5) * h));

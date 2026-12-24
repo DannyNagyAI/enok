@@ -55,16 +55,18 @@ export const LAMMEL = {
   plats: 'Lämmeln i spelet bor vid Helags i Härjedalen.',
   prova: { namn: 'Akta skuggan!', text: ['En är örn. Alla andra är lämlar som äter gräs på golvet. En kudde eller en matta är hålet.', 'När örnen ropar ”skugga!” springer alla hem. Hinner du?'] },
   vuxen: {
-    kort: 'Barnet är en lämmel: äter mossa, skriker åt räven, håller koll på himlen och springer hem till ungarna. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Låt någon annan hålla utkik efter skuggan.',
+    kort: 'Barnet är en lämmel: äter mossa, skriker åt räven, lyssnar efter steg i gräset, håller koll på himlen och springer hem till ungarna. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Låt någon annan hålla utkik efter skuggan.',
     fragor: [
+      ['Hur kan lämmeln veta att räven kommer innan den syns?', 'Den hör den. Lämlar har bra hörsel. Vad kan du höra, fast du inte ser det?'],
       ['Varför är lämmeln viktig, fast den är så liten?', 'Många äter den. År med gott om lämlar får både räven och örnen fler ungar.'],
       ['Hur kan snön vara bra för ett så litet djur?', 'Under den gräver lämmeln gångar, äter och får ungar. Men om det regnar på vintern blir snön till is, och då är maten svår att nå.'],
       ['Vad gör lämmeln när den möter någon mycket större?', 'Den skriker och står på sig, även mot vandrare. Möter du en, titta på håll och låt den vara.'],
     ] as const,
-    enkelt: 'Riktiga lämlar är mest vakna på natten, men syns på dagen när de är många. Och isen som växer inne i boet är en bild av vad som händer i snön ovanför.',
+    enkelt: 'Riktiga lämlar är mest vakna på natten, men syns på dagen när de är många. Ljud syns inte på riktigt, vågen i gräset är vårt sätt att visa var det kommer ifrån. Och isen som växer inne i boet är en bild av vad som händer i snön ovanför.',
     skola: SKOLA,
     kallor: [
       ['SLU Artdatabanken: fjällämmel', 'https://artfakta.se/taxa/206021/information'],
+      ['Animal Diversity Web: lämmelns hörsel (på engelska)', 'https://animaldiversity.org/accounts/Lemmus_lemmus/'],
       ['SVT: lämmelår bra för fjällräven', 'https://www.svt.se/nyheter/lokalt/vasterbotten/lammelar-bra-for-fjallraven'],
       ['Felles Fjellrev: vinterregn och is', 'https://www.fellesfjellrev.se/om-fjallraven/'],
     ] as const,
@@ -77,7 +79,7 @@ export const ORN = {
   vuxen: {
     kort: 'Barnet är en kungsörn: flyger hem till boet, landar på Helags, jagar ripa och får höra vad som hotar. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Turas om att flyga.',
     fragor: [
-      ['Kan du se en fågel på andra sidan sjön? Kan örnen?', 'En del stora örnar ser ungefär dubbelt så skarpt som vi. Därför kan de hitta mat på långt håll.'],
+      ['Kan du se en fågel på andra sidan sjön? Kan örnen?', 'Örnens ögon är mycket skarpare än våra, bland de skarpaste som finns. Därför kan den hitta mat på långt håll.'],
       ['Hur kan örnen flyga så länge utan att flaxa?', 'Den glider. När varm luft stiger längs berget följer örnen med uppåt.'],
       ['Vad är farligast för en örn?', 'Oftast något som människor gör, som tåg, bilar och kraftledningar. Forskare undersökte 503 döda kungsörnar. Minst 72 procent hade dött av sådant.'],
       ['Vad betyder fridlyst?', 'Att djuret är skyddat, så att man inte får jaga det. Kungsörnen fridlystes 1924, när det fanns få kvar. Nu är de ungefär 700 par i Sverige.'],
@@ -86,6 +88,7 @@ export const ORN = {
     skola: SKOLA,
     kallor: [
       ['Naturhistoriska riksmuseet: kungsörn', 'https://www.nrm.se/fakta-om-naturen/djur/faglar/kungsorn'],
+      ['Skånes Djurpark: kungsörnens ögon', 'https://www.skanesdjurpark.se/djur/kungsorn'],
       ['Lunds universitet: rovfåglars syn', 'https://www.naturvetenskap.lu.se/artikel/falken-ser-bytet-tydligt-i-over-350-kmh'],
       ['Kungsörn Sverige: fakta om kungsörnen', 'http://www.kungsorn.se/styled/index.html'],
       ['Sveriges Radio: vad kungsörnar dör av', 'https://www.sverigesradio.se/artikel/5214859'],
