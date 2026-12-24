@@ -149,6 +149,14 @@ Det här ligger bakom utseende och rörelser:
 - Boet sitter oftast intill stammen, 6 till 10 meter upp, mest i granar, och är cirka 30 cm brett. Ytterst torra grenar, innanför barkstrimlor, mossa, lav och torrt gräs. [Naturhistoriska riksmuseet](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/gnagare/ekorre)
 - Nötter göms en eller två i taget i marken, inte i boet. Därför samlar man material till boet i spelet, inte mat. Samma källa.
 
+Mården, som jagar ekorren efter att boet är klart:
+
+- Skogsmård: kropp 36 till 56 cm, svans 17 till 28 cm, 0,5 till 2,2 kilo. Varmt brun till mörkbrun, mörkare ben, stor blekgul till orangegul fläck över strupe och bringa, ganska stora runda öron, mörk nos. [Artfakta, SLU Artdatabanken](https://artfakta.se/taxa/206033)
+- "Mården väger mycket mer än jag." Räknat på vikterna ovan: ekorren väger 250 till 350 gram.
+- Den klättrar skickligt och äter mest smågnagare, men också ekorrar, harar och skogsfåglar. På hösten äter den blåbär och andra bär. Artfakta, samma sida. Nästan lika duktig som ekorren på att klättra och kasta sig mellan trädkronor. [Sydved](https://www.sydved.se/aktuellt/inspiration/djur-och-natur/skogsmarden-trivs-bast-i-gammal-skog)
+- Ekorren varnar genom att stampa med alla fötterna mot barken och rycka med svansen. Det hörs upp till 100 meter. Naturhistoriska riksmuseet, samma sida som ovan.
+- Förenklat: att en gren viker sig för mården är vår egen slutsats av vikterna, ingen källa beskriver just det. Mården är mest vaken på natten, men kan ses på dagen. Här tar den aldrig ekorren.
+
 Förenklingar: ett bo byggs av sex saker på ett par minuter, grenarna som visas som förslag leder alltid mot nästa sak eller hem, ekorren landar nästan alltid, hoppen är långsammare än i verkligheten, och ett fall i mossan gör aldrig ont. Gläntan är påhittad. Språnget från granens topp är längre än ett riktigt ekorrhopp, det är ett lekfullt slut.
 
 Utsikten från toppen är räknad ur samma höjddata som fjällspelet, från en punkt knappt en mil öster om Helags. Höjden är förstärkt 1,8 gånger för att fjället ska synas på en liten skärm, och skogen runt om är målad.

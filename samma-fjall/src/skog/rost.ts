@@ -14,6 +14,10 @@ const ORD = {
   e_topp: [0, [[0, 'Oj! Titta, hela skogen!'], [0, 'Och långt där borta ligger fjället.'], [0, 'Där bor lämmeln, räven och örnen.']]],
   e_orn: [0, [[0, 'Ser du? Där flyger den.'], [0, 'Nu sitter vi alldeles stilla.']]],
   e_slut: [0, [[0, 'Nästa gång du är i skogen, titta upp i granarna.'], [0, 'Kanske ser du ett bo!'], [0, 'Kom, nu hoppar vi!']]],
+  m_se: [0, [[0, 'Sch! Ser du? En mård!'], [0, 'Tryck, så stampar jag och varnar de andra!']]],
+  m_spring: [0, [[0, 'Nu hör hela skogen. Spring!']]],
+  m_tunn: [0, [[0, 'Puh! Mården väger mycket mer än jag.'], [0, 'Tunna grenar är min bästa gömma.']]],
+  m_bar: [0, [[0, 'Mården måste också äta.'], [0, 'På hösten tycker den om blåbär. Titta, där går den!']]],
 } as const;
 export type Replik = keyof typeof ORD;
 type Fras = { a: number; b: number; s: string };
