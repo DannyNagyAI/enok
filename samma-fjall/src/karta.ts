@@ -60,7 +60,7 @@ export class Karta {
   private framsteg() { const v = this.kort.querySelector('.vart')!; v.replaceChildren(); for (const d of Object.keys(DJUR) as Djur[]) { const n = this.bok.antal(d), i = foto(`kort-${d}`, 200, 200), h = el('span'); i.alt = `${DJUR[d].namn}, ${n} av ${DJUR[d].allt.length} bilder`; h.style.setProperty('--n', String(n / DJUR[d].allt.length)); h.append(i); v.append(h); } }
   /** Kartan öppnas genom att blicken stiger rakt upp från platsen, tills man ser hela landet. */
   visa() {
-    this.bygg(); this.framsteg(); const h = location.hash.slice(1), forsta = !this.sett; this.sett = true; this.oppen = true; this.rot.inert = false; this.rot.classList.remove('bort', 'in'); this.valj(forsta && PLATSER[h]?.sida ? h : 'fjall', false);
+    this.bygg(); this.framsteg(); const h = location.hash.slice(1).replace('-bok', ''), forsta = !this.sett; this.sett = true; this.oppen = true; this.rot.inert = false; this.rot.classList.remove('bort', 'in'); this.valj(forsta && PLATSER[h]?.sida ? h : 'fjall', false);
     if (!this.still) this.kamera(7, true); document.body.classList.remove('hero'); document.body.classList.add('karta'); this.kamera(undefined, this.still); this.till(this.vald, true);
   }
   /** Kartan kommer närmare, tills man är framme på platsen. */

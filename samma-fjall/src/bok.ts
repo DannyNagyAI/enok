@@ -1,5 +1,7 @@
 import { LINES, hort, type Line } from './voice';
 import type { Djur } from './varld';
+import { lasBok, skrivBok } from './spara';
+import { BJORN, rader, type BjornBild } from './uppslag';
 
 /* Naturboken: allt man har upptäckt som djur, sparat på den egna enheten. Boken fylls i tysthet medan man spelar.
    Texten är alltid djurets egna ord, så att bok, röst och FAKTA.md säger samma sak. */
@@ -15,49 +17,60 @@ const TRADAR: readonly { kraver: readonly Line[]; mellan: string; sager: Line; v
   { kraver: ['lammel'], mellan: 'M150 250 L250 50', sager: 'lammel', vem: 'Lämmel och kungsörn', tips: 'Var kungsörn och lyssna vid boet' },
   { kraver: ['r_skugga'], mellan: 'M50 50 L250 50', sager: 'r_skugga', vem: 'Kungsörn och fjällräv', tips: 'Var fjällräv och spring hem med maten' },
 ];
-const ALLA = new Set<Line>([...Object.values(DJUR).flatMap(d => d.allt.map(u => u[0])), ...TRADAR.flatMap(t => t.kraver)]);
-const NYCKEL = 'wilda-bok', $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, bas = import.meta.env.BASE_URL;
+type Bild = Line | BjornBild; type Sida = Djur | 'bjorn'; const SIDOR: Record<Sida, { namn: string; allt: readonly (readonly [Bild, string, string])[] }> = { ...DJUR, bjorn: BJORN };
+const ALLA = new Set<Bild>([...BJORN.allt.map(u => u[0]), ...Object.values(DJUR).flatMap(d => d.allt.map(u => u[0])), ...TRADAR.flatMap(t => t.kraver)]);
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, bas = import.meta.env.BASE_URL;
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, klass = '', text = '') => { const e = document.createElement(t); if (klass) e.className = klass; if (text) e.textContent = text; return e; };
 
 export class Bok {
-  oppen = false; private har = new Set<Line>(); private nya = new Set<Line>(); private flik: Djur | 'ihop' = 'lammel'; private ljud?: HTMLAudioElement; private raf = 0; private ruta = $<HTMLDialogElement>('bok');
+  oppen = false; private har = new Set<Bild>(); private nya = new Set<Bild>(); private ovriga: string[] = []; private flik: Sida | 'ihop' = 'lammel'; private ljud?: HTMLAudioElement; private raf = 0; private ruta = $<HTMLDialogElement>('bok');
   constructor(private tyst: () => boolean, private lage: (oppen: boolean) => void) {
-    try { const s = JSON.parse(localStorage.getItem(NYCKEL) ?? '{}') as { har?: Line[]; nya?: Line[] }; for (const k of s.har ?? []) if (ALLA.has(k)) this.har.add(k); for (const k of s.nya ?? []) if (this.har.has(k)) this.nya.add(k); } catch { /* får inte sparas */ }
+    this.hamta();
     hort.nar = k => { if (!ALLA.has(k) || this.har.has(k)) return; this.har.add(k); this.nya.add(k); this.spara(); };
     for (const b of document.querySelectorAll<HTMLButtonElement>('.tillbok')) b.onclick = () => this.visa();
+    addEventListener('pageshow', e => { if (e.persisted) this.hamta(); });
     this.ruta.addEventListener('close', () => { this.tystna(); this.oppen = false; this.marke(); this.lage(false); });
     this.ruta.addEventListener('cancel', e => { if (!$('stort').hidden) { e.preventDefault(); this.ner(); } });
     $('stort').onclick = () => this.ner();
-    const tom = $('tom'), fraga = 'Töm naturboken'; let saker = 0; tom.onclick = () => { clearTimeout(saker); if (tom.textContent === fraga) { tom.textContent = 'Säker? Tryck en gång till'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 4000); return; } this.har.clear(); this.nya.clear(); this.spara(); tom.textContent = 'Boken är tom'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 2500); };
-    this.marke();
+    const tom = $('tom'), fraga = 'Töm naturboken'; let saker = 0; tom.onclick = () => { clearTimeout(saker); if (tom.textContent === fraga) { tom.textContent = 'Säker? Tryck en gång till'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 4000); return; } this.har.clear(); this.nya.clear(); this.ovriga = []; this.spara(); tom.textContent = 'Boken är tom'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 2500); };
   }
   /** Hur många bilder man har av ett djur. */
-  antal(d: Djur) { return DJUR[d].allt.filter(u => this.har.has(u[0])).length; }
-  private spara() { try { localStorage.setItem(NYCKEL, JSON.stringify({ har: [...this.har], nya: [...this.nya] })); } catch { /* får inte sparas */ } this.marke(); }
+  antal(d: Sida) { return SIDOR[d].allt.filter(u => this.har.has(u[0])).length; }
+  private spara() { skrivBok([...this.ovriga, ...this.har], this.nya); this.marke(); }
+  /** Platserna med egen sida kan ha skrivit i boken sedan sist. */
+  hamta() { const { har, nya } = lasBok(), kand = (k: string): k is Bild => ALLA.has(k as Bild); this.har = new Set(har.filter(kand)); this.ovriga = har.filter(k => !kand(k)); this.nya = new Set(nya.filter(kand).filter(k => this.har.has(k))); this.marke(); }
   private marke() {
     const n = this.nya.size; for (const i of document.querySelectorAll<HTMLElement>('.tillbok i')) { i.hidden = !n; i.textContent = String(n); }
     for (const b of document.querySelectorAll('.rund.tillbok')) b.setAttribute('aria-label', n ? `Min naturbok, ${n} nya` : 'Min naturbok');
     const v = document.querySelector<HTMLElement>('.tillbok.nytt')!; v.hidden = !n; v.lastElementChild!.textContent = n === 1 ? 'En ny bild i din naturbok' : `${n} nya bilder i din naturbok`;
   }
   /** Öppnar på sidan där det har hänt något nytt. */
-  visa() {
-    if (this.oppen) return; const ny = (Object.keys(DJUR) as Djur[]).find(d => DJUR[d].allt.some(u => this.nya.has(u[0]))); if (ny) this.flik = ny; else if (this.nya.size) this.flik = 'ihop';
+  visa(sida?: Sida) {
+    if (this.oppen) return; this.hamta(); const ny = (Object.keys(SIDOR) as Sida[]).find(d => SIDOR[d].allt.some(u => this.nya.has(u[0]))); if (sida) this.flik = sida; else if (ny) this.flik = ny; else if (this.nya.size) this.flik = 'ihop';
     this.oppen = true; this.lage(true); this.ner(); this.rita(); this.ruta.showModal();
   }
   private rita() {
     const nav = $('flikar'), sida = $('sida'); nav.replaceChildren(); sida.replaceChildren(); sida.scrollTop = 0; sida.className = this.flik;
-    for (const d of [...Object.keys(DJUR), 'ihop'] as (Djur | 'ihop')[]) {
-      const b = el('button', d); b.setAttribute('aria-current', String(d === this.flik)); if (d === 'ihop') { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17 6 7h12z"/><circle class="fyll" cx="12" cy="18" r="3"/><circle class="fyll" cx="6" cy="6.500" r="3"/><circle class="fyll" cx="18" cy="6.500" r="3"/></svg>'; b.setAttribute('aria-label', 'Så hänger vi ihop'); } else { const i = el('img'); i.src = `${bas}kort-${d}.webp`; i.alt = DJUR[d].namn; b.append(i); }
-      const nytt = d === 'ihop' ? TRADAR.some(t => t.kraver.some(k => this.nya.has(k) && !Object.values(DJUR).some(x => x.allt.some(u => u[0] === k)))) : DJUR[d].allt.some(u => this.nya.has(u[0])); b.classList.toggle('ny', nytt && d !== this.flik);
+    for (const d of [...Object.keys(SIDOR), 'ihop'] as (Sida | 'ihop')[]) {
+      const b = el('button', d); b.setAttribute('aria-current', String(d === this.flik)); if (d === 'ihop') { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17 6 7h12z"/><circle class="fyll" cx="12" cy="18" r="3"/><circle class="fyll" cx="6" cy="6.500" r="3"/><circle class="fyll" cx="18" cy="6.500" r="3"/></svg>'; b.setAttribute('aria-label', 'Så hänger vi ihop'); } else { const i = el('img'); i.src = `${bas}kort-${d}.webp`; i.alt = SIDOR[d].namn; b.append(i); }
+      const nytt = d === 'ihop' ? TRADAR.some(t => t.kraver.some(k => this.nya.has(k) && !Object.values(DJUR).some(x => x.allt.some(u => u[0] === k)))) : SIDOR[d].allt.some(u => this.nya.has(u[0])); b.classList.toggle('ny', nytt && d !== this.flik);
       b.onclick = () => { this.flik = d; this.rita(); nav.querySelector<HTMLElement>('[aria-current=true]')?.focus({ preventScroll: true }); }; nav.append(b);
     }
-    if (this.flik === 'ihop') return this.ihop(sida); const D = DJUR[this.flik], n = this.antal(this.flik);
+    if (this.flik === 'ihop') return this.ihop(sida); const D = SIDOR[this.flik], n = this.antal(this.flik);
     const h = el('h3', '', D.namn), r = el('span', 'raknat', n === D.allt.length ? 'Alla bilder!' : `${n} av ${D.allt.length} bilder`); h.append(r); const g = el('div', 'album');
     for (const [k, namn, tips] of D.allt) {
       if (!this.har.has(k)) { const t = el('div', 'foto tomt'); t.append(el('b', '', '?'), el('span', '', tips)); g.append(t); continue; }
       const b = el('button', 'foto'), i = el('img'); i.src = `${bas}bok/${k}.webp`; i.alt = ''; i.width = 480; i.height = 360; b.append(i, el('span', '', namn)); if (this.nya.delete(k)) b.classList.add('ny'); b.onclick = () => this.upp(k, i.src, namn); g.append(b);
     }
-    sida.append(h, g); this.spara();
+    sida.append(h, g); if (this.flik === 'bjorn') this.uppslag(sida); this.spara();
+  }
+  /** Något att prova på riktigt, och delen för vuxna. Den är stängd tills någon öppnar den, så att barnets sida förblir barnets. */
+  private uppslag(sida: HTMLElement) {
+    const { prova, vuxen: V, plats } = BJORN, lank = (t: string, u: string) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
+    const p = el('section', 'prova'), pi = el('img'); pi.src = `${bas}kort-bjorn.webp`; pi.alt = ''; p.append(pi); const pt = el('div'); pt.append(el('h4', '', prova.namn), ...prova.text.map(t => el('p', '', t))); p.append(pt);
+    const d = el('details', 'vuxen'), f = el('ol'); for (const [q, s] of V.fragor) { const l = el('li'); l.append(el('b', '', q), el('p', '', s)); f.append(l); } const k = el('ul'); for (const [t, u] of V.kallor) { const l = el('li'); l.append(lank(t, u)); k.append(l); }
+    const sk = el('p', '', V.skola[0] + ' '); sk.append(lank(V.skola[1], V.skola[2])); d.append(el('summary', '', 'För dig som är vuxen'), el('p', '', `${V.kort} ${plats}`), el('h4', '', 'Prata om efteråt'), f, el('h4', '', 'Det här har vi förenklat'), el('p', '', V.enkelt), el('h4', '', 'I skolan'), sk, el('h4', '', 'Härifrån kommer fakta'), k);
+    d.addEventListener('toggle', () => { if (d.open) d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); sida.append(p, d);
   }
   /** Så hänger djuren ihop: tre bilder och trådarna mellan dem. */
   private ihop(sida: HTMLElement) {
@@ -68,11 +81,11 @@ export class Bok {
     sida.append(h, v, l); this.spara();
   }
   /** Bilden kommer närmare och djuret berättar igen. */
-  private upp(k: Line, src: string, namn: string) { const s = $('stort'), i = s.querySelector('img')!; i.src = src; i.alt = namn; s.hidden = false; s.querySelector('button')!.focus({ preventScroll: true }); this.las(k, s.querySelector('p')!, true); }
+  private upp(k: Bild, src: string, namn: string) { const s = $('stort'), i = s.querySelector('img')!; i.src = src; i.alt = namn; s.hidden = false; s.querySelector('button')!.focus({ preventScroll: true }); this.las(k, s.querySelector('p')!, true); }
   private ner() { this.tystna(); $('stort').hidden = true; }
-  private las(k: Line, ruta: HTMLElement, skriv = false) {
-    this.tystna(); const [T, ord] = LINES[k]; let S: HTMLElement[] = []; if (skriv) { ruta.replaceChildren(); S = ord.map(([, t], i) => { const s = el('span', '', (i ? ' ' : '') + t); ruta.append(s); return s; }); }
-    const tyst = this.tyst(), t0 = performance.now(), a = tyst ? null : new Audio(`${bas}rost/${k}.mp3`); this.ljud = a ?? undefined; let utan = !a; if (a) { a.play().catch(() => { utan = true; }); }
+  private las(k: Bild, ruta: HTMLElement, skriv = false) {
+    this.tystna(); const egen = k in LINES, [T, ord] = egen ? LINES[k as Line] : rader(k as BjornBild); let S: HTMLElement[] = []; if (skriv) { ruta.replaceChildren(); S = ord.map(([, t], i) => { const s = el('span', '', (i ? ' ' : '') + t); ruta.append(s); return s; }); }
+    const tyst = this.tyst() || !egen, t0 = performance.now(), a = tyst ? null : new Audio(`${bas}rost/${k}.mp3`); this.ljud = a ?? undefined; let utan = !a; if (a) { a.play().catch(() => { utan = true; }); }
     const steg = () => { const t = utan ? (performance.now() - t0) / 1000 : a!.currentTime; S.forEach((s, i) => s.classList.toggle('sagt', t >= ord[i][0] - .05)); if (t < T && !(a?.ended)) this.raf = requestAnimationFrame(steg); else for (const s of S) s.classList.add('sagt'); }; steg();
   }
   private tystna() { cancelAnimationFrame(this.raf); this.ljud?.pause(); this.ljud = undefined; }

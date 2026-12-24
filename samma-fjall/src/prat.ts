@@ -8,7 +8,7 @@ const TAKT = .066, PAUS = .55;
 /** Det djuren säger: en replik i taget, orden tänds i takt och munnen följer med. */
 export class Prat<Replik extends string> {
   nu: Replik | null = null; mun = 0; private t = 0; private lang = 0; private fras: Fras[] = []; private ko: { k: Replik; t: number }[] = []; private buf = new Map<string, AudioBuffer>(); private hamtat = false; private src?: AudioBufferSourceNode; private gain?: GainNode; private an?: AnalyserNode; private a = new Float32Array(512); private t0 = 0;
-  private p?: HTMLElement; private i = -1; private ord: { el: HTMLElement; t: number; sagt: boolean }[] = []; private vila = 0; sagda = new Set<Replik>();
+  private p?: HTMLElement; private i = -1; private ord: { el: HTMLElement; t: number; sagt: boolean }[] = []; private vila = 0; sagda = new Set<Replik>(); /** repliken har hörts nästan klart */ hord: (k: Replik) => void = () => {}; private anmald = false;
   constructor(private ljud: Sound, private box: HTMLElement, private las: HTMLElement, private ORD: Record<Replik, Ord>, private FIL: Record<string, string>, private lat: () => void) {}
   hamta() {
     const A = this.ljud.voiceOut(); if (!A || this.hamtat) return; this.hamtat = true;
@@ -20,7 +20,7 @@ export class Prat<Replik extends string> {
   tyst() { this.ko = []; this.slut(); }
   /** vilken fras som sägs just nu */ get del() { return this.i; } get upptagen() { return !!this.nu || this.ko.length > 0; }
   private borja(k: Replik) {
-    this.nu = k; this.t = 0; this.i = -1; const [len, ph] = this.ORD[k]; let t = .1; const b = this.buf.get(k);
+    this.nu = k; this.anmald = false; this.t = 0; this.i = -1; const [len, ph] = this.ORD[k]; let t = .1; const b = this.buf.get(k);
     const kanda = len > 0; this.fras = ph.map(([a, s], i) => { if (kanda) return { a, b: (ph[i + 1]?.[0] ?? len) - .25, s }; const f = { a: t, b: t + s.length * TAKT, s }; t = f.b + PAUS; return f; }); this.lang = kanda ? len : t;
     if (!kanda && b) { const q = b.duration / this.lang; for (const f of this.fras) { f.a *= q; f.b *= q; } this.lang = b.duration; } this.las.textContent = ph.map(p => p[1]).join(' '); this.spela();
   }
@@ -41,6 +41,7 @@ export class Prat<Replik extends string> {
       let i = -1; while (i + 1 < this.fras.length && t >= this.fras[i + 1].a - .1) i++; if (i !== this.i) { this.i = i; this.skriv(this.fras[i]); }
       for (const w of this.ord) if (!w.sagt && t >= w.t) { w.sagt = true; w.el.classList.add('sagt'); if (!this.src) this.lat(); }
       const f = this.fras[Math.max(0, i)]; if (this.src && this.an) { this.an.getFloatTimeDomainData(this.a); let e = 0; for (const v of this.a) e += v * v; m = Math.min(1, Math.max(0, Math.sqrt(e / 512) * 6.5 - .05)); } else if (t > f.a && t < f.b) m = Math.max(0, .5 + .5 * Math.sin(t * 27)) * (.7 + .3 * Math.sin(t * 7.3));
+      if (!this.anmald && t > this.lang * .6) { this.anmald = true; this.hord(this.nu); }
       if (t > this.lang + .5) { this.slut(); this.vila = .5; }
     }
     this.ljud.duck(!!this.nu && !!this.src); this.mun += (m - this.mun) * (1 - Math.exp(-(m > this.mun ? 34 : 20) * dt));
