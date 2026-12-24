@@ -19,8 +19,8 @@ const LIMB: Cone[] = []; for (const s of [-1, 1]) {
   LIMB.push([[s * .046, .062, -.080], [s * FF[0], .022, -.094], .024, .013, a, .014], [[s * FF[0], .012, -.094], [s * (FF[0] + .004), .009, -.124], .0125, .0095, a, .010]);
   LIMB.push([[s * .056, .070, .080], [s * HF[0], .024, .086], .036, .016, b, .014], [[s * HF[0], .012, .088], [s * (HF[0] + .005), .009, .040], .0135, .0105, b, .010]);
 }
-const SKULL: Cone[] = [[[0, .106, -.098], [0, .101, -.140], .066, .051, 2, .03], [[0, .094, -.148], [0, .085, -.184], .036, .021, 2, .022], [[-.030, .084, -.136], [-.024, .080, -.158], .032, .024, 2, .018], [[.030, .084, -.136], [.024, .080, -.158], .032, .024, 2, .018]];
-const EYE: V3 = [.0435, .1130, -.1500], EAR: V3 = [.047, .140, -.108];
+const SKULL: Cone[] = [[[0, .106, -.098], [0, .101, -.140], .066, .051, 2, .03], [[0, .094, -.146], [0, .086, -.174], .040, .0265, 2, .024], [[-.034, .083, -.130], [-.027, .079, -.156], .034, .0265, 2, .020], [[.034, .083, -.130], [.027, .079, -.156], .034, .0265, 2, .020]];
+const EYE: V3 = [.0420, .1125, -.1515], EAR: V3 = [.047, .140, -.108];
 const GUL: V3 = [.42, .215, .050], ROST: V3 = [.285, .118, .028], SVART: V3 = [.020, .015, .013], LJUS: V3 = [.50, .405, .255], ROSA: V3 = [.33, .17, .125];
 const speck = (p: V3) => Math.sin(p[0] * 71 + p[2] * 47) * Math.sin(p[1] * 63 - p[2] * 31) * .5 + Math.sin(p[2] * 113 + p[0] * 61) * .3;
 
@@ -37,24 +37,24 @@ export function* form(grov: number): Steg<{ skin: THREE.BufferGeometry; fur: THR
     return { c, len, d: [p[0] * 1.2, -.30 - .35 * ss(.3, .9, Math.abs(n[0])), .9] };
   }, .016);
   yield* B.skin(SKULL, .0076 * grov, p => {
-    const s = speck([p[0] * 1.7, p[1] * 1.7, p[2] * 1.7]), ax = Math.abs(p[0]), y = p[1] + s * .005; let c = mix3(GUL, ROST, .25);
-    const crown = ss(.106, .126, y + ax * -.10) * ss(-.190, -.165, p[2]); c = mix3(c, SVART, crown * .97); // svart hjässa, gul kind
-    c = mix3(c, LJUS, ss(.080, .064, y)); c = mix3(c, mix3(ROST, SVART, .45), ss(-.166, -.182, p[2]) * ss(.082, .094, y) * .7);
-    const e = Math.hypot(ax - EYE[0], (p[1] - EYE[1]) * 1.1, p[2] - EYE[2]); c = mix3(c, SVART, ss(.026, .018, e) * .8);
-    let len = mix(.021, .0045, ss(-.128, -.172, p[2])); len = mix(len, .026, ss(.028, .050, ax) * ss(-.150, -.115, p[2])); len *= ss(.021, .036, e) * .93 + .07;
+    const s = speck([p[0] * 1.7, p[1] * 1.7, p[2] * 1.7]), ax = Math.abs(p[0]), y = p[1] + s * .005; let c = mix3(GUL, ROST, .12);
+    const crown = ss(.104, .121, y + ax * -.16) * ss(-.196, -.178, p[2]); c = mix3(c, SVART, crown * .97); c = mix3(c, [.56, .33, .085], ss(.030, .044, ax) * ss(-.150, -.128, p[2]) * ss(.120, .108, y) * ss(.074, .086, y) * .85); // svart hjässa, gul kind
+    c = mix3(c, LJUS, ss(.080, .064, y)); c = mix3(c, mix3(ROST, SVART, .45), ss(-.170, -.186, p[2]) * ss(.084, .096, y) * .7);
+    const e = Math.hypot(ax - EYE[0], (p[1] - EYE[1]) * 1.1, p[2] - EYE[2]); c = mix3(c, SVART, ss(.0215, .0145, e) * .85);
+    let len = mix(.021, .0045, ss(-.128, -.172, p[2])); len = mix(len, .026, ss(.028, .050, ax) * ss(-.150, -.115, p[2])); len *= ss(.0165, .030, e) * .93 + .07;
     return { c, len, d: [Math.sign(p[0]) * .45 * ss(.01, .04, ax), -.18, 1] };
   }, .010);
   yield* B.skin(LIMB, .0062 * grov, (p, n) => { const f = ss(.034, .020, p[1]); return { c: mix3(mix3(GUL, ROST, .4), mix3(ROSA, ROST, .35), f), len: f > .6 ? (n[1] < -.3 ? .0008 : .0030) : mix(.004, .014, ss(.03, .06, p[1])), d: [0, -.6, -.5] }; });
   for (const s of [-1, 1]) {
     B.ball([EAR[0] * s, EAR[1], EAR[2]], [.0125, .0155, .007], n => n[2] < -.2 ? ROSA : ROST, s < 0 ? 8 : 9, .008, 0, 12, 9);
-    const f = new THREE.Vector3(s * .78, .16, -.60).normalize(), er = new THREE.Vector3(0, 1, 0).cross(f).normalize(), eu = f.clone().cross(er), R = .0192;
+    const f = new THREE.Vector3(s * .78, .16, -.60).normalize(), er = new THREE.Vector3(0, 1, 0).cross(f).normalize(), eu = f.clone().cross(er), R = .0148;
     B.grid(20, 9, (u, v) => { const a = u * 6.2832, b = v * 1.5, n = f.clone().multiplyScalar(Math.cos(b)).addScaledVector(er, Math.sin(b) * Math.cos(a)).addScaledVector(eu, Math.sin(b) * Math.sin(a)); return B.vert([EYE[0] * s + n.x * R, EYE[1] + n.y * R, EYE[2] + n.z * R], [n.x, n.y, n.z], [.050, .024, .012], [2], [1], 0, [Math.sin(b) * Math.cos(a) * .92, Math.sin(b) * Math.sin(a) * .92, 0], 1); }, false);
     // morrhår
-    for (let i = 0; i < 6; i++) { const o: V3 = [s * (.017 + i % 2 * .004), .083 + (i % 3) * .004, -.182 + (i >> 1) * .005], d = new THREE.Vector3(s * 1, .25 - (i % 3) * .28, -.15 + (i >> 1) * .38).normalize(), l = .058 + (i % 3) * .012, k: V3 = [.20, .16, .12], w = .0006; const q = (t: number, y: number) => B.vert([o[0] + d.x * l * t, o[1] + d.y * l * t - t * t * .010 + y, o[2] + d.z * l * t], [0, 1, 0], k, [2], [1], 0, [0, 0, 0], 0); const a = q(0, w), b = q(0, -w), c = q(.55, w * .7), e = q(.55, -w * .7), g = q(1, 0); B.tri(a, b, c, false); B.tri(b, e, c, false); B.tri(c, e, g, false); }
+    for (let i = 0; i < 6; i++) { const o: V3 = [s * (.017 + i % 2 * .004), .083 + (i % 3) * .004, -.178 + (i >> 1) * .005], d = new THREE.Vector3(s * 1, .25 - (i % 3) * .28, -.15 + (i >> 1) * .38).normalize(), l = .058 + (i % 3) * .012, k: V3 = [.20, .16, .12], w = .0006; const q = (t: number, y: number) => B.vert([o[0] + d.x * l * t, o[1] + d.y * l * t - t * t * .010 + y, o[2] + d.z * l * t], [0, 1, 0], k, [2], [1], 0, [0, 0, 0], 0); const a = q(0, w), b = q(0, -w), c = q(.55, w * .7), e = q(.55, -w * .7), g = q(1, 0); B.tri(a, b, c, false); B.tri(b, e, c, false); B.tri(c, e, g, false); }
   }
-  B.ball([0, .0905, -.2045], [.0098, .0075, .0070], () => [.045, .022, .020], 2, 0, 2);
-  B.ball([0, .0705, -.180], [.0110, .0060, .0150], () => [.13, .035, .032], 2, 0, 2);
-  for (const s of [-1, 1]) B.ball([s * .0036, .0690, -.1935], [.0034, .0078, .0022], () => [.62, .52, .32], 2, 0, 0, 8, 6);
+  B.ball([0, .0930, -.1995], [.0082, .0062, .0058], () => [.045, .022, .020], 2, 0, 2);
+  B.ball([0, .0705, -.176], [.0110, .0060, .0150], () => [.13, .035, .032], 2, 0, 2);
+  for (const s of [-1, 1]) B.ball([s * .0036, .0690, -.1895], [.0034, .0078, .0022], () => [.62, .52, .32], 2, 0, 0, 8, 6);
   B.ball([0, .0640, -.166], [.0150, .0085, .0230], n => mix3(LJUS, ROST, ss(0, 1, n[1]) * .3), 3, .004);
   yield; const skin = B.geo(B.ix); yield; const g = { skin, fur: B.geo(B.fur) }; made.set(grov, g); return g;
 }

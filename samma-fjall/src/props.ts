@@ -1,7 +1,10 @@
 import * as THREE from 'three';
-import type { Steg } from './jamn';
+import { direkt, type Steg } from './jamn';
 import { COMMON, FRAG, NEST_AT } from './glsl';
 import type { Land, Shared } from './data';
+import { form } from './lammel';
+import { BONES, furMat } from './rav';
+import { ripform } from './ripa';
 
 /* Boet på klippan, minnet av våren, och maten som springer nedanför. Mått i meter. */
 export type V3 = [number, number, number];
@@ -50,7 +53,7 @@ export class Shape {
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('aC', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.ix); g.computeVertexNormals(); return g; }
 }
 
-export function lit(shared: Shared, o: { flat?: boolean; fur?: number } = {}) {
+export function lit(shared: Shared, o: { flat?: boolean; fur?: number; fjader?: boolean } = {}) {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide, uniforms: { ...shared, uGlow: { value: 0 } },
     vertexShader: COMMON + /* glsl */ `attribute vec3 aC; varying vec3 vC, vN, vW, vO; varying float vL;
@@ -63,6 +66,8 @@ export function lit(shared: Shared, o: { flat?: boolean; fur?: number } = {}) {
           a *= .55+.55*r1+.5*r2*r3*1.6; float li = smoothstep(.60,.72,texture2D(tNoise,vO.xz*.12+vO.y*.05).g)*smoothstep(.2,.8,n.y);
           a = mix(a, vec3(.30,.27,.13), li*.6); n = normalize(n+vec3(r2-.5,(r3-.5),r1-.5)*.55);` : ''}
         ${o.fur ? `float f = texture2D(tNoise,vO.xz*vec2(${o.fur.toFixed(1)},${(o.fur * .35).toFixed(1)})+vO.y*3.1).b; a *= .55+.9*f; n = normalize(n+(f-.5)*.5);` : ''}
+        ${o.fjader ? `float ljus = smoothstep(.30,.50,a.g), sv = smoothstep(.030,.055,a.g), nz = texture2D(tNoise,vO.zy*3.1+vO.x).b, rad = (vO.z-vO.y*.75)*66.+nz*.9, kol = atan(vO.x,abs(vO.y-.07)+.02)*6.5+.5*mod(floor(rad),2.), fk = fract(kol)-.5, e = fract(rad+fk*fk*2.2);
+          float band = smoothstep(.10,.28,e)*smoothstep(.62,.46,e), kant = smoothstep(.74,.90,e); a = mix(a, mix(a*mix(1.,.30,band*(.5+.6*nz)), a*1.5+vec3(.10,.075,.045), kant*.62), (1.-ljus)*sv); a *= 1.-ljus*(.10*band+.05*nz); n = normalize(n+vec3(0.,(e-.5)*.28,(.5-e)*.20));` : ''}
         float nl = dot(n,uSun), d = max(nl*.8+.2,0.); d *= d*.4+.6; float sd = max(dot(v,uSun),0.), rim = pow(1.-max(dot(-v,n),0.),3.);
         vec3 c = a*(SUNC*1.05*d*vL+skyAmb(.5+.5*n.y)*1.15)+a*vec3(.26,.15,.08)*max(-n.y,0.)*vL;
         ${o.flat ? '' : 'c += SUNC*vL*rim*(.05+.35*sd)*(.2+a);'}
@@ -71,14 +76,20 @@ export function lit(shared: Shared, o: { flat?: boolean; fur?: number } = {}) {
   });
 }
 
-/** Fjällämmel: svart, gyllenbrun och gul, med stubbsvans. */
-export function lemming() {
-  const le = new Shape(), Y: V3 = [.40, .235, .075], K: V3 = [.022, .018, .016], O: V3 = [.27, .13, .04], P: V3 = [.52, .40, .20];
-  le.ball([0, .034, .010], [.030, .031, .056], n => { let c = mix3(P, mix3(Y, O, ss(.2, 1, n.y)), ss(-.45, .15, n.y)); c = mix3(c, K, ss(-.05, -.45, n.z) * ss(-.1, .35, n.y)); return mix3(c, K, ss(.25, .05, Math.abs(n.x)) * ss(.5, .9, n.y) * .7); }, 18, 14);
-  le.ball([0, .036, -.044], [.0235, .0235, .031], n => { let c = mix3(P, K, ss(-.25, .1, n.y)); return mix3(c, Y, ss(.35, .6, Math.abs(n.x)) * ss(.1, -.5, n.z) * ss(.75, .4, n.y)); }, 16, 12);
-  for (const s of [-1, 1]) { le.ball([s * .0165, .046, -.058], [.0037, .0042, .0042], () => [.006, .005, .005], 8, 6); le.ball([s * .019, .053, -.036], [.007, .008, .004], () => O, 7, 5); for (const z of [-.038, .032]) le.ball([s * .017, .006, z], [.007, .006, .012], () => [.20, .13, .08], 7, 5); }
-  le.ball([0, .036, -.076], [.005, .004, .004], () => [.10, .05, .05], 6, 5); le.ball([0, .027, .069], [.006, .006, .010], () => K, 6, 5);
-  return le.geo();
+/** Lämmelns storlek: modellen är byggd ungefär tre gånger för stor. */
+const LEM = .315;
+let lem: THREE.BufferGeometry | null = null;
+/** Fjällämmeln på håll: samma djur som man spelar, med färre punkter. */
+export function* lemming(): Steg<THREE.BufferGeometry> {
+  if (lem) return lem; const f = yield* form(2.1), g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'aC']) g.setAttribute(k, f.skin.attributes[k].clone()); g.setIndex(f.skin.index); g.scale(LEM, LEM, LEM);
+  // en liten glimt i varje öga
+  const o = new Shape(); for (const s of [-1, 1]) o.ball([s * .0163, .0382, -.0502], [.0010, .0011, .0011], () => [1.6, 1.5, 1.4], 6, 5); const h = o.geo(), n = g.attributes.position.count, A = (k: string) => g.setAttribute(k, new THREE.Float32BufferAttribute([...g.attributes[k].array, ...h.attributes[k].array], 3)); for (const k of ['position', 'normal', 'aC']) A(k); g.setIndex([...g.index!.array, ...[...h.index!.array].map(i => i + n)]); return lem = g;
+}
+/** Pälsen som läggs utanpå på nära håll. */
+export const ludd = (shared: Shared) => furMat({ ...shared, uB: { value: Array.from({ length: BONES }, () => new THREE.Matrix4()) }, uLit: { value: 1 }, uN: { value: 9 }, uBlink: { value: 0 }, uCoat: { value: new THREE.Vector4() }, uSnow: { value: 0 }, uFq: { value: .5 }, uFar: { value: .4 }, uInne: { value: 0 }, uLong: { value: 1 }, uDw: { value: LEM } });
+export function pals(m: THREE.Material) {
+  const f = direkt(form(2.1)).fur, g = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(f.attributes)) g.setAttribute(k, a as THREE.BufferAttribute); g.setIndex(f.index); g.instanceCount = 9;
+  const p = new THREE.Mesh(g, m); p.scale.setScalar(LEM); p.frustumCulled = false; p.renderOrder = 2; return p;
 }
 
 /** Mjuk skugga som ligger på marken och pekar bort från solen. */
@@ -118,6 +129,7 @@ export class Home {
   group = new THREE.Group(); nest = new THREE.Vector3(); perch = new THREE.Vector3(); food = new THREE.Vector3();
   /** Jakten styr riporna själv när de är i luften. */ air = false; /** hur långt bort djuren syns */ reach = 160;
   /** 0 höst, 1 äggen i mars, 2 ungarna i maj */ memory = 0;
+  /** riporna och deras vingar */ gm!: THREE.Material;
   lemmings: Beast[] = []; grouse: Beast[] = [];
   private eggs!: THREE.Mesh; private chicks: THREE.Mesh[] = []; private e = 0; private c = 0; private r = rnd(4711); private at = new THREE.Vector2(); private sunDir = new THREE.Vector3();
 
@@ -173,14 +185,9 @@ export class Home {
     }
     yield;
     // ripor i höstdräkt: brunspräckliga med vita vingar och vit mage
-    const K: V3 = [.022, .018, .016], gr = new Shape(), Bn: V3 = [.24, .135, .070], Dk: V3 = [.07, .045, .032], Wh: V3 = [.72, .69, .66];
-    gr.ball([0, .125, .02], [.078, .082, .135], n => { const m = Math.sin(n.x * 24 + n.z * 31) * Math.sin(n.y * 27 - n.z * 19); let c = mix3(Bn, Dk, ss(.1, .5, m) * .75); c = mix3(c, Wh, ss(-.25, -.55, n.y)); return mix3(c, Wh, ss(.62, .78, Math.abs(n.x)) * ss(-.5, -.1, n.z) * ss(.55, .3, n.y)); }, 28, 20, .22);
-    gr.ball([0, .205, -.095], [.036, .060, .040], n => mix3(Bn, Dk, ss(.2, .6, Math.sin(n.y * 21 + n.x * 13)) * .5), 14, 12, .25); gr.ball([0, .258, -.118], [.028, .028, .035], () => Bn, 14, 10);
-    for (const s of [-1, 1]) { gr.ball([s * .0245, .264, -.128], [.0045, .0052, .0052], () => [.01, .008, .008], 8, 6); gr.ball([s * .021, .279, -.124], [.006, .004, .013], () => [.50, .07, .04], 7, 5); gr.ball([s * .034, .028, -.005], [.013, .034, .015], () => Wh, 8, 7); gr.ball([s * .034, .008, -.022], [.013, .008, .028], () => Wh, 8, 5); }
-    gr.ball([0, .250, -.156], [.008, .008, .014], () => K, 8, 6); gr.ball([0, .135, .165], [.040, .014, .060], n => mix3(K, Bn, ss(0, .6, n.y)), 12, 7, -.12);
-    const lg = lemming(), gg = gr.geo(), lm = lit(shared, { fur: 14 }), gm = lit(shared, { fur: 5 });
+    const lg = yield* lemming(), gg = yield* ripform(), lm = lit(shared, { fur: 14 }), gm = this.gm = lit(shared, { fjader: true }), pm = ludd(shared);
     const beast = (g: THREE.BufferGeometry, m: THREE.Material): Beast => { const sh = shadow(shared, land, .5), mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.scale.setScalar(1.15); this.group.add(mesh, sh.mesh); return { mesh, sh, x: 0, z: 0, yaw: R() * 6, to: [0, 0], run: 0, wait: R() * 2, hide: 0, ph: 0, v: 0 }; };
-    for (let i = 0; i < 6; i++) this.lemmings.push(beast(lg, lm)); for (let i = 0; i < 4; i++) this.grouse.push(beast(gg, gm));
+    for (let i = 0; i < 6; i++) { const b = beast(lg, lm); b.mesh.add(pals(pm)); this.lemmings.push(b); } for (let i = 0; i < 4; i++) this.grouse.push(beast(gg, gm));
     const s = shared.uSun.value as THREE.Vector3, sl = Math.hypot(s.x, s.z); this.sunDir.set(s.x / sl, 0, s.z / sl); this.food.set(NEST.x + s.x / sl * 25, 0, NEST.z + s.z / sl * 25); this.settle(this.food.x, this.food.z);
   }
   private add<T extends THREE.Mesh>(m: T, x: number, y: number, z: number) { m.position.set(x, y, z); m.frustumCulled = false; this.group.add(m); return m; }
@@ -211,6 +218,7 @@ export class Home {
   update(dt: number, time: number, cam: THREE.Vector3, eagle: THREE.Vector3, down: boolean) {
     const near = Math.hypot(cam.x - NEST.x, cam.z - NEST.z) < 3500, b = this.far(cam.x, cam.z) < this.reach && cam.y - this.land.height(cam.x, cam.z) < this.reach;
     for (const m of this.group.children) m.visible = near && !(this.air && this.grouse.some(b => b.mesh === m || b.sh.mesh === m));
+    for (const l of this.lemmings) l.mesh.children[0].visible = cam.distanceToSquared(l.mesh.position) < 30;
     for (const l of this.lemmings) if (b) this.live(l, dt, time, eagle, down, false); else l.mesh.visible = l.sh.mesh.visible = false;
     if (!this.air) for (const l of this.grouse) if (b) this.live(l, dt, time, eagle, down, true); else l.mesh.visible = l.sh.mesh.visible = false;
     this.e += ((this.memory === 1 ? 1 : 0) - this.e) * (1 - Math.exp(-2.6 * dt)); this.c += ((this.memory === 2 ? 1 : 0) - this.c) * (1 - Math.exp(-2.6 * dt));

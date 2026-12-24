@@ -22,8 +22,8 @@ const H: V3[] = [[.044, .238, .140], [.058, .158, .096], [.050, .086, .204], [.0
 export type Cone = [V3, V3, number, number, number, number];
 const side = (v: V3, s: number): V3 => [v[0] * s, v[1], v[2]];
 const BODY: Cone[] = [
-  [[0, .236, -.145], [0, .240, -.030], .064, .067, 2, .03], [[0, .240, -.030], [0, .250, .105], .067, .062, 1, .03], [[0, .250, .095], [0, .246, .165], .063, .052, 0, .03],
-  [NECK, [0, .328, -.240], .055, .042, 3, .03], [[0, .215, -.170], [0, .270, -.205], .036, .034, 3, .03],
+  [[0, .232, -.140], [0, .236, -.040], .062, .066, 2, .03], [[0, .238, -.040], [0, .254, .100], .064, .054, 1, .03], [[0, .252, .095], [0, .248, .160], .058, .050, 0, .03],
+  [NECK, [0, .328, -.240], .050, .038, 3, .03], [[0, .215, -.170], [0, .270, -.205], .036, .034, 3, .03],
 ];
 for (const [s, f, h] of [[-1, 8, 14], [1, 11, 18]]) {
   BODY.push([side(F[0], s), side(F[1], s), .036, .022, f, .022], [side(F[1], s), side(F[2], s), .0205, .0135, f + 1, .010], [side(F[2], s), side(F[3], s), .0138, .0130, f + 2, .008], [side(F[3], s), [F[3][0] * s, .013, F[3][2] - .026], .0155, .0150, f + 2, .008]);
@@ -31,8 +31,8 @@ for (const [s, f, h] of [[-1, 8, 14], [1, 11, 18]]) {
 }
 const h = (x: number, y: number, z: number): V3 => [HEAD[0] + x, HEAD[1] + y, HEAD[2] + z];
 const SKULL: Cone[] = [
-  [h(0, .004, .012), h(0, .006, -.012), .041, .039, 4, .02], [h(0, -.006, -.026), h(0, -.0125, -.064), .0240, .0120, 4, .016], [h(0, -.010, .02), h(0, -.030, .045), .036, .036, 4, .02],
-  [h(-.022, -.010, -.004), h(-.026, -.012, .012), .026, .026, 4, .016], [h(.022, -.010, -.004), h(.026, -.012, .012), .026, .026, 4, .016],
+  [h(0, .004, .012), h(0, .006, -.012), .041, .039, 4, .02], [h(0, -.006, -.026), h(0, -.0135, -.078), .0215, .0100, 4, .014], [h(0, -.010, .02), h(0, -.030, .045), .036, .036, 4, .02],
+  [h(-.020, -.010, -.002), h(-.026, -.012, .014), .0245, .026, 4, .016], [h(.020, -.010, -.002), h(.026, -.012, .014), .0245, .026, 4, .016],
   [h(-.013, .017, -.022), h(-.016, .018, -.012), .014, .016, 4, .012], [h(.013, .017, -.022), h(.016, .018, -.012), .014, .016, 4, .012],
 ];
 const TAILS: Cone[] = Array.from({ length: 5 }, (_, i): Cone => { const r = [.017, .024, .028, .026, .018, .008]; return [[0, TAIL[1], TAIL[2] + i * TSEG], [0, TAIL[1], TAIL[2] + (i + 1) * TSEG], r[i], r[i + 1], 22 + i, .02]; });
@@ -78,7 +78,7 @@ export class Build {
   geo(ix: number[]) { const g = new THREE.BufferGeometry(), A = (n: string, a: number[], s: number) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); A('position', this.p, 3); A('normal', this.n, 3); A('aC', this.c, 3); A('aB', this.b, 4); A('aW', this.w, 4); A('aL', this.l, 1); A('aD', this.d, 3); A('aK', this.k, 1); g.setIndex(ix); return g; }
 }
 
-const BACK: V3 = [.082, .056, .042], DARK: V3 = [.036, .026, .022], CREAM: V3 = [.270, .232, .185], SAND: V3 = [.158, .116, .084];
+const BACK: V3 = [.076, .052, .040], DARK: V3 = [.030, .022, .019], CREAM: V3 = [.300, .262, .212], SAND: V3 = [.165, .120, .085];
 const speck = (p: V3) => Math.sin(p[0] * 91 + p[2] * 57) * Math.sin(p[1] * 83 - p[2] * 41) * .5 + Math.sin(p[2] * 143 + p[1] * 71) * .3;
 
 let made: { skin: THREE.BufferGeometry; fur: THREE.BufferGeometry } | null = null;
@@ -91,7 +91,7 @@ export function* form(): Steg<NonNullable<typeof made>> {
     const br = ss(-.150, -.185, p[2]) * ss(.26, .20, p[1]); c = mix3(c, CREAM, br * .8); // ljus bringa
     c = mix3(c, mix3(mix3(BACK, SAND, .35), CREAM, inner * .55), leg); c = mix3(c, mix3(SAND, CREAM, .35), ss(.040, .018, p[1]));
     const neck = ss(-.150, -.200, p[2]) * ss(.20, .24, p[1]);
-    let len = mix(.0275, .0065, ss(.180, .090, p[1])); len = mix(len, .034, neck); len *= 1 + .25 * ss(.0, -.8, n[1]) * (1 - leg); if (p[1] < .03) len = .0065; if (p[2] < -.232 && p[1] > .30) len *= .7;
+    let len = mix(.0225, .0060, ss(.195, .110, p[1])); len = mix(len, .0265, neck); len *= 1 + .25 * ss(.0, -.8, n[1]) * (1 - leg); if (p[1] < .03) len = .0065; if (p[2] < -.232 && p[1] > .30) len *= .7;
     if (p[1] < .03 && n[1] < -.4) len = .001;
     return { c, len, d: leg > .5 ? [0, -1, .15] : neck > .3 ? [0, -.75, .65] : [0, -.30 - .45 * ss(.2, .9, Math.abs(n[0])), .9] };
   });
@@ -99,8 +99,8 @@ export function* form(): Steg<NonNullable<typeof made>> {
     const x = p[0], y = p[1] - HEAD[1], z = p[2] - HEAD[2], ax = Math.abs(x), muz = ss(-.028, -.050, z), s = speck([p[0] * 2, p[1] * 2, p[2] * 2]);
     let c = mix3(BACK, SAND, .25 + .2 * s); const low = ss(.004, -.013, y - ax * .10 + s * .003); c = mix3(c, CREAM, low * .92); c = mix3(c, SAND, ss(.022, .036, ax) * ss(-.02, .012, z) * (1 - low) * .55);
     c = mix3(c, CREAM, muz * ss(-.002, -.010, y) * .8); c = mix3(c, mix3(BACK, DARK, .5), muz * ss(.55, .9, n[1]) * .75);
-    const eye = Math.hypot(ax - .0225, (y - .0045) * 1.15, z + .036); c = mix3(c, DARK, ss(.0150, .0115, eye) * .75); c = mix3(c, CREAM, ss(.007, .0, Math.hypot(ax - .0165, y - .0185, z + .034)) * .6);
-    let len = mix(.0085, .0024, ss(-.018, -.042, z)); len = mix(len, .022, ss(.018, .034, ax) * ss(-.018, .012, z) * ss(.014, -.010, y)); len = mix(len, .020, ss(.018, .040, z)); len *= ss(.0098, .0135, eye) * .95 + .05;
+    const eye = Math.hypot(ax - .0225, (y - .0045) * 1.15, z + .036); c = mix3(c, DARK, ss(.0178, .0118, eye) * .92); /* mörk strimma från ögat mot nosen */ c = mix3(c, mix3(BACK, DARK, .6), ss(.0075, .002, Math.abs(y + .0015 + (z + .036) * -.16)) * ss(-.030, -.040, z) * ss(-.062, -.050, z) * ss(.004, .010, ax) * .55); c = mix3(c, CREAM, ss(.007, .0, Math.hypot(ax - .0165, y - .0185, z + .034)) * .6);
+    let len = mix(.0080, .0018, ss(-.014, -.040, z)); len = mix(len, .0145, ss(.018, .034, ax) * ss(-.018, .012, z) * ss(.014, -.010, y)); len = mix(len, .020, ss(.018, .040, z)); len *= ss(.0098, .0135, eye) * .95 + .05;
     return { c, len, d: [Math.sign(x) * .35 * ss(.006, .02, ax), -.25, 1] };
   });
   yield* B.skin(TAILS, .0105, (p, n) => { const t = (p[2] - TAIL[2]) / (TSEG * 5), s = speck(p); return { c: mix3(mix3(CREAM, SAND, .25), BACK, ss(-.45, .25, n[1] + s * .2)), len: .020 + .030 * ss(0, .28, t) * ss(1.15, .75, t), d: [0, -.12, 1] }; });
@@ -109,34 +109,35 @@ export function* form(): Steg<NonNullable<typeof made>> {
     const o = h(EAR[0] * s, EAR[1], EAR[2]), up = new THREE.Vector3(s * .30, 1, .08).normalize(), rt = new THREE.Vector3(1, 0, .28 * s).normalize(), fw = up.clone().cross(rt).normalize(); if (fw.z > 0) fw.negate();
     for (const back of [0, 1]) B.grid(9, 10, (u, v) => {
       const q = v * 2 - 1, w = .0245 * Math.pow(Math.max(0, 1 - Math.pow(u, 2.3)), .5) * (1 + .15 * (1 - u)), cup = -.0115 * (1 - q * q) * (1 - u * .45) - back * .0040 * (1 - q * q) * (1 - u * u), a = new THREE.Vector3(...o).addScaledVector(up, u * .041 - .008).addScaledVector(rt, q * w).addScaledVector(fw, cup), n = fw.clone().multiplyScalar(back ? -1 : 1).addScaledVector(rt, (back ? 1 : -1) * q * .8).normalize();
-      return B.vert([a.x, a.y, a.z], [n.x, n.y, n.z], back ? mix3(BACK, DARK, .1 + .35 * u) : mix3([.46, .33, .25], CREAM, ss(.4, 1, Math.abs(q))), [s < 0 ? 6 : 7], [1], back ? .0062 : mix(.0085, .003, ss(.3, .9, Math.abs(q) < .4 ? .9 : .2)), [up.x, up.y, up.z]);
+      return B.vert([a.x, a.y, a.z], [n.x, n.y, n.z], back ? mix3(BACK, DARK, .1 + .35 * u) : mix3([.200, .125, .095], mix3(SAND, CREAM, .6), ss(.72, 1, Math.max(Math.abs(q), u * .9))), [s < 0 ? 6 : 7], [1], back ? .0062 : mix(.0085, .003, ss(.3, .9, Math.abs(q) < .4 ? .9 : .2)), [up.x, up.y, up.z]);
     }, true);
     // öga: bärnstensbrunt, runt
     const e = h(.0228 * s, .0050, -.0325), f = new THREE.Vector3(s * .60, .10, -.80).normalize(), er = new THREE.Vector3(0, 1, 0).cross(f).normalize(), eu = f.clone().cross(er);
-    B.grid(18, 8, (u, v) => { const a = u * 6.2832, b = v * 1.45, n = f.clone().multiplyScalar(Math.cos(b)).addScaledVector(er, Math.sin(b) * Math.cos(a)).addScaledVector(eu, Math.sin(b) * Math.sin(a)); return B.vert([e[0] + n.x * .0106, e[1] + n.y * .0106, e[2] + n.z * .0106], [n.x, n.y, n.z], [.27, .115, .030], [4], [1], 0, [Math.sin(b) * Math.cos(a), Math.sin(b) * Math.sin(a), 0], 1); }, false);
+    B.grid(18, 8, (u, v) => { const a = u * 6.2832, b = v * 1.45, n = f.clone().multiplyScalar(Math.cos(b)).addScaledVector(er, Math.sin(b) * Math.cos(a)).addScaledVector(eu, Math.sin(b) * Math.sin(a)); return B.vert([e[0] + n.x * .0105, e[1] + n.y * .0105, e[2] + n.z * .0105], [n.x, n.y, n.z], [.105, .046, .015], [4], [1], 0, [Math.sin(b) * Math.cos(a), Math.sin(b) * Math.sin(a), 0], 1); }, false);
   }
-  B.ball(h(0, -.0080, -.0755), [.0074, .0060, .0066], n => n[1] > .2 ? [.030, .026, .028] : [.014, .012, .013], 4, 0, 2);
-  B.ball(h(0, -.0205, -.044), [.0095, .0052, .0250], () => [.10, .022, .022], 4, 0, 2);
-  B.ball(h(0, -.0262, -.038), [.0115, .0060, .0265], n => mix3(CREAM, SAND, ss(-.2, .8, n[1]) * .5), 5, .0022);
-  B.ball(h(0, -.0218, -.042), [.0065, .0028, .0220], () => [.46, .15, .14], 5, 0, 2);
+  B.ball(h(0, -.0095, -.0880), [.0066, .0054, .0058], n => n[1] > .2 ? [.030, .026, .028] : [.014, .012, .013], 4, 0, 2);
+  B.ball(h(0, -.0210, -.050), [.0090, .0050, .0280], () => [.10, .022, .022], 4, 0, 2);
+  B.ball(h(0, -.0258, -.043), [.0105, .0056, .0300], n => mix3(CREAM, SAND, ss(-.2, .8, n[1]) * .5), 5, .0022);
+  B.ball(h(0, -.0220, -.047), [.0062, .0027, .0240], () => [.46, .15, .14], 5, 0, 2);
   yield; const skin = B.geo(B.ix); yield; return made = { skin, fur: B.geo(B.fur) };
 }
 
 const SKIN = /* glsl */ `attribute vec3 aC, aD; attribute vec4 aB, aW; attribute float aL, aK; uniform mat4 uB[${BONES}]; uniform float uLit, uInne; uniform vec4 uCoat; varying vec3 vC, vO;
-  vec3 coat(vec3 c){ float l = dot(c,vec3(.35,.5,.15)); vec3 k = mix(vec3(l)*vec3(1.05,.97,.92)*.85, c, 1.-uCoat.x); return mix(k, mix(vec3(.24,.055,.010),vec3(.26,.21,.17),smoothstep(.13,.19,l)), uCoat.y); }
+  vec3 coat(vec3 c){ float l = dot(c,vec3(.35,.5,.15)); vec3 k = mix(vec3(l)*vec3(1.05,.97,.92)*.85, c, 1.-uCoat.x); return mix(k, mix(vec3(.24,.055,.010),vec3(.30,.25,.205),smoothstep(.13,.19,l)), uCoat.y*.999); }
+  /* rödräven: svarta strumpor och öronbaksidor, vit svansspets */ vec3 rod(vec3 c, vec3 p){ if (uCoat.y < .5) return c; c = mix(c, vec3(.026,.018,.016), max(smoothstep(.165,.105,p.y)*step(p.z,.24), smoothstep(.376,.400,p.y)*.9*step(dot(c,vec3(1.)),.42))); return mix(c, vec3(.36,.32,.28), smoothstep(.455,.495,p.z)); }
   vec3 shade(vec3 n, vec3 v, float h){ float nl = dot(n,uSun), d = max(nl*.72+.28,0.); d *= d*.45+.55; float sd = max(dot(v,uSun),0.), rim = pow(1.-abs(dot(v,n)),2.);
     return SUNC*uLit*(d+rim*(.10+1.25*sd*sd)*h)+mix(skyAmb(.5+.5*n.y)*1.2, vec3(1.02,.70,.46)*(.72+.38*n.y), uInne)+vec3(.30,.20,.13)*max(-n.y,0.)*uLit; }`;
 
 /** Hud, ögon och nos. */
 export const skinMat = (uni: Shared) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni,
       vertexShader: COMMON + SKIN + /* glsl */ `varying vec3 vN, vW, vE; varying float vK;
-        void main(){ mat4 M = uB[int(aB.x)]*aW.x+uB[int(aB.y)]*aW.y+uB[int(aB.z)]*aW.z+uB[int(aB.w)]*aW.w; vec4 w = modelMatrix*(M*vec4(position,1.)); vW = w.xyz; vN = normalize(mat3(modelMatrix)*(mat3(M)*normal)); vK = aK; vE = aD; vO = position; vC = aK > .5 ? aC : coat(aC); gl_Position = projectionMatrix*modelViewMatrix*(M*vec4(position,1.)); }`,
+        void main(){ mat4 M = uB[int(aB.x)]*aW.x+uB[int(aB.y)]*aW.y+uB[int(aB.z)]*aW.z+uB[int(aB.w)]*aW.w; vec4 w = modelMatrix*(M*vec4(position,1.)); vW = w.xyz; vN = normalize(mat3(modelMatrix)*(mat3(M)*normal)); vK = aK; vE = aD; vO = position; vC = aK > .5 ? aC : rod(coat(aC),position); gl_Position = projectionMatrix*modelViewMatrix*(M*vec4(position,1.)); }`,
       fragmentShader: FRAG + COMMON + /* glsl */ `varying vec3 vN, vW, vE, vC, vO; varying float vK; uniform float uLit, uBlink, uInne;
         void main(){ vec3 v = normalize(vW-uCam), n = normalize(vN); if (vK < .5 && dot(n,v) > 0.) n = -n; vec3 a = vC; float nl = dot(n,uSun), d = max(nl*.75+.25,0.);
           vec3 L = SUNC*uLit*d+mix(skyAmb(.5+.5*n.y)*1.2, vec3(.95,.65,.43), uInne), c;
           if (vK > .5 && vK < 1.5) {
             vec2 e = vE.xy; float q = length(e), w = fwidth(q)+.01, an = atan(e.y,e.x); vec3 I = a*(.75+.5*smoothstep(.2,-.6,e.y))*(.9+.16*sin(an*19.+sin(an*5.)*2.));
-            I = mix(I, vec3(.010,.007,.006), max(1.-smoothstep(.40-w,.40+w,q), smoothstep(.70-w,.80+w,q)));
+            I = mix(I, vec3(.010,.007,.006), max(1.-smoothstep(.47-w,.47+w,q), smoothstep(.70-w,.80+w,q)));
             float up = mix(.70,-.18,uBlink)-e.x*e.x*.35, lo = mix(-.78,-.18,uBlink)+e.x*e.x*.25; float lid = max(smoothstep(up-w,up+w,e.y), smoothstep(lo+w,lo-w,e.y));
             vec3 h = normalize(uSun-v), k = normalize(normalize(vec3(uSun.x*.4,1.,uSun.z*.4))-v);
             vec3 g = I*(L*1.2+.25)+(pow(max(dot(n,h),0.),160.)*2.6*uLit+smoothstep(.955,.98,dot(n,k))*.95)*vec3(1.,.96,.9)+skyBase(reflect(v,n))*.035;
@@ -150,11 +151,11 @@ export const furMat = (uni: Shared) => new THREE.ShaderMaterial({ side: THREE.Fr
         void main(){ float h = (float(gl_InstanceID)+1.)/uN; mat4 M = uB[int(aB.x)]*aW.x+uB[int(aB.y)]*aW.y+uB[int(aB.z)]*aW.z+uB[int(aB.w)]*aW.w; float l = aL*uLong;
           vec3 n = normalize(normal), d = normalize(aD-n*dot(aD,n)+1e-4), q = position+n*l*h*.80+d*l*h*h*.62; vec4 m = M*vec4(q,1.), w = modelMatrix*m; vec3 wn = normalize(mat3(modelMatrix)*(mat3(M)*n));
           float gu = sin(uTime*5.3+w.x*7.+position.z*18.)*.5+sin(uTime*8.7+position.y*31.); vec3 dw = vec3(uWind.x,0.,uWind.y)*(.010+.012*gu)*h*h*l; dw.y -= l*h*h*.10; dw *= uDw; w.xyz += dw;
-          vec3 v = normalize(w.xyz-uCam); vO = position; vC = coat(aC); vH = vec4(h, step(.0006,l), smoothstep(.006,.02,l), smoothstep(.15,.9,wn.y)*uSnow); vS = shade(wn,v,h);
+          vec3 v = normalize(w.xyz-uCam); vO = position; vC = rod(coat(aC),position); vH = vec4(h, step(.0006,l), smoothstep(.006,.02,l), smoothstep(.15,.9,wn.y)*uSnow); vS = shade(wn,v,h);
           gl_Position = projectionMatrix*(modelViewMatrix*m+vec4(mat3(viewMatrix)*dw,0.)); }`,
       fragmentShader: FRAG + COMMON + /* glsl */ `uniform float uFq, uFar; varying vec3 vS, vC, vO; varying vec4 vH;
         float hs(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
-        void main(){ float h = vH.x; vec3 q = vO*mix(620.,430.,vH.z)*uFq, i = floor(q), f = fract(q)-.5; float r = hs(i+7.), cl = texture2D(tNoise,vec2(vO.z*2.6+vO.x*9.,vO.y*9.-vO.x*6.)).b;
+        void main(){ float h = vH.x; /* snett rutnät, så att stråna aldrig lägger sig i rader */ vec3 q = mat3(.612,.354,-.707, -.500,.866,0., .612,.354,.707)*vO*mix(620.,430.,vH.z)*uFq, i = floor(q), f = fract(q)-.5; float r = hs(i+7.), cl = texture2D(tNoise,vec2(vO.z*2.6+vO.x*9.,vO.y*9.-vO.x*6.)).b;
           float len = (.42+.58*r)*(.76+.38*cl), e = len-h; float a = clamp(e*7.+.2,0.,1.)*smoothstep(.66,.30,length(f)*(.62+.55*h))*vH.y; if (a < .06) discard;
           vec3 c = vC*mix(.78+.50*r,.97+.10*r,uFar)*mix(mix(.40,.72,uFar),1.16,smoothstep(0.,.85,h))*(.86+.28*cl); c = mix(c, vec3(.80,.82,.88), vH.w*smoothstep(.12,.62,cl+h*.25));
           gl_FragColor = vec4(finish(c*vS), a); }` });

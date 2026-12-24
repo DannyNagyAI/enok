@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import type { Land, Shared } from './data';
 import type { Flight } from './flight';
 import { COMMON } from './glsl';
-import { lit, Shape, type Beast, type Home, type V3 } from './props';
+import type { Beast, Home } from './props';
+import { vinge } from './ripa';
 
-const mix = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 /** Ripans riktiga storlek bredvid örnen, också på håll. */
 const SIZE = 1.15;
@@ -17,11 +18,8 @@ export class Hunt {
   private birds: Bird[] = []; private q!: Bird; private t = 0; private first = new THREE.Vector2(); private down: THREE.Points; private dt0 = 99; private o = new THREE.Vector3(); private e = new THREE.Euler(0, 0, 0, 'YXZ'); private r = new THREE.Quaternion();
 
   constructor(shared: Shared, private land: Land, private home: Home) {
-    const W: V3 = [.80, .77, .74], G: V3 = [.42, .36, .32], m = lit(shared);
-    const wing = (s: number) => { const g = new Shape(), n = [0, .10, .20, .28, .33], lead = [-.055, -.075, -.070, -.045, -.005], trail = [.075, .070, .055, .040, .010];
-      g.grid(4, 3, (u, v) => { const i = Math.round(u * 4); return g.vert(s * n[i], .012 * Math.sin(v * 3.14) - .02 * u * u, mix(lead[i], trail[i], v), i === 0 || v > .9 ? G : W); }); return g.geo(); };
-    const L = wing(-1), R = wing(1);
-    for (const b of home.grouse) { const w = [new THREE.Mesh(L, m), new THREE.Mesh(R, m)] as [THREE.Mesh, THREE.Mesh]; for (const x of w) { x.frustumCulled = false; x.visible = false; b.mesh.add(x); } w[0].position.set(-.055, .165, -.01); w[1].position.set(.055, .165, -.01); this.birds.push({ b, p: new THREE.Vector3(), yaw: 0, v: 0, bank: 0, wings: w, turn: 0, gone: 0 }); }
+    const m = home.gm, L = vinge(-1), R = vinge(1);
+    for (const b of home.grouse) { const w = [new THREE.Mesh(L, m), new THREE.Mesh(R, m)] as [THREE.Mesh, THREE.Mesh]; for (const x of w) { x.frustumCulled = false; x.visible = false; b.mesh.add(x); } w[0].position.set(-.050, .158, -.005); w[1].position.set(.050, .158, -.005); this.birds.push({ b, p: new THREE.Vector3(), yaw: 0, v: 0, bank: 0, wings: w, turn: 0, gone: 0 }); }
     const N = 18, a = new Float32Array(N * 3); for (let i = 0; i < a.length; i++) { const s = Math.sin(i * 127.1 + 9) * 43758.5; a[i] = s - Math.floor(s); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
     this.down = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { ...shared, uO: { value: new THREE.Vector3() }, uV: { value: new THREE.Vector3() }, uT: { value: 99 }, uPx: { value: 1 } }, transparent: true, depthWrite: false,
