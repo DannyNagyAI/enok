@@ -155,7 +155,7 @@ export const furMat = (uni: Shared) => new THREE.ShaderMaterial({ side: THREE.Fr
           gl_Position = projectionMatrix*(modelViewMatrix*m+vec4(mat3(viewMatrix)*dw,0.)); }`,
       fragmentShader: FRAG + COMMON + /* glsl */ `uniform float uFq, uFar; varying vec3 vS, vC, vO; varying vec4 vH;
         float hs(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
-        void main(){ float h = vH.x; /* snett rutnät, så att stråna aldrig lägger sig i rader */ vec3 q = mat3(.612,.354,-.707, -.500,.866,0., .612,.354,.707)*vO*mix(620.,430.,vH.z)*uFq, i = floor(q), f = fract(q)-.5; float r = hs(i+7.), cl = texture2D(tNoise,vec2(vO.z*2.6+vO.x*9.,vO.y*9.-vO.x*6.)).b;
+        void main(){ float h = vH.x; /* snett rutnät, så att stråna aldrig lägger sig i rader */ vec3 q = mat3(.612,.354,-.707, -.500,.866,0., .612,.354,.707)*vO*mix(620.,430.,vH.z)*uFq, i = floor(q), f = fract(q)-.5; float r = hs(i+7.); f += (vec3(hs(i+19.),hs(i+31.),r)-.5)*.62*(1.-vH.z); /* kort päls får inte stå i rutor */ float cl = texture2D(tNoise,vec2(vO.z*2.6+vO.x*9.,vO.y*9.-vO.x*6.)).b;
           float len = (.42+.58*r)*(.76+.38*cl), e = len-h; float a = clamp(e*7.+.2,0.,1.)*smoothstep(.66,.30,length(f)*(.62+.55*h))*vH.y; if (a < .06) discard;
           vec3 c = vC*mix(.78+.50*r,.97+.10*r,uFar)*mix(mix(.40,.72,uFar),1.16,smoothstep(0.,.85,h))*(.86+.28*cl); c = mix(c, vec3(.80,.82,.88), vH.w*smoothstep(.12,.62,cl+h*.25));
           gl_FragColor = vec4(finish(c*vS), a); }` });

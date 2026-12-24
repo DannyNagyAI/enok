@@ -34,7 +34,7 @@ export class Hunt {
   /** Lägg flocken på heden. */
   start(x: number, z: number) { this.first.set(x, z); this.misses = 0; this.put(x, z); }
   private put(x: number, z: number) {
-    this.state = 'mark'; this.home.air = false; this.home.reach = 520; this.home.settle(x, z); this.center.set(x, this.land.ground(x, z), z); this.t = 0;
+    this.state = 'mark'; this.home.air = false; this.home.reach = 760; this.home.settle(x, z); this.center.set(x, this.land.ground(x, z), z); this.t = 0;
     for (const w of this.birds) { w.b.mesh.scale.setScalar(SIZE); w.wings[0].visible = w.wings[1].visible = false; w.gone = 0; }
   }
   /** Bytet syns, och är värt att titta mot. */

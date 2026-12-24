@@ -1,4 +1,6 @@
 import { kartknapp, vantar } from '../kartknapp';
+import { upptack } from '../spara';
+import { EKORRE } from '../uppslag';
 import * as THREE from 'three';
 import './skog.css';
 import { brusbild, type Shared } from '../data';
@@ -22,7 +24,7 @@ async function main() {
   const canvas = $('skog') as HTMLCanvasElement, r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0x8d8a62); r.info.autoReset = true;
   const shared: Shared = { tNoise: { value: await brusbild(r) }, uSun: { value: sun }, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uWind: { value: new THREE.Vector2(2.4, 1) } }; await bild();
   const lugn = matchMedia('(prefers-reduced-motion: reduce)'), skog = new Skog(shared); await bild(); const djur = new Ekorre(shared), gn = new Gnistor(shared), bo = new Bo(skog), topp = new Topp(skog, shared), scene = new THREE.Scene(); scene.add(skog.group, djur.group, gn.group, bo.group); if (lugn.matches) skog.vind = .3;
-  const cam = new THREE.PerspectiveCamera(60, 1, .06, 1600), inp = new Input(canvas), ljud = new Sound(); direkt(brus()); skog.skugga(r); const spel = new Spel(skog, djur, cam, inp, ljud, gn, bo, topp, () => lugn.matches), rost = new Rost(ljud, $('ord'), $('las')), jakt = spel.jakt = new Jakt(skog, spel, shared, ljud, gn), ruta = new Ruta();
+  const cam = new THREE.PerspectiveCamera(60, 1, .06, 1600), inp = new Input(canvas), ljud = new Sound(); direkt(brus()); skog.skugga(r); const spel = new Spel(skog, djur, cam, inp, ljud, gn, bo, topp, () => lugn.matches), rost = new Rost(ljud, $('ord'), $('las')), jakt = spel.jakt = new Jakt(skog, spel, shared, ljud, gn), ruta = new Ruta(); const bilder = new Set<string>(EKORRE.allt.map(b => b[0])); rost.hord = k => { if (bilder.has(k)) upptack(k); };
   let niva = matchMedia('(pointer: coarse)').matches ? 4 : 5, tak = 6; const kval = () => { const [d, l] = STEG[niva]; r.setPixelRatio(prov ? Number(q.get('dpr') ?? 1) : Math.min(d, Math.max(1, devicePixelRatio) * Math.min(1, d))); djur.detail(prov ? 18 : l); storlek(); }, storlek = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); shared.uPx.value = r.domElement.height; }; addEventListener('resize', storlek); kval(); spel.kamera(0, true);
   // hjälpen säger en sak i taget, och bara tills man har gjort den
   const hj = $('hjalp'), gjort = new Set<string>(); let dubT = 0, orn = true, nu = '', vant = 0, hem = 0; const sag = (s: string) => { if (s === nu) return; nu = s; hj.classList.remove('syns'); setTimeout(() => { if (s === nu && s) { hj.textContent = s; hj.classList.add('syns'); } }, 180); };

@@ -1,7 +1,7 @@
 import { LINES, hort, type Line } from './voice';
 import type { Djur } from './varld';
 import { lasBok, skrivBok } from './spara';
-import { BJORN, UPPSLAG, rader, type BjornBild } from './uppslag';
+import { BJORN, EKORRE, UPPSLAG, rader, type BjornBild, type EkorrBild } from './uppslag';
 
 /* Naturboken: allt man har upptäckt som djur, sparat på den egna enheten. Boken fylls i tysthet medan man spelar.
    Texten är alltid djurets egna ord, så att bok, röst och FAKTA.md säger samma sak. */
@@ -17,8 +17,8 @@ const TRADAR: readonly { kraver: readonly Line[]; mellan: string; sager: Line; v
   { kraver: ['lammel'], mellan: 'M150 250 L250 50', sager: 'lammel', vem: 'Lämmel och kungsörn', tips: 'Var kungsörn och lyssna vid boet' },
   { kraver: ['r_skugga'], mellan: 'M50 50 L250 50', sager: 'r_skugga', vem: 'Kungsörn och fjällräv', tips: 'Var fjällräv och spring hem med maten' },
 ];
-type Bild = Line | BjornBild; type Sida = Djur | 'bjorn'; const SIDOR: Record<Sida, { namn: string; allt: readonly (readonly [Bild, string, string])[] }> = { ...DJUR, bjorn: BJORN };
-const ALLA = new Set<Bild>([...BJORN.allt.map(u => u[0]), ...Object.values(DJUR).flatMap(d => d.allt.map(u => u[0])), ...TRADAR.flatMap(t => t.kraver)]);
+type Bild = Line | BjornBild | EkorrBild; type Sida = Djur | 'ekorre' | 'bjorn'; const SIDOR: Record<Sida, { namn: string; allt: readonly (readonly [Bild, string, string])[] }> = { ...DJUR, ekorre: EKORRE, bjorn: BJORN };
+const ALLA = new Set<Bild>([...BJORN.allt.map(u => u[0]), ...EKORRE.allt.map(u => u[0]), ...Object.values(DJUR).flatMap(d => d.allt.map(u => u[0])), ...TRADAR.flatMap(t => t.kraver)]);
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, bas = import.meta.env.BASE_URL;
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, klass = '', text = '') => { const e = document.createElement(t); if (klass) e.className = klass; if (text) e.textContent = text; return e; };
 
@@ -84,7 +84,7 @@ export class Bok {
   private upp(k: Bild, src: string, namn: string) { const s = $('stort'), i = s.querySelector('img')!; i.src = src; i.alt = namn; s.hidden = false; s.querySelector('button')!.focus({ preventScroll: true }); this.las(k, s.querySelector('p')!, true); }
   private ner() { this.tystna(); $('stort').hidden = true; }
   private las(k: Bild, ruta: HTMLElement, skriv = false) {
-    this.tystna(); const egen = k in LINES, [T, ord] = egen ? LINES[k as Line] : rader(k as BjornBild); let S: HTMLElement[] = []; if (skriv) { ruta.replaceChildren(); S = ord.map(([, t], i) => { const s = el('span', '', (i ? ' ' : '') + t); ruta.append(s); return s; }); }
+    this.tystna(); const egen = k in LINES, [T, ord] = egen ? LINES[k as Line] : rader(k as BjornBild | EkorrBild); let S: HTMLElement[] = []; if (skriv) { ruta.replaceChildren(); S = ord.map(([, t], i) => { const s = el('span', '', (i ? ' ' : '') + t); ruta.append(s); return s; }); }
     const tyst = this.tyst() || !egen, t0 = performance.now(), a = tyst ? null : new Audio(`${bas}rost/${k}.mp3`); this.ljud = a ?? undefined; let utan = !a; if (a) { a.play().catch(() => { utan = true; }); }
     const steg = () => { const t = utan ? (performance.now() - t0) / 1000 : a!.currentTime; S.forEach((s, i) => s.classList.toggle('sagt', t >= ord[i][0] - .05)); if (t < T && !(a?.ended)) this.raf = requestAnimationFrame(steg); else for (const s of S) s.classList.add('sagt'); }; steg();
   }

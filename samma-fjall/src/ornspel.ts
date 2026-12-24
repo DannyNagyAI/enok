@@ -6,6 +6,7 @@ import { Home, NEST, shadow } from './props';
 import { Voice, type Line } from './voice';
 import { Hunt } from './jakt';
 import { Thoughts } from './tankar';
+import { Lins } from './lins';
 import { Visare, type Mal } from './visare';
 import { jamn } from './jamn';
 import type { Spel, Varld } from './varld';
@@ -148,6 +149,24 @@ export async function orn(v: Varld): Promise<Spel> {
     if (L === 'ripa' && voice.line && t < 3) { beast(home.grouse[0].mesh.position, 2.3 * w, .65, 38); return 'ripa'; }
     face(L === 'topp' ? .95 : sida, (L === 'topp' ? 2.0 : .94) * w, L === 'topp' ? .34 : .12, L === 'topp' ? 46 : 38); return 'ansikte' + L;
   };
+  /** Vrider blicken så att örnen ligger inom en del av bilden. */
+  const inom = (f: number, kx: number, ky: number) => {
+    tgt.copy(dl).sub(cp); up.copy(fl.pos).sub(cp); const l = tgt.length(), hv = f * Math.PI / 360, hh = Math.atan(Math.tan(hv) * camera.aspect), ey = Math.atan2(up.x, up.z), ep = Math.atan2(up.y, Math.hypot(up.x, up.z)), my = hh * kx, mp = hv * ky;
+    const y = ey + Math.max(-my, Math.min(my, turn(Math.atan2(tgt.x, tgt.z) - ey))), pt = ep + Math.max(-mp, Math.min(mp, Math.atan2(tgt.y, Math.hypot(tgt.x, tgt.z)) - ep)); dl.set(Math.sin(y) * Math.cos(pt), Math.sin(pt), Math.cos(y) * Math.cos(pt)).multiplyScalar(l).add(cp);
+  };
+  // --- örnens ögon: när den glider lugnt mot heden öppnas blicken, och man ser ripan gå där långt borta. Hjälper också till att hålla kursen
+  let syn = 0, lugn = 0, ryck = 0, sag = false; const lins = await v.en('lins', () => new Lins(r)), sy = new THREE.Vector3(), sm = new THREE.Vector3();
+  const ogon = (dt: number, ix: number) => {
+    const C = hunt.center, dx = C.x - fl.pos.x, dz = C.z - fl.pos.z, d = Math.hypot(dx, dz), off = Math.abs(turn(Math.atan2(-dx, -dz) - fl.yaw)), kan = act === 3 && hunt.state === 'mark' && fl.mode === 'luft' && !voice.line && d < 720 && d > 95 && off < (syn > .3 ? .8 : .5);
+    ryck = Math.abs(ix) > .8 ? ryck + dt : 0; lugn = kan && ryck < 1 ? lugn + dt : 0; const pa = lugn > .5; if (pa && !sag) { sag = true; sound.chime(4); } if (!pa && syn < .05) { sag = false; if (!syn) lins.slut(); }
+    syn = damp(syn, pa ? 1 : 0, calm.matches ? 60 : pa ? 4 : 6, dt); if (syn < .01 && !pa) syn = 0;
+    if (syn > 0) { let b = home.grouse[0], n = 1e9; for (const w of home.grouse) { const q = Math.hypot(w.x - C.x, w.z - C.z) - (w === sedd ? 2.5 : 0); if (q < n) { n = q; b = w; } } sedd = b; sm.copy(b.mesh.position); lins.sikta(dt, fl.pos, sm, (x, z) => land.ground(x, z)); }
+  };
+  let sedd = home.grouse[0];
+  const blick = () => {
+    const w = innerWidth, h = innerHeight, R = Math.min(118, w * .27, h * .2), k = syn * syn * (3 - 2 * syn); sy.copy(sedd.mesh.position).project(camera); const bak = sy.z > 1, x = w / 2 + (bak ? 0 : Math.max(-.35, Math.min(.35, sy.x * .5)) * w * .5), y = Math.max(74, h * .1) + R;
+    lins.visa(r, x, y, R * (.55 + .45 * k), k, bak ? x : (sy.x * .5 + .5) * w, bak ? y : Math.max(y, (.5 - sy.y * .5) * h));
+  };
   const cam = (dt: number, snap = false) => {
     const k = snap ? 1e6 : 1, soft = calm.matches, tall = camera.aspect < 1;
     // i jakten ställer den sig bakom örnen på linjen mot ripan, så att båda syns
@@ -172,8 +191,7 @@ export async function orn(v: Varld): Promise<Spel> {
     if (pw > .004) { tgt.copy(preyAt).sub(cp).normalize().multiplyScalar(up.copy(dl).sub(cp).length()).add(cp); dl.lerp(tgt, pw * .5); }
     // örnen får aldrig glida ur bild, vad kameran än tittar mot
     if (fl.mode === 'luft') {
-      tgt.copy(dl).sub(cp); up.copy(fl.pos).sub(cp); const l = tgt.length(), hv = fov * Math.PI / 360, hh = Math.atan(Math.tan(hv) * camera.aspect), ey = Math.atan2(up.x, up.z), ep = Math.atan2(up.y, Math.hypot(up.x, up.z)), my = hh * (tall ? .36 : .5), mp = hv * .5;
-      const y = ey + Math.max(-my, Math.min(my, turn(Math.atan2(tgt.x, tgt.z) - ey))), pt = ep + Math.max(-mp, Math.min(mp, Math.atan2(tgt.y, Math.hypot(tgt.x, tgt.z)) - ep)); dl.set(Math.sin(y) * Math.cos(pt), Math.sin(pt), Math.cos(y) * Math.cos(pt)).multiplyScalar(l).add(cp);
+      inom(fov, tall ? .36 : .5, .5);
     }
     sl.copy(dl); const key = shot(), first = sw < .004; sw = soft ? (key ? 1 : 0) : damp(sw, key ? 1 : 0, key ? 2.1 : 3, dt); let near = .8 - g * .55;
     if (key || sw > .003) {
@@ -194,7 +212,7 @@ export async function orn(v: Varld): Promise<Spel> {
     const ix = input.used ? input.x : input.open ? Math.sin(time * .22) * .12 : .16, iy = input.used || input.open ? input.y : Math.max(-.5, Math.min(.5, (home0 - fl.pos.y) * .02));
     if (v.hero > .5 && !calm.matches && time > slag) { slag = time + 6.5; fl.tag = 4; }
     fl.update(dt, fl.mode === 'luft' ? hjalp(dt, ix) : ix, iy, time);
-    story(real); home.update(dt, time, camera.position, fl.pos, fl.mode === 'mark' || fl.mode === 'landar'); hunt.update(dt, time, fl); mind.update(dt, time, voice.line, voice.t, fl.pos, nestYaw, camera, camera.aspect < 1);
+    ogon(real, input.used ? input.x : 0); story(real); home.update(dt, time, camera.position, fl.pos, fl.mode === 'mark' || fl.mode === 'landar'); hunt.update(dt, time, fl); mind.update(dt, time, voice.line, voice.t, fl.pos, nestYaw, camera, camera.aspect < 1);
     if (intro > 0) intro = Math.max(input.open || input.used ? 0 : Math.min(intro, .5), intro - dt / (input.open || input.used ? 2.4 : 7.5));
   };
   const draw = (dt: number, snap = false) => {
@@ -213,11 +231,12 @@ export async function orn(v: Varld): Promise<Spel> {
     foot.mesh.visible = fl.mode === 'mark' || fl.mode === 'lyft'; if (foot.mesh.visible) { foot.set(P.x, P.z, .19, 1.9); B.w = 0; }
     let near: Thermal | undefined, nd = 750; for (const t of fl.thermals) { if (t.top < 0) continue; const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < nd) { nd = d; near = t; } } const lead = beacon.top > 0; if (lead) near = beacon;
     motes.update(near, near ? land.ground(near.x, near.z) : 0, r.getPixelRatio(), lead ? 1.7 : 1);
+    if (syn > 0) { lins.bild(r, scene, () => { (shared.uCam.value as THREE.Vector3).copy(lins.cam.position); motes.mesh.visible = false; terrain.update(lins.cam); flora.update(5, .6); }); (shared.uCam.value as THREE.Vector3).copy(camera.position); motes.mesh.visible = true; }
     terrain.update(camera); flora.update(camera.position.y - land.height(camera.position.x, camera.position.z), gr < .02 ? 0 : Math.min(1, gr * 1.15));
-    visare.update(dt, input.open && intro < .05 ? vart() : null, camera, act === 1 ? 0 : 14); r.render(scene, camera);
+    visare.update(dt, input.open && intro < .05 ? vart() : null, camera, act === 1 ? 0 : 14); r.render(scene, camera); if (syn > 0) blick();
   };
   let litS = 1;
-  if (test) Object.assign(window, { prov: { r, v, fl, input, land, terrain, camera, thermals: fl.thermals, quality, voice, home, NEST, peak, eagle, hunt, tell, get act() { return act; }, set act(n: number) { act = n; }, say(l: Line, t: number) { voice.play(l); voice.t = t; queue = []; },
+  if (test) Object.assign(window, { prov: { r, v, fl, input, land, terrain, camera, thermals: fl.thermals, quality, voice, home, NEST, peak, eagle, hunt, tell, get act() { return act; }, get syn() { return syn; }, set act(n: number) { act = n; }, say(l: Line, t: number) { voice.play(l); voice.t = t; queue = []; },
     sim(s: number, x = 0, y = 0, rita = true) { input.used = true; intro = 0; for (let i = 0; i < s * 60; i++) { input.x = x; input.y = y; const u = input.update; input.update = () => {}; step(1 / 60); input.update = u; cam(1 / 60); camera.updateMatrixWorld(); } if (rita) draw(1 / 60); },
     titta(x: number, y: number, z: number) { peek = new THREE.Vector3(x, y, z); draw(1 / 60); }, setIntro(n: number) { intro = n; draw(1, true); }, draw } });
   return {
@@ -228,7 +247,7 @@ export async function orn(v: Varld): Promise<Spel> {
     },
     begin() { voice.preload(); },
     klar: () => slutT > 1.4, mer() { act = 7; slutT = fri = 0; },
-    ut() { visare.gom(); voice.stop(); foot.mesh.visible = motes.mesh.visible = false; hunt.om(); fl.mouth = 0; for (const b of [...home.lemmings, ...home.grouse]) b.mesh.visible = b.sh.mesh.visible = false; },
+    ut() { visare.gom(); syn = 0; lins.slut(); voice.stop(); foot.mesh.visible = motes.mesh.visible = false; hunt.om(); fl.mouth = 0; for (const b of [...home.lemmings, ...home.grouse]) b.mesh.visible = b.sh.mesh.visible = false; },
     /** Örnens plats i luften, så att resan kan lämna över mjukt. */ plats: fl,
   } as Spel & { plats: Flight };
 }

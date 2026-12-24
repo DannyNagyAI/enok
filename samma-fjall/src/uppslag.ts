@@ -1,4 +1,5 @@
 import { ORD, type Replik } from './bjorn/ord';
+import { ORD as EORD, type Replik as ERep } from './skog/ord';
 
 const SKOLA = ['Passar biologin i årskurs 1–3: årstider, djurs anpassningar och enkla näringskedjor.', 'Läroplanen, Lgr22', 'https://www.skolverket.se/download/18.11f7c7851925054d8c642/1727947566208/pdf13074.pdf'] as const;
 
@@ -75,20 +76,43 @@ export const ORN = {
   vuxen: {
     kort: 'Barnet är en kungsörn: flyger hem till boet, landar på Helags, jagar ripa och får höra vad som hotar. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Turas om att flyga.',
     fragor: [
+      ['Kan du se en fågel på andra sidan sjön? Kan örnen?', 'En del stora örnar ser ungefär dubbelt så skarpt som vi. Därför kan de hitta mat på långt håll.'],
       ['Hur kan örnen flyga så länge utan att flaxa?', 'Den glider. När varm luft stiger längs berget följer örnen med uppåt.'],
       ['Vad är farligast för en örn?', 'Oftast något som människor gör, som tåg, bilar och kraftledningar. Forskare undersökte 503 döda kungsörnar. Minst 72 procent hade dött av sådant.'],
       ['Vad betyder fridlyst?', 'Att djuret är skyddat, så att man inte får jaga det. Kungsörnen fridlystes 1924, när det fanns få kvar. Nu är de ungefär 700 par i Sverige.'],
     ] as const,
-    enkelt: 'En riktig kungsörn är nästan tyst i luften. Och de flesta kungsörnar bygger sitt bo i ett träd. Bara ibland ligger det på en klippa, som i spelet.',
+    enkelt: 'En riktig kungsörn är nästan tyst i luften. Och de flesta kungsörnar bygger sitt bo i ett träd. Bara ibland ligger det på en klippa, som i spelet. Den runda blicken på himlen visar mycket mer än en örn kan se.',
     skola: SKOLA,
     kallor: [
       ['Naturhistoriska riksmuseet: kungsörn', 'https://www.nrm.se/fakta-om-naturen/djur/faglar/kungsorn'],
+      ['Lunds universitet: rovfåglars syn', 'https://www.naturvetenskap.lu.se/artikel/falken-ser-bytet-tydligt-i-over-350-kmh'],
       ['Kungsörn Sverige: fakta om kungsörnen', 'http://www.kungsorn.se/styled/index.html'],
       ['Sveriges Radio: vad kungsörnar dör av', 'https://www.sverigesradio.se/artikel/5214859'],
     ] as const,
   },
 };
 /** Djuren som har ett helt uppslag. */
-export const UPPSLAG = { bjorn: BJORN, rav: RAV, lammel: LAMMEL, orn: ORN };
-/** Orden med starttider, i samma takt som när björnen pratar. När rösten är inläst följer de den i stället. */
-export function rader(k: BjornBild): [number, (readonly [number, string])[]] { const [T, ph] = ORD[k] as readonly [number, readonly (readonly [number, string])[]]; if (T) return [T, [...ph]]; let t = .1; const u = ph.map(([, s]) => { const f = [t, s] as const; t += s.length * .066 + .55; return f; }); return [t, u]; }
+export type EkorrBild = Extract<ERep, 'e_latt' | 'e_nott' | 'e_svans' | 'e_klart' | 'e_topp' | 'm_tunn'>;
+export const EKORRE = {
+  namn: 'Ekorre', plats: 'Ekorren i spelet bor i Ljungdalen, byn nedanför Helags. Riktiga ekorrar finns i hela Sverige.',
+  allt: [['e_latt', 'Lätt och modig', 'Hoppa till tre grenar'], ['e_nott', 'Gömda nötter', 'Samla till boet'], ['e_svans', 'Svansen', 'Bär hem tre saker'], ['e_klart', 'Boet', 'Bygg klart boet'], ['e_topp', 'Utsikten', 'Klättra till toppen'], ['m_tunn', 'Mården', 'Spring från mården']] as const satisfies readonly (readonly [EkorrBild, string, string])[],
+  prova: { namn: 'Göm som en ekorre!', text: ['Göm fem kottar eller knappar, en på varje ställe. Gör sedan något helt annat en stund.', 'Hur många hittar du igen? Kan du hitta en som någon annan har gömt?'] },
+  vuxen: {
+    kort: 'Barnet är en ekorre på hösten: hoppar mellan träden, samlar till ett bo, klättrar upp i toppen och håller undan för mården. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Turas om att hoppa.',
+    fragor: [
+      ['Vad har ekorren sin långa svans till?', 'Den hjälper ekorren att hålla balansen. När ekorren sitter och äter kan den vika upp svansen tätt mot ryggen.'],
+      ['Varför tror du att ekorren gömmer nötterna på så många ställen?', 'Ekorren gömmer en eller två i taget. Kanske är det bra om någon annan hittar ett gömställe, för då finns de andra kvar.'],
+      ['Vad skulle du bygga ett varmt bo av?', 'Ekorren tar torra grenar ytterst. Innanför lägger den barkstrimlor, mossa, lav och torrt gräs.'],
+    ] as const,
+    enkelt: 'Ett riktigt bo tar längre tid att bygga än sex saker. Att tunna grenar viker sig för mården är vår egen slutsats, för den väger mer. Och en riktig mård fångar ibland en ekorre.',
+    skola: SKOLA,
+    kallor: [
+      ['Naturhistoriska riksmuseet: ekorre', 'https://www.nrm.se/fakta-om-naturen/djur/daggdjur/gnagare/ekorre'],
+      ['SLU Artdatabanken: ekorre', 'https://artfakta.se/taxa/102606'],
+      ['SLU Artdatabanken: skogsmård', 'https://artfakta.se/taxa/206033'],
+    ] as const,
+  },
+};
+export const UPPSLAG = { ekorre: EKORRE, bjorn: BJORN, rav: RAV, lammel: LAMMEL, orn: ORN };
+/** Orden med starttider, i samma takt som när djuret pratar. När rösten är inläst följer de den i stället. */
+export function rader(k: BjornBild | EkorrBild): [number, (readonly [number, string])[]] { const [T, ph] = (k in EORD ? EORD[k as EkorrBild] : ORD[k as BjornBild]) as readonly [number, readonly (readonly [number, string])[]]; if (T) return [T, [...ph]]; let t = .1; const u = ph.map(([, s]) => { const f = [t, s] as const; t += s.length * .066 + .55; return f; }); return [t, u]; }

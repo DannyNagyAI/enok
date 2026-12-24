@@ -66,7 +66,7 @@ export class Terrain {
           float snow = 1.-sm;
           float wat = smoothstep(.42,.58,mk.g+(b0.y-.5)*.12*fB);
           vec2 e = vec2(12.,0.); vec2 gr = vec2(height(p+e.xy)-height(p-e.xy), height(p+e.yx)-height(p-e.yx))/24.;
-          float steep = smoothstep(.34,.75,length(gr))*(1.-uSkogig*veg*.9);
+          float steep = smoothstep(.34,.75,length(gr))*(1.-uSkogig*.88);
           alb *= 1.+((a0.y-.5)*.5*fA+(b0.x-.5)*.34*fB+(b0.y-.5)*.30*fB);
           /* klipphyllor och rasbranter: skikt som följer höjden, rännor som följer lutningen */
           vec2 dn = normalize(gr+1e-4); float along = abs(dn.x) > abs(dn.y) ? p.y : p.x;
@@ -89,6 +89,12 @@ export class Terrain {
             vec2 q = p*46., i = floor(q); float h1 = fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5), h2 = fract(h1*91.7+dot(v,vec3(23.,17.,29.))); spark = step(.975,h1)*smoothstep(.10,0.,abs(h2-.5))*smoothstep(.42,.1,length(fract(q)-.5))*exp(-dist/7.)*snow;
           }
           alb *= mix(vec3(1.), vec3(.80,.72,.62), exp(-dist/110.)*(1.-snow));
+          if (uSkogig > .5) { /* Sonfjället: grå blockmark med gulgrön lav på kalfjället, renlav och mossa nära */
+            float o = 1.-snow, hog = smoothstep(860.,1010.,vP.y); alb = mix(alb, dot(alb,vec3(.4,.4,.2))*mix(vec3(1.16,1.0,.78),vec3(1.05,1.08,.86),a0.x), o*mix(.42,.80,hog));
+            if (fC > .02) { vec2 l0 = n2(p/5.7+.13), l1 = n2(p/.71), l2 = n2(p/.19); float lav = smoothstep(.55,.74,l0.x+(l1.y-.5)*.42)*fC*o*(1.-wat), mo = smoothstep(.52,.68,l0.y+(l1.x-.5)*.5)*fC*o*(1.-wat);
+              alb = mix(alb, vec3(.085,.100,.026)*(.45+1.1*l2.x), mo*.72); alb = mix(alb, vec3(.27,.275,.195)*(.6+.75*l2.y), lav*.62); bump += (l1.y-.5)*.9*lav; }
+          }
+          bump *= 1.-.45*uSkogig*(1.-fC);
           float cs = cloudShadow(p);
           bump = bump/(1.+abs(bump)*1.1); float lit = sun*(1.+bump*mix(1.05,.35,snow))*cs;
 

@@ -13,6 +13,8 @@ Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23.
 | Dyker i högst 56 m/s (200 km/h) | Ibland uppåt 200 km/h | Naturhistoriska riksmuseet |
 | I luften är örnen nästan tyst | Ger sällan ifrån sig ljud | Naturhistoriska riksmuseet |
 
+- Örnens blick, den runda linsen i jakten: "en del stora örnar och gamar" har dubbelt så skarp syn som människor. [Lunds universitet](https://www.naturvetenskap.lu.se/artikel/falken-ser-bytet-tydligt-i-over-350-kmh). Kungsörnen nämns inte själv där, så vi säger "en del stora örnar". Mätt på en nära släkting, kilstjärtsörn: 132 till 143 linjepar per grad. [Reymond 1985](https://pubmed.ncbi.nlm.nih.gov/4090282/). Det vanliga påståendet "åtta gånger skarpare" har vi inte hittat stöd för. Linsen i spelet förstorar mycket mer än så, för att det ska synas på en liten skärm.
+
 ## Boet och örnens berättelse (steg 1b)
 
 | Örnen säger eller spelet visar | Fakta | Källa |
@@ -102,6 +104,8 @@ Inga nya djurfakta. Att lämmel, fjällräv och kungsörn bor så nära varandra
 Texterna i boken är djurens egna repliker, ordagrant, så de har samma källor som ovan. Bilderna är tagna inne i spelet (`tools/fota.cjs`).
 
 Delen "För dig som är vuxen" bygger på raderna för varje djur ovan och nedan. Vad fridlyst betyder är allmän kunskap.
+
+Ekorrens uppslag: samma ord som ekorren säger i spelet, källorna står under Ekorren. Att nötterna göms på många ställen för att alla inte ska försvinna är en gissning och sägs med "kanske".
 
 ## Platsen
 
