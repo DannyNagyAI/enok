@@ -1,20 +1,20 @@
-/** Öppningsbilden: Wilda, sloganen och knappen, som fylls efter hur många byte som verkligen har kommit. Bakom den flyger örnen. */
+/** Öppningsbilden: solen går upp över Helags medan allt hämtas, sedan flyger örnen in och knappen kommer. Själva soluppgången ligger i index.html. */
 declare const __BYTE__: number;
+declare global { interface Window { gryning?: { mal(v: number): void; klar: Promise<void> } } }
 const el = (id: string) => document.getElementById(id);
-let got = 0, goal = .04, slut = false;
-/** Fyllningen glider med en CSS-övergång, som webbläsaren sköter vid sidan av. Därför flyter den även när spelet räknar som mest. */
-function to(v: number) { v = Math.min(1, v); if (v <= goal || slut) return; goal = v; const f = el('fyll'); if (!f) return; if (v > .9) { slut = true; f.style.transitionDuration = '5s'; f.style.transform = 'scaleX(.97)'; } else f.style.transform = `scaleX(${v.toFixed(3)})`; }
+let got = 0;
 
-/** Släpper igenom strömmen och räknar byte på vägen. */
+/** Släpper igenom strömmen och räknar byte på vägen. Solen följer med. */
 export function count(r: Response): Response {
   if (!r.ok || !r.body) return r;
-  return new Response(r.body.pipeThrough(new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({ transform(c, t) { got += c.byteLength; to(.04 + .88 * got / __BYTE__); t.enqueue(c); } })), { headers: r.headers });
+  return new Response(r.body.pipeThrough(new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({ transform(c, t) { got += c.byteLength; window.gryning?.mal(.95 * got / __BYTE__); t.enqueue(c); } })), { headers: r.headers });
 }
-/** Fjället syns och örnen flyger: knappen vaknar. */
+/** Allt är hämtat och uppvärmt. Väntar tills det är dag. */
+export async function dag() { window.gryning?.mal(1); await window.gryning?.klar; }
+/** Fjället syns och örnen är på väg in: knappen vaknar. */
 export function ready(upptack: () => void) {
-  const f = el('fyll'); if (f) { f.style.transitionDuration = '.35s'; f.style.transform = 'none'; }
-  const b = el('upptack') as HTMLButtonElement | null; if (!b) return;
-  b.disabled = false; b.querySelector('span')!.textContent = 'Upptäck'; b.classList.add('vaken'); b.onclick = upptack;
+  el('vant')?.remove(); document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#4a63a0'); setTimeout(() => el('gry')?.remove(), 2500);
+  const b = el('upptack') as HTMLButtonElement | null; if (!b) return; b.disabled = false; b.classList.add('vaken'); b.onclick = upptack;
 }
 /** Menyn kommer tillbaka, när man har varit alla tre eller vill byta djur. */
 export function tillbaka(klar: boolean) { el('rubrik')!.textContent = klar ? 'Du har varit alla tre!' : 'Vem vill du vara?'; }

@@ -88,6 +88,12 @@ export class Sound {
       o.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 2900; f.Q.value = 1.1; o.frequency.setValueAtTime(a, t); o.frequency.linearRampToValueAtTime(a * 1.5, t + .03); o.frequency.linearRampToValueAtTime(a * .85, t + .085);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .012); g.gain.linearRampToValueAtTime(0, t + .092); o.connect(f).connect(g); g.connect(this.master); g.connect(this.wet); o.start(t); o.stop(t + .1); }
   }
+  /** Kungsörnens rop: några ljusa, ensliga gläfs som studsar mot fjället. */
+  ornrop() {
+    const c = this.live; if (!c) return; for (const [d, a, l, v] of [[0, 1, .2, 1], [.34, 1.04, .17, .85], [.64, .98, .3, .7]] as const) { const t = c.currentTime + .03 + d, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+      o.type = 'triangle'; o2.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 2100; f.Q.value = 1.4; for (const [q, m] of [[o, 1], [o2, 1.006]] as const) { q.frequency.setValueAtTime(1250 * a * m, t); q.frequency.linearRampToValueAtTime(1980 * a * m, t + l * .28); q.frequency.exponentialRampToValueAtTime(1080 * a * m, t + l); q.connect(f); q.start(t); q.stop(t + l + .03); }
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07 * v, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + l); f.connect(g); g.connect(this.master); g.connect(this.wet); }
+  }
   /** Stora vingar som sveper förbi tätt ovanför. */
   svep(v = 1) { this.puff(240, 900, .55 * v, .5); this.puff(130, 60, .7 * v, .7, 'lowpass'); setTimeout(() => this.puff(1100, 220, .4 * v, .6), 220); }
   /** Små tänder i mossa. */

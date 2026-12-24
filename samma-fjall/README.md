@@ -35,7 +35,7 @@ Tryck på Spela för att börja (då får mobilen också spela ljud). Dra sedan 
 - `src/lammelspel.ts` lämmelns spel, `src/lammel.ts` lämmelns form, päls och rörelser, `src/ang.ts` gräsängen med stigar och hål, `src/bohal.ts` boet under stenen
 - `src/lya.ts` kullen med öppningarna, `src/hem.ts` hemmet under marken, `src/sno.ts` spåren, lämmeln under snön och snön som yr
 - `src/meny.ts` startmenyn, pausen (Esc eller P på dator) och ljud av/på. Bilderna på korten är tagna ur spelet
-- `src/start.ts` öppningsbilden: Wilda, sloganen och knappen "Upptäck", som fylls medan datan kommer. Bakom flyger örnen live. `start-hog.webp` och `start-bred.webp` är exakt örnens första bild, så ta nya om ljuset eller kameran i öppningen ändras
+- Öppningsbilden: solen går upp över Helags medan spelet hämtas (`index.html`, lagren `gry-*.webp` och `start-*.webp`), sedan flyger örnen in och knappen "Upptäck" kommer (`src/start.ts`). Sista lagret är exakt örnens första bild. Ändras ljuset eller kameran i öppningen: kör `tools/gryning.cjs` och `tools/gryning.py` igen
 - `src/logga.svg` loggan, ritad av `tools/logga.py` med uppmätta avstånd mellan bokstäverna. Läggs in i sidan när den byggs
 - `src/glas.css` glaset: startsidan, kartan, menyn och rutorna. Platserna med egen sida har samma stil i `src/kartknapp.css`
 - `src/quality.ts` sänker och höjer kvaliteten efter uppmätt bildtid

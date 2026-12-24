@@ -202,6 +202,7 @@ export async function orn(v: Varld): Promise<Spel> {
     if (peek) { camera.position.copy(peek).applyAxisAngle(up.set(0, 1, 0), fl.yaw).add(fl.pos); camera.up.set(0, 1, 0); camera.lookAt(fl.pos); camera.fov = 45; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
     shared.uTime.value = time; (shared.uCam.value as THREE.Vector3).copy(camera.position);
     eagle.mesh.position.copy(fl.pos); eagle.mesh.quaternion.copy(fl.quat);
+    if (v.entre > 0) { if (!snap) { if (v.entre === 1) fl.tag = 5; v.entre = Math.max(0, v.entre - dt / 2.4); } const k = v.entre * v.entre * (3 - 2 * v.entre) * 4.6; eagle.mesh.position.x += Math.sin(fl.yaw) * k; eagle.mesh.position.z += Math.cos(fl.yaw) * k; eagle.mesh.position.y -= k * .16; }
     // ligger örnen i bergets skugga?
     let lit = 1; const P = fl.pos; for (let d = 20; d < 5000; d *= 1.35) { const c = P.y + sun.y / Math.hypot(sun.x, sun.z) * d - land.height(P.x + sun.x / Math.cos(EL) * d, P.z + sun.z / Math.cos(EL) * d); lit = Math.min(lit, (c + 8) / (8 + d * .03)); }
     litS = damp(litS, Math.max(0, Math.min(1, lit)), snap ? 1e6 : 5, dt); eagle.pose(fl.pose, litS);

@@ -13,11 +13,11 @@
 <meta property="og:url" content="https://dannenagy.com/wilda/">
 <meta property="og:image" content="https://dannenagy.com/assets/wilda-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#4a63a0">
+<meta name="theme-color" content="#0b1a40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d9a07c'/%3E%3Cpath d='M2 26 13 9l5 7 3-4 9 14z' fill='%23413a55'/%3E%3C/svg%3E">
-<link rel="preload" as="image" href="/start-hog.webp" media="(orientation: portrait)" fetchpriority="high">
-<link rel="preload" as="image" href="/start-bred.webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" as="image" href="/gry-hog-0.webp" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="/gry-bred-0.webp" media="(orientation: landscape)" fetchpriority="high">
 <link rel="preload" as="fetch" crossorigin href="/data/hojd.bin">
 <link rel="preload" as="fetch" crossorigin href="/data/hojd_fjarran.bin">
 <link rel="preload" as="fetch" crossorigin href="/data/mark.webp">
@@ -28,22 +28,37 @@
 <link rel="preload" as="fetch" crossorigin href="/data/mask.webp">
 <link rel="preload" as="fetch" crossorigin href="/data/mask_fjarran.webp">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/nunito-var.woff2">
-<style>@font-face{font-family:Wilda;src:url(/nunito-var.woff2) format('woff2');font-weight:200 1000;font-display:block}html{background:#6d7fae url(/start-hog.webp) center/auto 100%}@media (min-aspect-ratio:3/4){html{background-size:cover}}@media (orientation:landscape){html{background:#6d7fae url(/start-bred.webp) center/auto 100%}}@media (min-aspect-ratio:20/9){html{background-size:cover}}
+<style>@font-face{font-family:Wilda;src:url(/nunito-var.woff2) format('woff2');font-weight:200 1000;font-display:block}html{background:#0f2148}
+#gry,#gry i,#gry b{position:fixed;inset:0;pointer-events:none}#gry i{background:center/auto 100% no-repeat;opacity:0;transition:opacity 1.7s cubic-bezier(.45,.05,.55,.95);will-change:opacity}#gry .g0,#gry.f1 .g1,#gry.f2 .g2,#gry.f3 .g3{opacity:1}
+#gry .g0{background-image:url(/gry-hog-0.webp)}#gry .gs{background-image:url(/gry-hog-s.webp);transition:none;animation:blink 2.6s ease-in-out infinite alternate}#gry .g1{background-image:url(/gry-hog-1.webp)}#gry .g2{background-image:url(/gry-hog-2.webp)}#gry .g3{background-image:url(/start-hog.webp)}
+@media (min-aspect-ratio:3/4){#gry i{background-size:cover}}@media (orientation:landscape){#gry i{background-size:auto 100%}#gry .g0{background-image:url(/gry-bred-0.webp)}#gry .gs{background-image:url(/gry-bred-s.webp)}#gry .g1{background-image:url(/gry-bred-1.webp)}#gry .g2{background-image:url(/gry-bred-2.webp)}#gry .g3{background-image:url(/start-bred.webp)}}@media (min-aspect-ratio:20/9){#gry i{background-size:cover}}
+#gry b{inset:0 -30%;opacity:0;background:radial-gradient(46% 3.4% at 22% 43%,#ffd9d24d,#ffd9d226 45%,#ffd9d200),radial-gradient(38% 4.4% at 30% 47%,#d9c3ea38,#d9c3ea1c 50%,#d9c3ea00),radial-gradient(52% 5% at 12% 51%,#c9bdf02e,#c9bdf014 55%,#c9bdf000);transform:translate3d(-5%,3%,0);transition:opacity 1.8s,transform 7s cubic-bezier(.2,.5,.4,1);will-change:opacity,transform}#gry.f1 b{opacity:1;transform:none}#gry.f3 b{opacity:0;transform:translate3d(6%,-5%,0)}
+#gry.genast i,#gry.genast b{transition:none}@keyframes blink{from{opacity:.55}to{opacity:1}}@media (prefers-reduced-motion:reduce){#gry .gs{animation:none;opacity:1}#gry b{display:none}}
 #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(13vh,calc(env(safe-area-inset-top) + 70px)) 20px max(6vh,calc(env(safe-area-inset-bottom) + 26px));box-sizing:border-box;color:#fff;font-family:Wilda,ui-rounded,system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s,transform .9s cubic-bezier(.5,0,.8,.4),visibility 0s .9s}.hero #start{opacity:1;visibility:visible;transition:opacity 1s,transform 1.1s cubic-bezier(.2,.8,.2,1),visibility 0s}
-#start .namn{width:min(74vw,62vh,30rem);animation:fram .9s cubic-bezier(.2,.8,.2,1) both}.logga{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 3px 14px #14284780)}@keyframes fram{from{opacity:0;transform:translateY(14px)}}
-#start .namn i{font-style:normal;letter-spacing:-.1em}#start .slogan{animation:fram .9s .12s cubic-bezier(.2,.8,.2,1) both;margin:1em 0 0;font-weight:700;font-size:clamp(1.2rem,min(5.4vw,4vh),2rem);line-height:1.2;letter-spacing:-.012em;text-shadow:0 1px 14px #142847a6,0 1px 2px #14284766;text-wrap:balance}
+#start .namn{width:min(74vw,62vh,30rem);opacity:.6;transition:opacity 2.4s}.dag #start .namn{opacity:1}.logga{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 3px 14px #14284780)}
+#start .namn i{font-style:normal;letter-spacing:-.1em}#start .slogan,#start small,#upptack{opacity:0}.klar #start :is(.slogan,small,#upptack){animation:kliv 1.1s .5s cubic-bezier(.2,.8,.2,1) both}.klar #start :is(small,#upptack){animation-delay:1.1s}@keyframes kliv{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}#start .slogan{margin:1em 0 0;font-weight:700;font-size:clamp(1.2rem,min(5.4vw,4vh),2rem);line-height:1.2;letter-spacing:-.012em;text-shadow:0 1px 14px #142847a6,0 1px 2px #14284766;text-wrap:balance}
 #upptack{position:relative;overflow:hidden;margin-top:auto;pointer-events:auto;min-width:230px;min-height:66px;padding:0 34px;display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:99px;color:#fff;font:800 1.35rem/1 Wilda,ui-rounded,system-ui,sans-serif;letter-spacing:-.01em;background:#1c355066;-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:inset 0 1px 0 #ffffff80,inset 0 0 0 1px #ffffff38,0 12px 36px #0a1c2a4d}
-#fyll{position:absolute!important;inset:0;background:#fffaf0;opacity:.34;transform-origin:0 50%;transform:scaleX(.04);transition:transform .7s cubic-bezier(.3,.6,.4,1),opacity .5s;will-change:transform}#upptack>*{position:relative}#upptack svg{display:none}
-@media (prefers-reduced-motion:reduce){#start .namn,#start .slogan{animation:none}}#start small{margin-top:18px;font-weight:700;font-size:.86rem;opacity:.86;text-shadow:0 1px 8px #142847cc}@media (max-height:480px){#start{padding:5vh 20px 14px}#start .slogan{margin-top:.6em}#upptack{min-height:52px}#start small{display:none}}</style>
+#vant{position:absolute;left:0;right:0;bottom:max(12vh,90px);margin:0;font-weight:700;font-size:1.05rem;opacity:0;transition:opacity 1.2s;text-shadow:0 1px 10px #0a1738}#vant.syns{opacity:.92}#upptack>*{position:relative}#upptack svg{display:none}
+@media (prefers-reduced-motion:reduce){.klar #start :is(.slogan,small,#upptack){animation-duration:.01s;animation-delay:0s}}#start small{margin-top:18px;font-weight:700;font-size:.86rem;text-shadow:0 1px 8px #142847cc}@media (max-height:480px){#start{padding:5vh 20px 14px}#start .slogan{margin-top:.6em}#upptack{min-height:52px}#start small{display:none}}</style>
 
 <link rel="license" href="/KALLOR.txt">
 </head>
 <body class="hero">
 <h1 class="dold">Wilda – Samma fjäll</h1>
+<div id="gry" aria-hidden="true"><i class="g0"></i><i class="gs"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><b></b></div>
+<script>/* Solen går upp medan spelet hämtas. Ligger direkt i sidan, så att den börjar innan något annat har kommit. Allt som rör sig är genomskinlighet, som flyter även när telefonen räknar som mest */
+(function(){var g=document.getElementById('gry'),b=document.body,p=0,sett=false,vanta=function(ms){return new Promise(function(k){setTimeout(k,ms)})};
+try{sett=!!localStorage.getItem('wilda-gryning')}catch(e){}
+var bild=function(i){var u=getComputedStyle(g.querySelector('.g'+i)).backgroundImage.replace(/^url\(["']?|["']?\)$/g,''),m=new Image();m.src=u;return m.decode().catch(function(){})},nar=function(v){return new Promise(function(k){(function f(){p>=v?k():setTimeout(f,60)})()})};
+/* från ett annat djur, eller i testläge, är det redan dag */
+var direkt=/^#./.test(location.hash)||/[?&]prov/.test(location.search)&&!/[?&]gry/.test(location.search),B=[0,1,2,3].map(bild),t=sett?[200,480,480,900]:[700,1250,1250,1500];
+var klar=direkt?(g.className='genast f1 f2 f3',b.classList.add('dag'),Promise.resolve()):(async function(){await B[0];for(var i=1;i<4;i++){await Promise.all([B[i],vanta(t[i-1]),nar([0,.45,.85][i-1])]);g.classList.add('f'+i);if(i===2)b.classList.add('dag')}await vanta(t[3]);try{localStorage.setItem('wilda-gryning','1')}catch(e){}})();
+var s=setTimeout(function(){var v=document.getElementById('vant');if(!direkt&&!b.classList.contains('klar')){v.textContent='Solen är på väg upp';v.classList.add('syns')}},8000);
+window.gryning={mal:function(v){if(v>p)p=v},klar:klar}})()</script>
 <canvas id="fjall" tabindex="0" aria-label="Du är en kungsörn ovanför Helags. Dra med tummen, eller använd piltangenterna, för att svänga, stiga och dyka. Dyk nära marken för att landa."></canvas>
 <div id="ridan"></div>
 <main id="start"><div class="namn"><!--logga--></div><p class="slogan">Upptäck djuren i naturen</p>
-<button id="upptack" disabled><i id="fyll"></i><span>Fjället vaknar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13.500M13 6.500 18.500 12 13 17.500"/></svg></button><small>Ett projekt av Danne</small></main>
+<p id="vant" role="status"></p><button id="upptack" disabled><span>Upptäck</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13.500M13 6.500 18.500 12 13 17.500"/></svg></button><small>Ett projekt av Danne</small></main>
 <section id="karta" aria-label="Karta över Sverige" inert><div id="blad"><img alt="" width="1500" height="1960" draggable="false"></div><button id="marke" aria-label="Wilda, till början"><!--logga--></button><div id="korten"></div></section>
 <nav id="meny" aria-label="Meny"><h2 id="rubrik">Vem vill du vara?</h2>
 <div id="djur"><button data-djur="lammel"><img src="/kort-lammel.webp" width="200" height="200" alt="">Lämmel</button><button data-djur="rav"><img src="/kort-rav.webp" width="200" height="200" alt="">Fjällräv</button><button data-djur="orn"><img src="/kort-orn.webp" width="200" height="200" alt="">Kungsörn</button></div>

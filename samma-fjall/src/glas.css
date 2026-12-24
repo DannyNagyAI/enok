@@ -13,7 +13,7 @@ dialog:not(#bok)[open] { animation: upp .4s var(--fjader); } @keyframes upp { fr
 
 /* öppningsbilden */
 #start { background: linear-gradient(#16284729, #16284721 26%, #16284700 44% 66%, #16284766); } body:not(.hero) #start { transform: scale(1.16); }
-#upptack.vaken { color: #17311b; cursor: pointer; transition: transform .25s var(--fjader); } #upptack.vaken #fyll { opacity: 1; background: linear-gradient(#fffdf8, #ffefcf); } #upptack.vaken svg { display: block; stroke-width: 2.8; animation: puff 2.4s ease-in-out infinite; } #upptack.vaken:active { transform: scale(.965); } @media (hover: hover) { #upptack.vaken:hover { transform: scale(1.035); } } @keyframes puff { 0%, 55%, 100% { transform: none; } 75% { transform: translateX(5px); } }
+#upptack.vaken { color: #17311b; cursor: pointer; background: linear-gradient(#fffdf8, #ffefcf); } #upptack.vaken svg { display: block; stroke-width: 2.8; animation: puff 2.4s ease-in-out infinite; } #upptack.vaken:active { transform: scale(.965); } @media (hover: hover) { #upptack.vaken:hover { transform: scale(1.035); } } @keyframes puff { 0%, 55%, 100% { transform: none; } 75% { transform: translateX(5px); } }
 .hero :is(#meny, #horn) { opacity: 0 !important; visibility: hidden !important; }
 
 /* kartan */
