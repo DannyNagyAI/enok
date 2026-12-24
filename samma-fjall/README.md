@@ -73,7 +73,7 @@ En höstdag som brunbjörn på det riktiga Sonfjället. Dra för att gå, släpp
 
 - `npx vite build -c vite.bjorn.config.ts --outDir <mapp>` bygger den för sig
 - `python tools/hamta_data.py sonfjallet` och `python tools/baka.py sonfjallet` gör kartan i `bjorn-data/`
-- `src/uppslag.ts` björnens uppslag i naturboken, mallen för nya djur: sex upptäckter, något att prova på riktigt och en del för vuxna med frågor och källor. Samma sida hemma och i skolan. Bilderna tas med `tools/bok_bjorn.cjs`. `src/spara.ts` är boken på enheten, som alla platser skriver i
+- `src/uppslag.ts` björnens uppslag i naturboken, mallen för nya djur: sex upptäckter, något att prova på riktigt och en del för vuxna med frågor och källor. Samma sida hemma och i skolan. Bilderna tas med `tools/bok_bjorn.cjs`. Lämmeln, fjällräven och örnen har samma mall. `src/spara.ts` är boken på enheten, som alla platser skriver i
 - `src/bjorn/yr.ts` dofterna: varje doft är ett stråk med egen färg och rörelse. `spel.ts` avgör vad som luktar (`dofter`) och vilket stråk man väljer genom att gå (`folj`). `riv.ts` är torrtallen där en annan björn har varit
 - `src/bjorn/bjorn.ts` form, päls och rörelser, `src/bjorn/skog.ts` gran och fjällbjörk, `src/bjorn/ris.ts` bärris, myrstack och ide, `src/bjorn/spel.ts` spelet, `src/bjorn/yr.ts` doft och snö
 - `src/bjorn/ord.ts` det björnen säger. Rösten är inte inläst än, så orden visas med ett brummande till. Lägg ljudfiler med samma namn i `bjorn-rost/`

@@ -1,6 +1,6 @@
 // Tar bilderna till naturboken inne i spelet. Kör: npx vite --port 5199, sedan node tools/fota.cjs <utmapp>
 const { chromium } = require('playwright'); const UT = process.argv[2];
-const NAR = { l_mat: 1.2, l_ha: .8, l_skugga: 1.7, l_inne: 2.4, l_vinter: 3, l_is: 4.6, r_ut: 1.2, r_lyssna: 3.4, r_inne: 3, r_is: 1.2, r_rod: 2, r_forr: 5.6, r_skugga: 2, bo: 1.6, agg: 3, ungar: 3, ripa: 2, luft: 3.5, topp: 1.5, hopp: 8 };
+const NAR = { l_mat: 1.2, l_ha: .8, l_skugga: 1.7, l_inne: 2.4, l_vinter: 3, l_is: 4.6, r_ut: 1.2, r_lyssna: 5, r_inne: 3, r_is: 1.2, r_rod: 2, r_forr: 5.6, r_skugga: 2, bo: 1.6, agg: 3, ungar: 3, ripa: 2, luft: 3.5, topp: 1.5, hopp: 8 };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   await Promise.all((process.argv[3] || 'lammel,rav,orn').split(',').map(async d => {

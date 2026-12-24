@@ -1,5 +1,7 @@
 import { ORD, type Replik } from './bjorn/ord';
 
+const SKOLA = ['Passar biologin i årskurs 1–3: årstider, djurs anpassningar och enkla näringskedjor.', 'Läroplanen, Lgr22', 'https://www.skolverket.se/download/18.11f7c7851925054d8c642/1727947566208/pdf13074.pdf'] as const;
+
 /* Ett uppslag i naturboken för ett djur med egen sida: det barnet har upptäckt, något att prova på riktigt, och en del för vuxna med källor.
    Samma sida hemma och i skolan. Nya djur följer samma mall. Varje påstående finns i FAKTA.md. */
 export type BjornBild = Extract<Replik, 'b_hink' | 'b_res' | 'b_myra' | 'b_annan' | 'b_skygg' | 'b_ide'>;
@@ -15,7 +17,7 @@ export const BJORN = {
       ['Varför tror du att björnar gnider sig mot träd?', 'Det kan vara ett sätt att markera. I spelet gissar björnen att det är en hälsning.'],
     ] as const,
     enkelt: 'Dofter syns inte på riktigt, färgerna är vårt sätt att visa dem. Och björnen äter sig rund under många veckor, inte på en dag.',
-    skola: ['Passar biologin i årskurs 1–3: årstider, djurs anpassningar och enkla näringskedjor.', 'Läroplanen, Lgr22', 'https://www.skolverket.se/download/18.11f7c7851925054d8c642/1727947566208/pdf13074.pdf'] as const,
+    skola: SKOLA,
     kallor: [
       ['De 5 stora: björnens biologi', 'https://www.de5stora.com/om-rovdjuren/artfakta/brunbjorn/bjornens-biologi/'],
       ['De 5 stora: varför björnar gnider sig mot träd', 'https://www.de5stora.com/fragor-svar/bjorn/jag-gor-ett-skolarbete-om-brunbjornar-och-hoppas-att-ni-k/'],
@@ -25,5 +27,68 @@ export const BJORN = {
     ] as const,
   },
 };
+/** Fjällrävens uppslag. Bilderna och orden finns i bok.ts, här är det man provar på riktigt och delen för vuxna. */
+export const RAV = {
+  plats: 'Räven i spelet bor vid Helags i Härjedalen.',
+  prova: { namn: 'Var rävens öron!', text: ['En blundar. En annan smyger ut i rummet och krafsar tyst med naglarna. Peka dit ljudet kommer ifrån!', 'Kupa händerna bakom öronen och prova igen. Blir det lättare?'] },
+  vuxen: {
+    kort: 'Barnet är en fjällräv: letar med öronen, smyger, hoppar och bär hem mat till valparna. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Låt gärna alla blunda och peka dit det krafsar. Det går också att spela utan ljud.',
+    fragor: [
+      ['Hur hittar räven något som den inte ser?', 'Med öronen. Den står alldeles stilla och vrider på huvudet tills den vet var ljudet kommer ifrån.'],
+      ['Vad händer när det finns få lämlar?', 'Då blir valparna färre. Riktigt dåliga lämmelår föds det ibland inga alls.'],
+      ['Vad kan vi göra för fjällräven?', 'Ta med matrester och skräp hem från fjället. Annars lockas rödräven dit, och den tar både mat och plats.'],
+    ] as const,
+    enkelt: 'Ljud syns inte på riktigt, vågorna i snön är vårt sätt att visa dem. Och lämlar lever mest under snön på vintern. I spelet är det höst, så räven letar i en snöfläck.',
+    skola: SKOLA,
+    kallor: [
+      ['Arctic Focus: så jagar fjällräven i snö (på engelska)', 'https://www.arcticfocus.org/stories/how-do-arctic-foxes-hunt-snow/'],
+      ['Felles Fjellrev: om fjällräven', 'https://www.fellesfjellrev.se/om-fjallraven/'],
+      ['Naturhistoriska riksmuseet: fjällräv', 'https://www.nrm.se/fakta-om-naturen/djur/daggdjur/rovdjur/fjallrav'],
+      ['Naturskyddsföreningen: lär dig mer om fjällräven', 'https://www.naturskyddsforeningen.se/artiklar/lar-dig-mer-om-fjallraven/'],
+    ] as const,
+  },
+};
+/** Fjällämmelns uppslag. */
+export const LAMMEL = {
+  plats: 'Lämmeln i spelet bor vid Helags i Härjedalen.',
+  prova: { namn: 'Akta skuggan!', text: ['En är örn. Alla andra är lämlar som äter gräs på golvet. En kudde eller en matta är hålet.', 'När örnen ropar ”skugga!” springer alla hem. Hinner du?'] },
+  vuxen: {
+    kort: 'Barnet är en lämmel: äter mossa, skriker åt räven, håller koll på himlen och springer hem till ungarna. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Låt någon annan hålla utkik efter skuggan.',
+    fragor: [
+      ['Varför är lämmeln viktig, fast den är så liten?', 'Många äter den. År med gott om lämlar får både räven och örnen fler ungar.'],
+      ['Hur kan snön vara bra för ett så litet djur?', 'Under den gräver lämmeln gångar, äter och får ungar. Men om det regnar på vintern blir snön till is, och då är maten svår att nå.'],
+      ['Vad gör lämmeln när den möter någon mycket större?', 'Den skriker och står på sig, även mot vandrare. Möter du en, titta på håll och låt den vara.'],
+    ] as const,
+    enkelt: 'Riktiga lämlar är mest vakna på natten, men syns på dagen när de är många. Och isen som växer inne i boet är en bild av vad som händer i snön ovanför.',
+    skola: SKOLA,
+    kallor: [
+      ['SLU Artdatabanken: fjällämmel', 'https://artfakta.se/taxa/206021/information'],
+      ['SVT: lämmelår bra för fjällräven', 'https://www.svt.se/nyheter/lokalt/vasterbotten/lammelar-bra-for-fjallraven'],
+      ['Felles Fjellrev: vinterregn och is', 'https://www.fellesfjellrev.se/om-fjallraven/'],
+    ] as const,
+  },
+};
+/** Kungsörnens uppslag. */
+export const ORN = {
+  plats: 'Örnen i spelet bor vid Helags i Härjedalen.',
+  prova: { namn: 'Hur bred är en örn?', text: ['Mät upp två meter på golvet. Så långt är det mellan örnens vingspetsar.', 'Lägg dig bredvid och sträck ut armarna. Hur många får plats under vingarna?'] },
+  vuxen: {
+    kort: 'Barnet är en kungsörn: flyger hem till boet, landar på Helags, jagar ripa och får höra vad som hotar. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Turas om att flyga.',
+    fragor: [
+      ['Hur kan örnen flyga så länge utan att flaxa?', 'Den glider. När varm luft stiger längs berget följer örnen med uppåt.'],
+      ['Vad är farligast för en örn?', 'Oftast något som människor gör, som tåg, bilar och kraftledningar. Forskare undersökte 503 döda kungsörnar. Minst 72 procent hade dött av sådant.'],
+      ['Vad betyder fridlyst?', 'Att djuret är skyddat, så att man inte får jaga det. Kungsörnen fridlystes 1924, när det fanns få kvar. Nu är de ungefär 700 par i Sverige.'],
+    ] as const,
+    enkelt: 'En riktig kungsörn är nästan tyst i luften. Och de flesta kungsörnar bygger sitt bo i ett träd. Bara ibland ligger det på en klippa, som i spelet.',
+    skola: SKOLA,
+    kallor: [
+      ['Naturhistoriska riksmuseet: kungsörn', 'https://www.nrm.se/fakta-om-naturen/djur/faglar/kungsorn'],
+      ['Kungsörn Sverige: fakta om kungsörnen', 'http://www.kungsorn.se/styled/index.html'],
+      ['Sveriges Radio: vad kungsörnar dör av', 'https://www.sverigesradio.se/artikel/5214859'],
+    ] as const,
+  },
+};
+/** Djuren som har ett helt uppslag. */
+export const UPPSLAG = { bjorn: BJORN, rav: RAV, lammel: LAMMEL, orn: ORN };
 /** Orden med starttider, i samma takt som när björnen pratar. När rösten är inläst följer de den i stället. */
 export function rader(k: BjornBild): [number, (readonly [number, string])[]] { const [T, ph] = ORD[k] as readonly [number, readonly (readonly [number, string])[]]; if (T) return [T, [...ph]]; let t = .1; const u = ph.map(([, s]) => { const f = [t, s] as const; t += s.length * .066 + .55; return f; }); return [t, u]; }

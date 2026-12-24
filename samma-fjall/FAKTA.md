@@ -54,6 +54,8 @@ Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23.
 | Frodigt grönt gräs på och runt lyan | Spillning och matrester gödslar marken | WWF Sverige, Naturhistoriska riksmuseet |
 | Valparna är kvar vid lyan på hösten | Föds i maj till juni och stannar i närheten av lyan fram till hösten | WWF Sverige |
 | "Vi fjällrävar äter helst lämmel" | Huvudfödan är smågnagare, helst fjällämmel | [Naturskyddsföreningen](https://www.naturskyddsforeningen.se/artiklar/lar-dig-mer-om-fjallraven/), Naturhistoriska riksmuseet |
+| "Stanna nu. Stå alldeles stilla. Hör du?" Räven vrider sig och lägger huvudet på sned tills den vet var det krafsar, smyger, hoppar och dyker med nosen före | Räven hör lämmeln, står nästan helt stilla, vrider huvudet fram och tillbaka för att hitta rätt och anfaller ovanifrån. Den använder hörseln för att upptäcka byten under snön, hoppar upp och dyker huvudstupa genom snöytan | [Arctic Focus](https://www.arcticfocus.org/stories/how-do-arctic-foxes-hunt-snow/) (Kanada, på engelska), [Hurtigruten](https://www.hurtigruten.com/sv-se/upptack-norge/djurliv/fjallraven) (på svenska) |
+| Uppslaget: få lämlar ger färre valpar | Dåliga lämmelår föds ibland inga valpar alls | Felles Fjellrev |
 | Lämlar under snön | Lämlar lever och föder ungar under snötäcket på vintern | [Länsstyrelsen, "Fjällräven – en hotad art i de skandinaviska fjällen"](https://www.lansstyrelsen.se/download/18.8cd5a1b19362fb4fc23517/1732539174192/Fj%C3%A4llr%C3%A4ven%20%E2%80%93%20en%20hotad%20art%20i%20de%20skandinaviska%20fj%C3%A4llen.pdf) |
 | Örnen: "Den kan ta en räv som jag" | Kungsörnen tar ibland rävar | Kungsörn Sverige |
 | "När det finns många lämlar, kan vi få många valpar" | Vanligen 5 till 10 valpar, upp till 18 under lämmelår | WWF Sverige |
@@ -64,7 +66,9 @@ Alla påståenden kontrolleras mot svenska källor. Kontrollerat 2026-12-23.
 | "Ungefär femhundra, i Sverige, Norge och Finland" | Cirka 526 vuxna fjällrävar 2025 | WWF Sverige |
 | "Ta med dig skräpet hem. Matrester lockar hit rödräven" | Skräp och matrester i fjällen lockar rödrävar | Felles Fjellrev |
 
-**Inte bekräftat i någon svensk källa än:** att fjällräven lyssnar sig fram till lämlar under snön, hoppar högt och dyker med nosen före. Beteendet är välkänt från film och forskning på andra språk, men behöver en svensk källa innan spelet släpps. Detsamma gäller hur en lya ser ut inuti: kammaren, boet av gräs, rötterna och fjädrarna är vår tolkning.
+**Svag källa på svenska:** att fjällräven lyssnar, hoppar och dyker. Arctic Focus beskriver det noga, men på engelska. Hurtigrutens svenska sida säger samma sak, men den är en resesida och har minst ett fel i samma stycke (det finns inga lämlar på Island). En svensk forskare eller myndighet bör bekräfta innan spelet säljs som läromedel.
+
+**Vår tolkning:** hur en lya ser ut inuti, med kammaren, boet av gräs, rötterna och fjädrarna. Ljudvågorna i snön är ett sätt att visa ljud. I spelet är det höst, medan lämlar mest lever under snön på vintern.
 
 Bra att veta inför steg 2 och 3:
 
@@ -96,6 +100,8 @@ Inga nya djurfakta. Att lämmel, fjällräv och kungsörn bor så nära varandra
 ## Naturboken
 
 Texterna i boken är djurens egna repliker, ordagrant, så de har samma källor som ovan. Bilderna är tagna inne i spelet (`tools/fota.cjs`).
+
+Delen "För dig som är vuxen" bygger på raderna för varje djur ovan och nedan. Vad fridlyst betyder är allmän kunskap.
 
 ## Platsen
 

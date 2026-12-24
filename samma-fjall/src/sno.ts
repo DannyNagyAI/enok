@@ -81,3 +81,21 @@ export class Trail {
   }
   update(dt: number, from: THREE.Vector3, to: { x: number; z: number } | null, px: number, inne = 0) { this.a += ((to ? 1 : 0) - this.a) * (1 - Math.exp(-2.5 * dt)); (this.u.uA.value as THREE.Vector4).set(from.x, from.z, 0, 0); const B = this.u.uB.value as THREE.Vector4; if (to) { B.x = to.x; B.y = to.z; } B.z = inne; B.w = this.a; this.u.uPx.value = px; this.mesh.visible = this.a > .02; }
 }
+
+/** Ljudet som räven hör: mjuka vågor i snön som rullar in från det håll där det krafsar. Breda och svaga när öronen pekar fel, smala och tydliga när de pekar rätt. */
+export class Vagor {
+  mesh: THREE.Mesh; /** 0 syns inte */ on = 0; /** 0 fel håll, 1 rakt mot ljudet */ ratt = 0; /** slår upp när det krafsar */ puls = 0; private u: Shared; private a = 0; private f = 0; private t = 0; private stod = new THREE.Vector2(1e9, 0);
+  constructor(shared: Shared, private land: Land) {
+    const n = 56, m = 18, p: number[] = [], ix: number[] = []; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const w = i / n * Math.PI * 2, d = .42 + j / m * 4.2; p.push(Math.cos(w) * d, 0, Math.sin(w) * d); if (i < n && j < m) { const k = j * (n + 1) + i; ix.push(k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); this.u = { ...shared, uV: { value: new THREE.Vector4() }, uK: { value: new THREE.Vector3() } };
+    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6,
+      vertexShader: COMMON + 'uniform vec4 uV; varying vec2 vL; void main(){ vL = position.xz; vec3 p = vec3(uV.x+position.x,position.y,uV.y+position.z); gl_Position = projectionMatrix*viewMatrix*vec4(p,1.); }',
+      fragmentShader: 'precision highp float; uniform vec4 uV; uniform vec3 uK; varying vec2 vL; void main(){ float r = length(vL), a = acos(clamp(dot(vL/r,uV.zw),-1.,1.)), w = mix(.95,.30,uK.y); float s = exp(-a*a/(w*w)), q = fract(r*1.25+uK.z), l = smoothstep(.5-mix(.34,.20,uK.y),.5,q)*smoothstep(.5+mix(.34,.20,uK.y),.5,q); float e = smoothstep(.42,.75,r)*smoothstep(4.6,2.6,r); gl_FragColor = vec4(mix(vec3(.16,.20,.56),vec3(.10,.13,.52),uK.y), s*l*e*uK.x); }' }));
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 4; this.mesh.visible = false;
+  }
+  update(dt: number, P: THREE.Vector3, till: THREE.Vector3, lugn: boolean) {
+    this.a += (this.on - this.a) * (1 - Math.exp(-4 * dt)); this.f += (this.ratt - this.f) * (1 - Math.exp(-7 * dt)); this.puls = Math.max(0, this.puls - dt * 1.3); this.t += dt * (lugn ? .25 : .75); this.mesh.visible = this.a > .01; if (!this.mesh.visible) return;
+    if (Math.hypot(this.stod.x - P.x, this.stod.y - P.z) > .02) { this.stod.set(P.x, P.z); const p = this.mesh.geometry.getAttribute('position'); for (let i = 0; i < p.count; i++) p.setY(i, this.land.ground(P.x + p.getX(i), P.z + p.getZ(i)) + .02); p.needsUpdate = true; } // räven står still, så marken mäts en gång
+    const x = till.x - P.x, z = till.z - P.z, l = Math.hypot(x, z) || 1; (this.u.uV.value as THREE.Vector4).set(P.x, P.z, x / l, z / l); (this.u.uK.value as THREE.Vector3).set(this.a * (.34 + .30 * this.f + .30 * this.puls), this.f, this.t);
+  }
+}

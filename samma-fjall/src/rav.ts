@@ -163,7 +163,7 @@ export const furMat = (uni: Shared) => new THREE.ShaderMaterial({ side: THREE.Fr
 export type Coat = 'vuxen' | 'valp' | 'rod';
 export class Fox {
   group = new THREE.Group(); pos = new THREE.Vector3(); yaw = 0;
-  /** meter per sekund */ v = 0; crouch = 0; sit = 0; /** 0 mark, 1 i luften */ air = 0; lift = 0; pitch = 0; shake = 0; kick = 0; mouth = 0; wag = 0; nod = 0; wiggle = 0; lay = 0;
+  /** meter per sekund */ v = 0; crouch = 0; sit = 0; /** 0 mark, 1 i luften */ air = 0; lift = 0; pitch = 0; shake = 0; kick = 0; mouth = 0; /** huvudet på sned, för att höra bättre */ luta = 0; wag = 0; nod = 0; wiggle = 0; lay = 0;
   /** dit räven tittar, och dit öronen riktas */ look: THREE.Vector3 | null = null; hear: THREE.Vector3 | null = null;
   /** när en tass sätts ner */ onStep: (x: number, z: number, yaw: number) => void = () => {};
   /** munnen i världen, för det räven bär */ carry = new THREE.Matrix4();
@@ -211,7 +211,7 @@ export class Fox {
     this.hinge(m[3], m[2], NECK, (this.hp - pit) * .45 * (1 - dive) + (sit * -.15 - cr * .62 - this.nod * .55 + (cr + this.nod) * .1 - run * .34) * (1 - dive) - dive * .55, this.hy * .5, 0);
     const hs = this.kind === 'valp' ? 1.42 : this.kind === 'rod' ? .94 : 1.04;
     this.b.set(...HEAD).applyMatrix4(m[3]); this.q.setFromRotationMatrix(this.B); // huvudets riktning i förhållande till marken, eller kroppen när räven är i luften
-    this.eu.set(this.hp * (1 - dive) + (pit - .25) * dive + this.mouth * .05, this.hy, this.hy * -.12 - shk * .8, 'YXZ'); m[4].makeRotationFromEuler(this.eu).scale(this.e.set(hs, hs * (this.kind === 'valp' ? 1.12 : 1), hs * (this.kind === 'valp' ? .86 : this.kind === 'rod' ? 1.22 : 1))); m[4].setPosition(this.b); m[4].multiply(this.T.makeTranslation(-HEAD[0], -HEAD[1], -HEAD[2]));
+    this.eu.set(this.hp * (1 - dive) + (pit - .25) * dive + this.mouth * .05, this.hy, this.hy * -.12 - shk * .8 + this.luta, 'YXZ'); m[4].makeRotationFromEuler(this.eu).scale(this.e.set(hs, hs * (this.kind === 'valp' ? 1.12 : 1), hs * (this.kind === 'valp' ? .86 : this.kind === 'rod' ? 1.22 : 1))); m[4].setPosition(this.b); m[4].multiply(this.T.makeTranslation(-HEAD[0], -HEAD[1], -HEAD[2]));
     this.hinge(m[5], m[4], h(...JAW), -this.mouth * .50, 0, 0);
     for (const i of [0, 1]) { const s = i ? 1 : -1; let e = 0; if (this.hear) { this.a.copy(this.hear).sub(P); const w = Math.atan2(-(this.a.x * cs - this.a.z * sn), -(this.a.x * sn + this.a.z * cs)); e = Math.max(-.7, Math.min(.7, turn(w - this.hy))); } else e = -s * .2 * Math.max(0, Math.sin(t * .9 + i * 2.4) - .8) * 5; this.ey[i] = damp(this.ey[i], e, 11, dt); const flick = Math.max(0, Math.sin(t * .53 + i * 1.7) - .985) * 40 * Math.sin(t * 40); this.hinge(m[6 + i], m[4], h(EAR[0] * s, EAR[1], EAR[2]), .10 + run * .75 + flick * .15 - (this.hear ? .16 : 0) + cr * .05, this.ey[i], -s * (.05 + run * .25), this.kind === 'valp' ? .92 : this.kind === 'rod' ? 1.35 : 1); }
     // svans: varje led följer den förra, lite efter

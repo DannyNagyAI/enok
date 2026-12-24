@@ -7,7 +7,7 @@ import { Fox, form } from './rav';
 import { jamn } from './jamn';
 import { Den } from './lya';
 import { Hem } from './hem';
-import { Prints, Puff, Trail, Under } from './sno';
+import { Prints, Puff, Trail, Under, Vagor } from './sno';
 import { DEN_AT, SNOW_AT } from './glsl';
 import type { Spel, Varld } from './varld';
 
@@ -24,10 +24,10 @@ type Cub = { f: Fox; sh: ReturnType<typeof shadow>; to: THREE.Vector3; wait: num
 export async function rav(v: Varld): Promise<Spel> {
   const { r, land, shared, scene, camera, terrain, flora, eagle, sound, input, calm, quality, text, sun, test } = v, canvas = r.domElement, grupp = new THREE.Group();
   const den = await v.en('lya', async () => { const d = new Den(shared, land); await jamn(form()); await jamn(d.bygg()); return d; }), hem = await v.en('lyrum', async () => { const h = new Hem(shared, den); await jamn(h.bygg()); return h; }); await jamn(brus());
-  const prints = new Prints(shared, land), under = new Under(shared, land), puff = new Puff(shared), trail = new Trail(shared);
+  const prints = new Prints(shared, land), under = new Under(shared, land), puff = new Puff(shared), trail = new Trail(shared), vagor = new Vagor(shared, land);
   const fox = new Fox(shared, land), foot = shadow(shared, land, .46), red = new Fox(shared, land, 'rod', 9), redS = shadow(shared, land);
   const catchM = new THREE.Mesh(await jamn(lemming()), lit(shared, { fur: 14 })), catchS = shadow(shared, land, .5); catchM.add(pals(ludd(shared))); catchM.frustumCulled = false; catchM.matrixAutoUpdate = false; catchM.visible = catchS.mesh.visible = false;
-  grupp.visible = false; scene.add(grupp); grupp.add(den.group, prints.mesh, under.mesh, puff.mesh, trail.mesh, fox.group, foot.mesh, red.group, redS.mesh, catchM, catchS.mesh); const outdoors: THREE.Object3D[] = [...v.ute, den.group, prints.mesh];
+  grupp.visible = false; scene.add(grupp); grupp.add(den.group, prints.mesh, under.mesh, vagor.mesh, puff.mesh, trail.mesh, fox.group, foot.mesh, red.group, redS.mesh, catchM, catchS.mesh); const outdoors: THREE.Object3D[] = [...v.ute, den.group, prints.mesh];
   red.group.visible = redS.mesh.visible = false;
   const Z = den.front, P = fox.pos; let ute = land.extra; grupp.add(hem.group); hem.group.visible = false;
 
@@ -56,15 +56,21 @@ export async function rav(v: Varld): Promise<Spel> {
   const start = () => { go('inne'); if (!told) { told = true; say('r_ut'); } };
   /** Lämmeln dyker upp framför räven, där det finns snö. */
   const hide = (d: number) => { for (let i = 0; i < 24; i++) { const a = cYaw + (i % 2 ? 1 : -1) * (.12 + i * .13), x = P.x - Math.sin(a) * d, z = P.z - Math.cos(a) * d; if (land.snowAt(x, z) > .72 && land.snowAt(x - Math.sin(a) * 3, z - Math.cos(a) * 3) > .6) { tmp.set(x, 0, z); return tmp; } } return tmp.copy(spot); };
+  /* Rävens öron. Lämmeln syns inte: man vrider sig dit där det krafsar mest, precis som räven gör. */
+  let gomd = false, letar = false, ratt = 0, traff = 0, utan = 0, vridit = 0, knuff = 0;
+  const lyssna = () => { go('lyssna'); gomd = letar = false; ratt = traff = utan = knuff = 0; under.on = under.rings = 0; still = 0; };
+  /** Ett gömställe åt sidan, så att man måste vrida sig. */
+  const gom = (d: number) => { const s = (rounds + misses) % 2 ? 1 : -1; for (let i = 0; i < 20; i++) { const a = yv + s * (1.55 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .14), x = P.x - Math.sin(a) * d, z = P.z - Math.cos(a) * d; if (land.snowAt(x, z) > .72 && land.snowAt(P.x - Math.sin(a) * d * .5, P.z - Math.cos(a) * d * .5) > .5) return tmp.set(x, 0, z); } return hide(d); };
   const leap = (to: THREE.Vector3, good: boolean) => { // hoppet slutar så att nosen hamnar på lämmeln
     p0.copy(P); const a = away(P, to) > .3 ? toward(P, to) : fox.yaw; aim.set(-Math.sin(a), 0, -Math.cos(a)); yv = a; p1.set(to.x - aim.x * .20, 0, to.z - aim.z * .20); hit = good; go('hopp'); sound.flap(.45);
   };
-  const tap = () => {
+  const tap = (x = -1) => {
+    if (act === 'lyssna') { if (letar && x >= 0) knuff = (.5 - x / innerWidth) * 1.8; return; } // ett tryck åt sidan duger också
     if (act === 'redo') leap(under.pos, true);
     else if (act === 'smyg') { const d = away(P, under.pos); if (d < 3.6 + misses * 1.1) leap(under.pos, true); else { early = true; const a = toward(P, under.pos), l = Math.min(d - 1.4, 2.6); leap(tmp2.set(P.x - Math.sin(a) * l, 0, P.z - Math.cos(a) * l), false); } }
     else if (!inne && (act === 'till' || act === 'fri')) { early = false; leap(tmp2.set(P.x - Math.sin(fox.yaw) * 1.9, 0, P.z - Math.cos(fox.yaw) * 1.9), false); }
   };
-  let back: Act | null = null; const onTap = () => { const a = act; back = null; tap(); if (act === 'hopp' && (a === 'till' || a === 'fri')) back = a; };
+  let back: Act | null = null; const onTap = (x?: number) => { const a = act; back = null; tap(x); if (act === 'hopp' && (a === 'till' || a === 'fri')) back = a; };
 
   // --- örnen drar förbi mellan räven och solen
   const EP: Pose = { flap: 0, amp: .04, fold: .06, turn: .12, lookYaw: 0, lookPitch: -.3, tail: 0, load: 1, time: 0, stand: 0, wing: 0, legs: 0, step: 0, walk: 0, crouch: 0, mouth: 0 }, eAt = new THREE.Vector3(), eDir = new THREE.Vector2(); let eT = 9;
@@ -90,7 +96,9 @@ export async function rav(v: Varld): Promise<Spel> {
     if (vila()) want = toward(P, camera.position) - .75;
     if (nära()) { want = toward(P, via(Z)); speed = Math.min(3.2, .7 + away(P, Z) * .5); mag = 1; }
     if (prey) { const d = away(P, under.pos), w = toward(P, under.pos); speed = Math.min(speed, d > 6 ? 1.7 : 1.05); if (tA > 9 && !mag) speed = .55; if (mag || tA > 9) want = yv + turn(w - yv) * 1; if (d < 2.5) speed = 0; if (act === 'redo') { speed = 0; want = w; } }
-    if (act === 'lyssna' || act === 'skugga' && tA > (mag ? 1.1 : 0)) { speed = 0; if (act === 'lyssna') want = yv; }
+    if (act === 'lyssna' || act === 'skugga' && tA > (mag ? 1.1 : 0)) { speed = 0; if (act === 'lyssna') { // står kvar och vrider sig
+      const fel = turn(toward(P, under.pos) - yv); let w = 0; vridit += Math.abs(input.x) > .25 ? dt : 0; if (letar) { w = tA > 22 ? 0 : -input.x * 1.9 * (1 - mix(.5, 1, ss(7, 15, tA)) * Math.exp(-((fel / .45) ** 2))); /* fastnar lättare ju längre man har letat */ utan = Math.abs(input.x) > .12 || knuff ? 0 : utan + dt; if (knuff) { const k = Math.sign(knuff) * Math.min(Math.abs(knuff), 1.6 * dt); knuff -= k; w += k / dt; }
+        if (Math.abs(fel) < .6) w += fel * 2.4; else if (utan > 7 || tA > 22) w = Math.sign(fel) * .7; } want = yv + w / 5; mag = 1; } }
     if (act === 'mat' && !mag) speed = 0; if (act === 'mat' && tA < 1) speed = 0;
     if (resa) { // går själv genom gången
       const klar = resa.bytt, T = resa.ut ? (inne ? (hem.at(P.x, P.z)[0] < .8 && Math.abs(hem.at(P.x, P.z)[1]) > .12 ? hem.put(tmp2, .95, 0) : hem.exit) : tmp2.set(Z.x + out.x * .4, 0, Z.z + out.y * .4)) : inne ? hem.put(tmp2, .2, .1) : den.mouth; want = toward(P, T); speed = 1.15; mag = 1;
@@ -110,7 +118,7 @@ export async function rav(v: Varld): Promise<Spel> {
 
   let scratch = 0, shake = 0, redT = -1; const redAt = new THREE.Vector3();
   const story = (dt: number) => {
-    voice.update(dt); text.update(dt, voice.line, voice.t); sound.duck(!!voice.line); const L = voice.line; tA += dt; fox.mouth = voice.mouth * (carrying ? .3 : 1); fox.look = null; fox.hear = null; fox.wag = 0; fox.sit = 0; fox.nod = 0; fox.wiggle = 0; fox.lay = act === 'skugga' ? fox.lay : 0; fox.blund = 0;
+    voice.update(dt); text.update(dt, voice.line, voice.t); sound.duck(!!voice.line); const L = voice.line; tA += dt; fox.mouth = voice.mouth * (carrying ? .3 : 1); fox.look = null; fox.hear = null; fox.wag = 0; fox.sit = 0; fox.nod = 0; fox.wiggle = 0; fox.luta = 0; fox.lay = act === 'skugga' ? fox.lay : 0; fox.blund = 0;
     const hush = act === 'lyssna' || act === 'smyg' || act === 'redo' ? 1 : act === 'skugga' ? .8 : inne ? .85 : 0; sound.hush = damp(sound.hush, hush, 3, dt);
     if (!L && queue.length && (gap -= dt) <= 0) { say(queue.shift()!); gap = .7; }
     if (act === 'lya') {
@@ -121,12 +129,13 @@ export async function rav(v: Varld): Promise<Spel> {
       if (vila()) { fox.lay = 1; fox.wag = .05; if (!slept && !L && idle > 1.4) { slept = true; say('r_sov'); } fox.look = L ? cubs[0].f.head(tmp) : null; if (!L && slept && idle > 6) fox.blund = 1; }
     } else if (act === 'till' || act === 'fri') {
       const g = goal(); if (g && idle > 2.5) fox.look = tmp.copy(g).setY(P.y + .5); if (idle > 9 && act === 'till') fox.sit = 1;
-      if (act === 'till' && away(P, spot) < 7 && onSnow(P.x, P.z)) { go('lyssna'); if (rounds === 0) say('r_lyssna'); under.on = 0; still = 0; }
+      if (act === 'till' && away(P, spot) < 7 && onSnow(P.x, P.z)) { lyssna(); if (rounds === 0) say('r_lyssna'); }
       if (act === 'fri' && away(P, Z) > 14) { go('till'); }
     } else if (act === 'lyssna') {
-      if (under.on === 0 && tA > .5) { const h = hide(7.5); under.place(h.x, h.z); under.on = .001; under.rings = 1; }
-      if (under.on) { fox.hear = under.pos; fox.look = tA > 2.4 ? tmp.copy(under.pos).setY(under.pos.y + .1) : null; if (tA > 3) under.on = 1; } fox.nod = .1 + .1 * Math.sin(time * 1.4);
-      if (tA > 2.6 && !L) { go('smyg'); if (rounds === 0 && !misses) say('r_smyg'); }
+      if (!gomd && tA > .3) { gomd = true; const h = gom(misses ? 4.8 : 6.8); under.place(h.x, h.z); }
+      letar = gomd && tA > (rounds + misses ? .9 : 3.1); const fel = gomd ? turn(toward(P, under.pos) - yv) : 3; ratt = Math.exp(-((fel / .75) ** 2));
+      if (letar) { fox.hear = under.pos; const a = yv - input.x * .8; fox.look = tmp.set(P.x - Math.sin(a) * 4, P.y + .15, P.z - Math.cos(a) * 4); fox.luta = Math.sin(time * 1.7) * .30 * (.35 + .65 * ratt); traff = Math.abs(fel) < .17 && !L ? traff + dt : Math.max(0, traff - dt * 2); } fox.nod = .08;
+      if (traff > .75) { letar = false; under.on = 1; under.rings = 1; go('smyg'); if (rounds === 0 && !misses) say('r_smyg'); }
     } else if (act === 'smyg' || act === 'redo') {
       fox.hear = under.pos; fox.look = tmp.copy(under.pos).setY(under.pos.y + .05); const d = away(P, under.pos);
       if (act === 'smyg') {
@@ -142,7 +151,7 @@ export async function rav(v: Varld): Promise<Spel> {
     } else if (act === 'upp') {
       const s = ss(0, .55, tA); fox.pitch = -1.12 * (1 - s); fox.lift = -.13 * (1 - s) + Math.sin(s * Math.PI) * .07; fox.air = 1 - s; fox.kick = 0; if (tA > .5 && tA - dt <= .5) { shake = 1; puff.burst(P.x, P.y + .3, P.z, .35); sound.tass(true, 1); }
       if (tA > .55) fox.look = camera.position;
-      if (tA > 1.2) { fox.air = fox.lift = fox.pitch = 0; idle = 0; if (hit) { go('hem'); cYaw = toward(P, Z); say('r_fick'); } else { misses++; const h = hide(4.6); under.place(h.x, h.z); under.on = 1; under.rings = 1; go('smyg'); say('r_miss'); void early; } }
+      if (tA > 1.2) { fox.air = fox.lift = fox.pitch = 0; idle = 0; if (hit) { go('hem'); cYaw = toward(P, Z); say('r_fick'); } else { misses++; lyssna(); say('r_miss'); void early; } }
     } else if (act === 'hem') {
       if (L === 'r_fick' && voice.t < 2.5 && idle > .1) fox.look = camera.position; const d = away(P, Z), D = away(spot, Z);
       if (!met && d < D * .62 && d > 30) { met = true; eT = 0; eAt.copy(P); const w = toward(P, Z) + 1.75; eDir.set(-Math.sin(w), -Math.cos(w)); go('skugga'); say('r_skugga'); }
@@ -154,7 +163,9 @@ export async function rav(v: Varld): Promise<Spel> {
       if (!L && !queue.length && tA > (rounds ? 6 : 12)) { next(); go('fri'); }
     }
     // ljudet under snön
-    if (under.rings && (scratch -= dt) < 0) { scratch = .7 + Math.random() * .9; const w = turn(toward(P, under.pos) - cYaw); sound.krafs(-Math.sin(w), L ? .10 : .26); }
+    if ((under.rings || act === 'lyssna' && gomd) && (scratch -= dt) < 0) { const k = act === 'lyssna' ? ratt : 1; scratch = mix(1.1, .55, k) + Math.random() * mix(.5, .5, k); const w = turn(toward(P, under.pos) - cYaw); vagor.puls = 1; sound.krafs(-Math.sin(w), (L ? .10 : .30) * mix(.45, 1, k), k); }
+    vagor.on = act === 'lyssna' && gomd && tA > (rounds + misses ? .5 : 2.9) ? 1 : 0; vagor.ratt = ratt; vagor.update(dt, P, under.pos, calm.matches);
+    document.body.classList.toggle('vridhjalp', letar && act === 'lyssna' && vridit < .5 && !L && !input.haller);
     under.update(dt * (slow < 1 ? slow : 1), act === 'redo' || act === 'hopp'); shake = Math.max(0, shake - dt * 1.5); fox.shake = calm.matches ? 0 : ss(0, .5, shake); if (fox.snow > 0) fox.snow = Math.max(0, fox.snow - dt * (shake > 0 ? .9 : .05));
     // rödräven visar sig på avstånd
     if (L === 'r_rod' && redT < 0) { redT = 0; const w = Math.atan2(out.y, out.x) + 1.05; redAt.set(Z.x + Math.cos(w) * 21, 0, Z.z + Math.sin(w) * 21); red.pos.copy(redAt); red.yaw = w * -1 + Math.PI / 2 + 1.2; }
@@ -232,7 +243,7 @@ export async function rav(v: Varld): Promise<Spel> {
     const w = tall ? 1.55 : 1, L = voice.line, a0 = Math.atan2(out.y, out.x), pt = (o: THREE.Vector3, c: THREE.Vector3, a: number, d: number, h: number) => { o.set(c.x + Math.cos(a) * d, 0, c.z + Math.sin(a) * d); o.y = land.ground(c.x, c.z) + h; };
     if (act === 'lya') { if (L === 'r_hej' && voice.t > .2 && voice.t < 2.6) { const a = fox.yaw - .55; sp.set(P.x - Math.sin(a) * .95 * w, P.y + .36, P.z - Math.cos(a) * .95 * w); sl.set(P.x - Math.sin(fox.yaw) * .10, P.y + (tall ? .28 : .27), P.z - Math.cos(fox.yaw) * .10); sf = 42; return 'hej'; }
       pt(sp, Z, a0 + .10 + orbit, 2.75 * w, .62); sl.copy(Z); sl.x -= out.x * .9; sl.z -= out.y * .9; sl.y = land.ground(Z.x, Z.z) + (tall ? .42 : .34); sf = 46; return 'lya'; }
-    if (act === 'lyssna' && tA > .5 && tA < 4.6) { const a = yv - .75; sp.set(P.x - Math.sin(a) * 1.15 * w, P.y + .40, P.z - Math.cos(a) * 1.15 * w); sl.set(P.x - Math.sin(yv) * .12, P.y + (tall ? .33 : .30), P.z - Math.cos(yv) * .12); sf = 40; return 'lyssna'; }
+    if (act === 'lyssna' && rounds + misses === 0 && tA > .5 && tA < 3) { const a = yv - .75; sp.set(P.x - Math.sin(a) * 1.15 * w, P.y + .40, P.z - Math.cos(a) * 1.15 * w); sl.set(P.x - Math.sin(yv) * .12, P.y + (tall ? .33 : .30), P.z - Math.cos(yv) * .12); sf = 40; return 'lyssna'; }
     if (act === 'skugga' && tA > .5) { const f = 1 / Math.hypot(sun.x, sun.z), x = sun.x * f, z = sun.z * f, up = tall ? 1.35 : .95; sp.set(P.x - x * 1.7 * w - z * .45, P.y + .34, P.z - z * 1.7 * w + x * .45); sl.set(P.x + x * 6, P.y + up, P.z + z * 6); sf = tall ? 50 : 42; return 'orn'; }
     if (act === 'dyk' || act === 'upp') { const a = yv + 1.35; sp.set(P.x - Math.sin(a) * 1.5 * w, P.y + .34, P.z - Math.cos(a) * 1.5 * w); sl.set(P.x - Math.sin(yv) * .1, P.y + (tall ? .22 : .25), P.z - Math.cos(yv) * .1); sf = 44; return 'dyk'; }
     if (act !== 'mat' || idle < .15) return '';
@@ -244,8 +255,8 @@ export async function rav(v: Varld): Promise<Spel> {
   };
   const cam = (dt: number, snap0 = false) => { const snap = snap0 || hopp; hopp = false;
     const tall = camera.aspect < 1, soft = calm.matches, hunt = act === 'smyg' || act === 'redo' || act === 'lyssna', air = act === 'hopp', K = snap ? 1e6 : 1; orbit = soft ? 0 : Math.sin(time * .12) * .22;
-    const back = Math.abs(turn(fox.yaw - cYaw)), G = vel < .4 && !resa ? goal() : null, aimY = hunt && under.on ? toward(P, under.pos) : G ? toward(P, G) : fox.yaw, cr = (hunt ? 1.6 : vel > .2 ? mix(.7, 1.9, Math.min(1, vel / 4)) * (back > 2.2 ? .35 : 1) : G && tA > 1.2 ? 1 : .25) * K; if (!air) cYaw += turn(aimY - cYaw) * (1 - Math.exp(-cr * dt));
-    cd = damp(cd, (hunt ? 1.75 : 2.15 + Math.min(1, vel / 7) * .65) * (tall ? 1.08 : 1), 2 * K, dt); ch = damp(ch, hunt ? .62 : .72 + Math.min(1, vel / 7) * .12, 2 * K, dt); ground = damp(ground, land.ground(P.x, P.z) + fox.lift * .35, 9 * K, dt);
+    const back = Math.abs(turn(fox.yaw - cYaw)), G = vel < .4 && !resa ? goal() : null, letas = act === 'lyssna', aimY = hunt && under.on ? toward(P, under.pos) : G ? toward(P, G) : fox.yaw, cr = (letas ? 4 : hunt ? 1.6 : vel > .2 ? mix(.7, 1.9, Math.min(1, vel / 4)) * (back > 2.2 ? .35 : 1) : G && tA > 1.2 ? 1 : .25) * K; if (!air) cYaw += turn(aimY - cYaw) * (1 - Math.exp(-cr * dt));
+    cd = damp(cd, (letas ? 2.5 : hunt ? 1.75 : 2.15 + Math.min(1, vel / 7) * .65) * (tall ? 1.08 : 1), 2 * K, dt); ch = damp(ch, letas ? 1.15 : hunt ? .62 : .72 + Math.min(1, vel / 7) * .12, 2 * K, dt); ground = damp(ground, land.ground(P.x, P.z) + fox.lift * .35, 9 * K, dt);
     cp.set(P.x + Math.sin(cYaw) * cd, 0, P.z + Math.cos(cYaw) * cd); cp.y = Math.max(ground + ch, land.ground(cp.x, cp.z) + .30); const ah = hunt ? 2.4 : 1.6; lk.set(P.x - Math.sin(cYaw) * ah, ground + (tall ? .22 : .30), P.z - Math.cos(cYaw) * ah); if (hunt && under.on) { tmp.copy(under.pos); lk.lerp(tmp, .35); }
     let F = (tall ? 58 : 50) + (soft ? 0 : Math.min(1, Math.max(0, vel - 2) / 5) * 8) - (hunt ? 5 : 0); lk.y -= voice.line && !tall ? .16 : 0;
     const key = shot(tall); wS = key ? 1 : 0; if (wS) { cp.copy(sp); lk.copy(sl); F = sf * (tall ? 1.12 : 1); cp.y = Math.max(cp.y, land.ground(cp.x, cp.z) + .22); }
@@ -270,7 +281,7 @@ export async function rav(v: Varld): Promise<Spel> {
     camera.near = .12; input.onTap = onTap; clear(); voice.forbered('r_hej', 'r_ut'); shift(true); hem.put(P, -.30, -.18); hem.put(tmp, .30, .98); yv = fox.yaw = toward(P, tmp) + .25; base.copy(P); level = -1;
   };
   if (test) {
-    Object.assign(window, { prov: { r, v, scen: scene, fox, input, land, terrain, camera, quality, voice, den, hem, under, cubs, red, spots, draw, sound, get act() { return act; }, set act(v: Act) { go(v); }, get ta() { return tA; }, get lage() { return { act, inne, resa: !!resa, visits, slept, tA, misses, scared, rounds, carrying, vel, spot: away(P, spot), hem: away(P, Z), rop: r.info.render.calls, tri: r.info.render.triangles }; }, say, tap: () => input.onTap(), get goal() { return act === 'smyg' || act === 'redo' ? under.pos : goal(); }, get camYaw() { return cYaw; }, begin() { input.open = true; tA = 0; },
+    Object.assign(window, { prov: { r, v, scen: scene, fox, input, land, terrain, camera, quality, voice, den, hem, under, cubs, red, spots, draw, sound, get act() { return act; }, set act(v: Act) { go(v); }, get ta() { return tA; }, get lage() { return { act, inne, resa: !!resa, visits, slept, tA, misses, scared, rounds, carrying, vel, spot: away(P, spot), hem: away(P, Z), rop: r.info.render.calls, tri: r.info.render.triangles }; }, say, tap: () => input.onTap(), get goal() { return act === 'smyg' || act === 'redo' ? under.pos : goal(); }, get camYaw() { return cYaw; }, get sok() { return { gomd, letar, ratt, traff, utan, fel: turn(toward(P, under.pos) - yv) }; }, begin() { input.open = true; tA = 0; },
       /** hoppa fram i berättelsen */ till(a: string) { told = greeted = true; voice.stop(); resa = null; visits = 0; shift(a === 'inne'); if (a === 'inne') { rounds = 1; hem.put(P, .3, .3); go('inne'); } queue = []; if (a === 'sno') { P.set(spot.x - 12 * Math.sin(1), 0, spot.z); go('till'); } if (a === 'hem') { P.copy(spot); carrying = true; met = false; go('hem'); } if (a === 'mat') { slot(.1, 3.6, P); yv = toward(P, Z); carrying = true; met = true; go('hem'); } base.copy(P); vel = 0; if (!inne) cYaw = yv = a === 'mat' ? yv : toward(P, goal() ?? Z); fox.yaw = yv; draw(1, true); },
       sim(s: number, x = 0, y = 0, rita = true) { input.open = input.used = true; for (let i = 0; i < s * 60; i++) { input.x = x; input.y = y; const u = input.update; input.update = () => {}; step(1 / 60 * slow, 1 / 60); input.update = u; cam(1 / 60); } if (rita) draw(1 / 60); } } });
   }
@@ -280,6 +291,6 @@ export async function rav(v: Varld): Promise<Spel> {
     begin() { tA = 0; voice.preload(); },
     mer() { slept = false; slutT = 0; fox.blund = 0; resa = { ut: true, bytt: false }; },
     dorr,
-    ut() { voice.stop(); if (inne) { shift(false); const d = dorr(); camera.position.copy(d.p); camera.quaternion.copy(d.q); camera.fov = d.fov; } fox.group.visible = foot.mesh.visible = red.group.visible = redS.mesh.visible = under.mesh.visible = trail.mesh.visible = puff.mesh.visible = catchM.visible = catchS.mesh.visible = false; for (const c of cubs) c.f.group.visible = c.sh.mesh.visible = false; },
+    ut() { voice.stop(); if (inne) { shift(false); const d = dorr(); camera.position.copy(d.p); camera.quaternion.copy(d.q); camera.fov = d.fov; } document.body.classList.remove('vridhjalp'); vagor.mesh.visible = fox.group.visible = foot.mesh.visible = red.group.visible = redS.mesh.visible = under.mesh.visible = trail.mesh.visible = puff.mesh.visible = catchM.visible = catchS.mesh.visible = false; for (const c of cubs) c.f.group.visible = c.sh.mesh.visible = false; },
   };
 }

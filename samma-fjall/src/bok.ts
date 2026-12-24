@@ -1,7 +1,7 @@
 import { LINES, hort, type Line } from './voice';
 import type { Djur } from './varld';
 import { lasBok, skrivBok } from './spara';
-import { BJORN, rader, type BjornBild } from './uppslag';
+import { BJORN, UPPSLAG, rader, type BjornBild } from './uppslag';
 
 /* Naturboken: allt man har upptäckt som djur, sparat på den egna enheten. Boken fylls i tysthet medan man spelar.
    Texten är alltid djurets egna ord, så att bok, röst och FAKTA.md säger samma sak. */
@@ -62,12 +62,12 @@ export class Bok {
       if (!this.har.has(k)) { const t = el('div', 'foto tomt'); t.append(el('b', '', '?'), el('span', '', tips)); g.append(t); continue; }
       const b = el('button', 'foto'), i = el('img'); i.src = `${bas}bok/${k}.webp`; i.alt = ''; i.width = 480; i.height = 360; b.append(i, el('span', '', namn)); if (this.nya.delete(k)) b.classList.add('ny'); b.onclick = () => this.upp(k, i.src, namn); g.append(b);
     }
-    sida.append(h, g); if (this.flik === 'bjorn') this.uppslag(sida); this.spara();
+    sida.append(h, g); this.uppslag(sida, this.flik); this.spara();
   }
   /** Något att prova på riktigt, och delen för vuxna. Den är stängd tills någon öppnar den, så att barnets sida förblir barnets. */
-  private uppslag(sida: HTMLElement) {
-    const { prova, vuxen: V, plats } = BJORN, lank = (t: string, u: string) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
-    const p = el('section', 'prova'), pi = el('img'); pi.src = `${bas}kort-bjorn.webp`; pi.alt = ''; p.append(pi); const pt = el('div'); pt.append(el('h4', '', prova.namn), ...prova.text.map(t => el('p', '', t))); p.append(pt);
+  private uppslag(sida: HTMLElement, d0: keyof typeof UPPSLAG) {
+    const { prova, vuxen: V, plats } = UPPSLAG[d0], lank = (t: string, u: string) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
+    const p = el('section', 'prova'), pi = el('img'); pi.src = `${bas}kort-${d0}.webp`; pi.alt = ''; p.append(pi); const pt = el('div'); pt.append(el('h4', '', prova.namn), ...prova.text.map(t => el('p', '', t))); p.append(pt);
     const d = el('details', 'vuxen'), f = el('ol'); for (const [q, s] of V.fragor) { const l = el('li'); l.append(el('b', '', q), el('p', '', s)); f.append(l); } const k = el('ul'); for (const [t, u] of V.kallor) { const l = el('li'); l.append(lank(t, u)); k.append(l); }
     const sk = el('p', '', V.skola[0] + ' '); sk.append(lank(V.skola[1], V.skola[2])); d.append(el('summary', '', 'För dig som är vuxen'), el('p', '', `${V.kort} ${plats}`), el('h4', '', 'Prata om efteråt'), f, el('h4', '', 'Det här har vi förenklat'), el('p', '', V.enkelt), el('h4', '', 'I skolan'), sk, el('h4', '', 'Härifrån kommer fakta'), k);
     d.addEventListener('toggle', () => { if (d.open) d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); sida.append(p, d);

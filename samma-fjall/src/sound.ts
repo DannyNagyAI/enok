@@ -70,9 +70,9 @@ export class Sound {
   /** Tassar i ljung och på snö. */
   tass(snow: boolean, v: number) { if (snow) { this.puff(3400 + Math.random() * 900, 1500, .10 + v * .05, .08); this.puff(420, 160, .10 + v * .05, .06, 'lowpass'); } else this.puff(900 + Math.random() * 500, 300, .07 + v * .06, .06); }
   /** Små klor under snön. Hörs från det håll där lämmeln är. pan -1 vänster, 1 höger */
-  krafs(pan: number, vol: number) {
+  krafs(pan: number, vol: number, /** dovt när öronen pekar åt fel håll */ klart = 1) {
     const c = this.live; if (!c) return; const n = 2 + Math.floor(Math.random() * 4), t0 = c.currentTime + .02, p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(this.master); p.connect(this.wet);
-    for (let i = 0; i < n; i++) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = t0 + i * (.075 + Math.random() * .03); s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.value = 2300 + Math.random() * 1500; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .055); s.connect(f).connect(g).connect(p); s.start(t, Math.random() * 2, .07); }
+    for (let i = 0; i < n; i++) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = t0 + i * (.075 + Math.random() * .03); s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.value = (2300 + Math.random() * 1500) * (.35 + .65 * klart); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .055); s.connect(f).connect(g).connect(p); s.start(t, Math.random() * 2, .07); }
   }
   /** Räven försvinner ner i snön. */
   poff() { this.puff(900, 120, .9, .34, 'lowpass'); this.puff(3600, 700, .32, .42); }
