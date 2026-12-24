@@ -125,7 +125,7 @@ export async function load(r: THREE.WebGLRenderer, sun: THREE.Vector3, snow = fa
     tSun: { value: tex(sol, R, 4) }, tSunF: { value: tex(solF, R, 2) },
     tMask: { value: pack(r, mask, 1024, false) }, tMaskF: { value: pack(r, maskF, 1024, false) },
     tNoise: { value: pack(r, brus, 512, true) },
-    uVinter: { value: 0 }, uSkogig: { value: mapp === 'data/' ? 0 : 1 }, uSun: { value: sun }, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uWind: { value: new THREE.Vector2(8, 3) },
+    uVinter: { value: 0 }, uSkogig: { value: mapp === 'data/' ? 0 : 1 }, uSun: { value: sun }, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, /* hård vind på kalfjället, en stilla bris på Sonfjället */ uWind: { value: mapp === 'data/' ? new THREE.Vector2(8, 3) : new THREE.Vector2(2.4, .9) },
   };
   const land = new Land(hn, hf);
   try { // vattnet behövs även på processorn, så att örnen inte landar i sjön

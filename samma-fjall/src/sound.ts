@@ -13,6 +13,7 @@ export function* brus(): Steg<Float32Array<ArrayBuffer>> {
 /** All ljudbild skapas här, utan ljudfiler. Startar först vid tryck. */
 export class Sound {
   private c?: AudioContext; private wind!: BiquadFilterNode; private wg!: GainNode; private low!: GainNode; private master!: GainNode; private air!: GainNode; private noise!: AudioBuffer; private wet!: GainNode;
+  /** Hur mycket det blåser: 1 på kalfjället, mindre där det är lä. */ vind = 1;
   private next = 7; private pad: GainNode[] = []; private padT = 0; private step = 0;
   private out!: GainNode; private tyst = false; private held = false;
   /** Ljud av eller på, för allt. */
@@ -114,8 +115,8 @@ export class Sound {
     const c = this.c; if (!c || c.state !== 'running') return; const t = c.currentTime, k = Math.min(1, Math.max(0, (speed - 12) / 44));
     if (t - this.tick > .1) { // tio gånger i sekunden räcker, och köar inte upp hundratals ändringar
       this.tick = t; const near = speed > 6 ? Math.max(0, 1 - agl / 25) * .16 : 0; // marksuset hörs bara i fart
-      this.wind.frequency.setTargetAtTime(260 + k * k * 1300, t, .25); this.wg.gain.setTargetAtTime((.09 + k * .75) * (1 - .8 * this.hush), t, .25);
-      this.low.gain.setTargetAtTime(.14 * (1 - .7 * this.hush) + Math.min(4, Math.max(0, lift)) * .04 + k * .3, t, .5); this.air.gain.setTargetAtTime(.012 + k * .14 + near, t, .25);
+      this.wind.frequency.setTargetAtTime(260 + k * k * 1300, t, .25); this.wg.gain.setTargetAtTime((.09 + k * .75) * this.vind * (1 - .8 * this.hush), t, .25);
+      this.low.gain.setTargetAtTime((.14 * (1 - .7 * this.hush) + Math.min(4, Math.max(0, lift)) * .04 + k * .3) * this.vind, t, .5); this.air.gain.setTargetAtTime((.012 + k * .14 + near) * this.vind, t, .25);
     }
     this.next -= dt; if (this.next < 0) { this.next = 14 + Math.random() * 22; if (agl < 420) this.plover(); }
     this.padT -= dt; if (this.padT < 0) {

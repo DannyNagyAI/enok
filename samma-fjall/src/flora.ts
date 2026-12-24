@@ -53,9 +53,9 @@ export class Flora {
           float k = smoothstep(.30,.6,satOf(a))*(1.-step(.2,m.r))*(1.-step(.25,m.g))*inside(p);
           k *= smoothstep(uBox*.5,uBox*.36,d)*(.55+.9*iP.z); k *= mix(1.,mix(.0,1.,smoothstep(5.,38.,d)),uLow);
           vec2 q = (p-uWind*uTime*1.5); float gu = textureLod(tNoise,q/vec2(330.,230.),0.).g*.6+textureLod(tNoise,(p-uWind*uTime*2.1)/118.,0.).b*.4;
-          float sway = smoothstep(.35,.8,gu); float an = iP.w*6.283; mat2 R = mat2(cos(an),sin(an),-sin(an),cos(an));
+          float bl = min(1.,length(uWind)/8.); float sway = smoothstep(.35,.8,gu)*bl; float an = iP.w*6.283; mat2 R = mat2(cos(an),sin(an),-sin(an),cos(an));
           vec3 l = position*vec3(1.35,.82,1.35)*k; l.xz = R*l.xz; float y = position.y;
-          l.xz += normalize(uWind)*(sway*.55+sin(uTime*(4.+iP.z*3.)+iP.w*40.)*.07)*y*y*k; l.y *= 1.-sway*.25;
+          l.xz += normalize(uWind)*(sway*.55+sin(uTime*(4.+iP.z*3.)*mix(.5,1.,bl)+iP.w*40.)*.07*bl)*y*y*k; l.y *= 1.-sway*.25;
           vW = vec3(p.x,height(p)-.04,p.y)+l;
           vL = textureLod(tSun,p/NEAR+.5,0.).r*cloudShadow(p);
           vec3 tip = mix(a*1.35+vec3(.03,.022,.008), vec3(.42,.29,.12), iP.z*.55);
