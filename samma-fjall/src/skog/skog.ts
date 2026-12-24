@@ -10,15 +10,17 @@ export const KANT = 19;
 export const mark = (x: number, z: number) => .28 * Math.sin(x * .21 + .7) * Math.cos(z * .17) + .13 * Math.sin(x * .47 - z * .39) + .05 * Math.sin(x * 1.1 + z * .9) + .0016 * Math.max(0, Math.hypot(x, z) - 16) ** 2;
 
 export type Gren = { id: number; tr: number; h: number; az: number; L: number; lyft: number; sida: number; r0: number; /** meter ner ytterst */ b: number; bv: number; last: number; fas: number };
-export type Trad = { x: number; z: number; y: number; H: number; R: number; lx: number; lz: number; grenar: Gren[]; topp: number };
+export type Trad = { x: number; z: number; y: number; H: number; R: number; lx: number; lz: number; grenar: Gren[]; topp: number; gran: boolean };
+/** En omkullfallen stam att springa på: mitt, riktning, halva längden, radie, höjd för mittlinjen. */
+export type Stock = { x: number; z: number; dx: number; dz: number; l: number; r: number; y: number };
 
 const FN = 256;
 export class Skog {
-  trad: Trad[] = []; grenar: Gren[] = []; group = new THREE.Group(); private boj = new Float32Array(FN * 4); private tBoj = new THREE.DataTexture(this.boj, FN, 1, THREE.RGBAFormat, THREE.FloatType); tid = 0; vind = 1;
+  trad: Trad[] = []; grenar: Gren[] = []; stockar: Stock[] = []; boGren!: Gren; group = new THREE.Group(); private boj = new Float32Array(FN * 4); private tBoj = new THREE.DataTexture(this.boj, FN, 1, THREE.RGBAFormat, THREE.FloatType); tid = 0; vind = 1;
   private skuggor: [THREE.Mesh, THREE.Material][] = []; private djup: Uint8Array | null = null; private skv = new THREE.Matrix4(); uni: Shared;
   constructor(public shared: Shared) {
     this.uni = shared; shared.tBoj = { value: this.tBoj }; shared.tSk = { value: null }; shared.uSk = { value: this.skv }; shared.uDj = { value: new THREE.Vector3(0, -99, 0) }; shared.uDjF = { value: new THREE.Vector3(0, 0, 1) }; shared.uGr = { value: 1 };
-    this.plantera(); this.bygg(); this.golv(); this.bakom(); this.stralar(); this.tick(0);
+    this.plantera(); this.falla(); this.bygg(); this.golv(); this.bakom(); this.stralar(); this.tick(0);
   }
   /* --- form --- */
   axel(t: Trad, h: number, o: THREE.Vector3) { const k = (h / t.H) ** 2; return o.set(t.x + t.lx * k, t.y + h, t.z + t.lz * k); }
@@ -32,7 +34,7 @@ export class Skog {
   private pa = new THREE.Vector3(); private pb = new THREE.Vector3();
   tangent(g: Gren, s: number, o: THREE.Vector3) { return o.copy(this.punkt(g, Math.min(g.L, s + .08), this.pa)).sub(this.punkt(g, Math.max(0, s - .08), this.pb)).normalize(); }
   private plantera() {
-    const R = slump(41), T = this.trad, add = (x: number, z: number) => { T.push({ x, z, y: mark(x, z) - .05, H: 13 + R() * 4, R: .20 + R() * .08, lx: (R() - .5) * .9, lz: (R() - .5) * .9, grenar: [], topp: 0 }); };
+    const R = slump(41), T = this.trad, add = (x: number, z: number) => { T.push({ x, z, y: mark(x, z) - .05, H: 13 + R() * 4, R: .20 + R() * .08, lx: (R() - .5) * .9, lz: (R() - .5) * .9, grenar: [], topp: 0, gran: false }); };
     add(0, 0); for (let i = 0; i < 4000 && T.length < 30; i++) { const a = R() * 6.2832, r = Math.sqrt(R()) * 17.5, x = Math.cos(a) * r, z = Math.sin(a) * r; if (T.every(t => Math.hypot(t.x - x, t.z - z) > 5.1)) add(x, z); }
     const par: [number, number, number][] = []; for (let i = 0; i < T.length; i++) for (let j = 0; j < i; j++) { const d = Math.hypot(T[i].x - T[j].x, T[i].z - T[j].z); if (d < 8.2) par.push([d, i, j]); } par.sort((a, b) => a[0] - b[0]);
     const tagna = T.map(() => new Set<number>()), slot = (i: number, k: number) => 1.9 + k * .92 + (i % 3) * .22;
@@ -43,6 +45,16 @@ export class Skog {
       for (const [a, b, k] of [[i, j, val[0]], [j, i, val[1]]]) { const t = T[a], g: Gren = { id: this.grenar.length, tr: a, h: slot(a, k), az: Math.atan2(T[b].z - t.z, T[b].x - t.x) + sid * (.10 + R() * .22), L: Math.min(2.5, Math.max(1.55, d * .315)) * (.92 + R() * .16), lyft: .10 + R() * .16, sida: (R() - .5) * 1.6, r0: .062 + R() * .014, b: 0, bv: 0, last: 0, fas: R() * 6 }; t.grenar.push(g); this.grenar.push(g); }
     }
     for (const t of T) { t.grenar.sort((a, b) => a.h - b.h); t.topp = (t.grenar.at(-1)?.h ?? 3) + .7; }
+  }
+  /** Boträdet blir en gran, och tre stammar ligger i mossan. */
+  private falla() {
+    const g = this.grenar.filter(g => { const t = this.trad[g.tr], r = Math.hypot(t.x, t.z); return g.h > 6 && g.h < 7.6 && r > 3 && r < 11; }).sort((a, b) => this.trad[b.tr].grenar.length - this.trad[a.tr].grenar.length)[0]; this.boGren = g; const bt = this.trad[g.tr]; bt.gran = true; const R = slump(12);
+    for (let i = 0; i < 6000 && this.stockar.length < 3; i++) { const w = R() * 6.28, r = this.stockar.length ? 3 + R() * 9 : 2 + R() * 3, c = this.stockar.length === 2 ? { x: 0, z: 0 } : bt, x = c.x + Math.cos(w) * r, z = c.z + Math.sin(w) * r, a = R() * 6.28, dx = Math.cos(a), dz = Math.sin(a), l = 1.3 + R() * .8, rr = .13 + R() * .06; if (Math.hypot(x, z) > 14 || this.trad.some(t => { const px = t.x - x, pz = t.z - z, u = Math.max(-l, Math.min(l, px * dx + pz * dz)); return Math.hypot(px - dx * u, pz - dz * u) < .9; }) || this.stockar.some(s => Math.hypot(s.x - x, s.z - z) < 4.5)) continue; this.stockar.push({ x, z, dx, dz, l, r: rr, y: (mark(x + dx * l, z + dz * l) + mark(x - dx * l, z - dz * l)) / 2 + rr * .62 }); }
+  }
+  /** Marken som ekorren känner den, med stenar och stockar. */
+  hojd(x: number, z: number) {
+    let y = mark(x, z); for (const s of this.stenar) { const d = ((x - s[0]) ** 2 + (z - s[1]) ** 2) / (s[2] * s[2]); if (d < 1) y = Math.max(y, s[3] + s[4] * Math.sqrt(1 - d) - .01); }
+    for (const s of this.stockar) { const px = x - s.x, pz = z - s.z, u = px * s.dx + pz * s.dz, d = Math.abs(px * s.dz - pz * s.dx); if (Math.abs(u) < s.l && d < s.r) y = Math.max(y, s.y + Math.sqrt(s.r * s.r - d * d)); } return y;
   }
   /** Gungningen: vind, ekorrens tyngd och studsen när den landar. */
   tick(dt: number) {
@@ -63,9 +75,9 @@ export class Skog {
     const R = slump(7), tuft: number[] = [], krona: number[] = [], c = new THREE.Vector3(), d = new THREE.Vector3(), e = new THREE.Vector3(); // tuft: p3, riktning3, storlek, gren, u, ton
     const barr = (p: THREE.Vector3, v: THREE.Vector3, s: number, id: number, u: number) => { v.normalize(); tuft.push(p.x, p.y, p.z, v.x, v.y, v.z, s, id, u, R()); };
     for (const t of this.trad) {
-      ror((u, o) => this.axel(t, u * u * t.H * .3 + u * t.H * .7 - .25 * (1 - u), o), u => this.radie(t, u * u * t.H * .3 + u * t.H * .7), 22, 13, u => [-1, 0, 0, (u * u * .3 + u * .7) * t.H], 1);
+      ror((u, o) => this.axel(t, u * u * t.H * .3 + u * t.H * .7 - .25 * (1 - u), o), u => this.radie(t, u * u * t.H * .3 + u * t.H * .7), 22, 13, u => [-1, 0, t.gran ? .2 : 0, (u * u * .3 + u * .7) * t.H * (t.gran ? .13 : 1)], 1);
       for (const g of t.grenar) {
-        ror((u, o) => this.punkt(g, u * (g.L + .10), o), u => this.grad(g, u * g.L) * (1 + 1.7 * Math.exp(-u * 15)) * (u > .985 ? .4 : 1), 13, 8, u => [g.id, u * (g.L + .10) / g.L, 1, t.y + g.h], .8);
+        const u0 = this.radie(t, g.h) * .6 / (g.L + .1); ror((u, o) => this.punkt(g, (u0 + (1 - u0) * u) * (g.L + .10), o), u => this.grad(g, u * g.L) * (1 + 1.7 * Math.exp(-u * 15)) * (u > .985 ? .4 : 1), 13, 8, u => [g.id, u * (g.L + .10) / g.L, 1, t.y + g.h], .8);
         const n = 5 + Math.floor(g.L * 1.6); for (let i = 0; i < n; i++) { // sidokvistar med barr, aldrig uppåt där man springer
           const s = g.L * mix(.34, .97, (i + R() * .5) / n), sd = i % 2 ? 1 : -1, l = mix(.52, .24, s / g.L) * (.8 + R() * .5), u = s / g.L; this.punkt(g, s, c); this.tangent(g, s, d); e.set(-d.z, 0, d.x).multiplyScalar(sd * (.75 + R() * .5)).addScaledVector(d, .75); e.y += -.10 - R() * .22; e.normalize(); const c0 = c.clone(), e0 = e.clone();
           ror((v, o) => o.copy(c0).addScaledVector(e0, v * l).add(d.set(0, v * v * l * .16, 0)), v => mix(.0085, .0035, v), 3, 5, () => [g.id, u, 1, t.y + g.h]);
@@ -74,11 +86,13 @@ export class Skog {
         this.punkt(g, g.L + .04, c); this.tangent(g, g.L, d); for (let k = 0; k < 5; k++) { e.copy(d); e.x += (R() - .5) * 1.2; e.z += (R() - .5) * 1.2; e.y -= .25 + R() * .25; barr(c, e, .14 + R() * .05, g.id, 1.02); }
       }
       for (let i = 0; i < 5; i++) { const h = .9 + R() * (t.topp - 1), a = R() * 6.28, l = .10 + R() * .28; if (t.grenar.some(g => Math.abs(g.h - h) < .3)) continue; this.axel(t, h, c); const c0 = c.clone(), v0 = new THREE.Vector3(Math.cos(a), -.1 + R() * .3, Math.sin(a)), r = this.radie(t, h); ror((v, o) => o.copy(c0).addScaledVector(v0, r * .7 + v * l), v => mix(.016, .006, v), 2, 5, () => [-1, 0, 1, t.y + h]); } // torra stumpar
+      if (t.gran) { for (let i = 0; i < 74; i++) { const f = i / 73, h = mix(t.topp + .15, t.H * 1.02, f), a = i * 2.4, l = mix(1.75, .15, f) * (.8 + R() * .35); this.axel(t, h, c); const c0 = c.clone(), v0 = new THREE.Vector3(Math.cos(a), -.22 + f * .6, Math.sin(a)); ror((v, o) => o.copy(c0).addScaledVector(v0, v * l), v => mix(.022, .006, v) * (1 - f * .5), 2, 4, () => [-1, 0, 1, 1]); for (let k = 0; k < 4; k++) { const v = mix(.25, .92, k / 3); c.copy(c0).addScaledVector(v0, v * l); d.set(v0.x + (R() - .5) * .5, -.30 + f * .8, v0.z + (R() - .5) * .5).normalize(); krona.push(c.x, c.y, c.z, d.x, d.y, d.z, mix(.62, .34, f), -1, 0, R() * .3); } } continue; }
       const n = 17; for (let i = 0; i < n; i++) { // kronan
         const f = i / (n - 1), h = mix(t.topp + .9, t.H * 1.0, f), a = i * 2.4 + R(), l = mix(2.1, .35, f * f) * (.7 + R() * .5); this.axel(t, h, c); const c0 = c.clone(), v0 = new THREE.Vector3(Math.cos(a), .28 + f * .7, Math.sin(a)); ror((v, o) => o.copy(c0).addScaledVector(v0, v * l), v => mix(.045, .012, v) * (1 - f * .5), 4, 5, () => [-1, 0, 1, t.y + h]);
         for (let k = 0; k < 8; k++) { const v = mix(.4, 1.06, k / 7); c.copy(c0).addScaledVector(v0, v * l); c.x += (R() - .5) * .55; c.y += (R() - .3) * .35; c.z += (R() - .5) * .55; d.set(v0.x + (R() - .5) * 1.8, .35 + R() * .6, v0.z + (R() - .5) * 1.8); d.normalize(); krona.push(c.x, c.y, c.z, d.x, d.y, d.z, .62 + R() * .3, -1, 0, R()); }
       }
     }
+    for (const s of this.stockar) { const y = s.y, nu = 12; ror((u, o) => o.set(s.x + s.dx * (u * 2 - 1) * s.l, y, s.z + s.dz * (u * 2 - 1) * s.l), u => s.r * (u < .001 || u > .999 ? .82 : 1), nu, 12, () => [-1, 0, 0, .35], .35); for (const e of [-1, 1]) ror((u, o) => o.set(s.x + s.dx * e * s.l * (1 + u * .004), y, s.z + s.dz * e * s.l * (1 + u * .004)), u => s.r * .84 * (1 - u) + .001, 3, 12, () => [-1, 0, 1, 6]); }
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); G.setAttribute('aG', new THREE.Float32BufferAttribute(A, 4)); G.setIndex(I);
     const flytt = 'attribute vec4 aG; vec3 flytta(vec3 p){ vec2 b = boj(aG.x); vec3 r = p; r.y -= b.x*aG.y*aG.y; return r; }';
     this.lagg(new THREE.Mesh(G, mat(this.uni, flytt + /* glsl */ `varying vec3 vW, vN; varying vec4 vA; void main(){ vec3 p = flytta(position); vW = p; vN = normal; vA = aG; gl_Position = projectionMatrix*viewMatrix*vec4(p,1.); }`, /* glsl */ `varying vec3 vW, vN; varying vec4 vA;
@@ -86,7 +100,7 @@ export class Skog {
         /* skorpbark: långa plattor med mörka springor, högre upp tunn och brandgul */
         vec4 a = texture2D(tNoise,q*vec2(1.9,.55)), b = texture2D(tNoise,q*vec2(5.1,1.9)+.3); float fin = texture2D(tNoise,q*vec2(13.,7.)).b, upp = max(smoothstep(2.6,8.5,vA.w),vA.z*.62);
         float sp = smoothstep(.40,.60,a.g*.55+b.g*.45); vec3 grov = mix(vec3(.040,.026,.022), vec3(.225,.145,.110), sp), tunn = mix(vec3(.21,.080,.030), vec3(.56,.255,.095), smoothstep(.3,.75,b.g*.6+fin*.4)); vec3 c = mix(grov,tunn,upp)*(.78+.42*fin);
-        c = mix(c, vec3(.120,.135,.045)*(.6+fin*.8), smoothstep(1.1,.0,vA.w)*(1.-vA.z)*.72); c = mix(c, vec3(.21,.23,.15), vA.z*smoothstep(.52,.78,a.r+n.y*.16)*.45*(1.-smoothstep(.6,1.,vA.y))); /* mossa och lav */
+        if (vA.z > .1 && vA.z < .5) c = mix(vec3(.060,.048,.044),vec3(.165,.128,.112),sp)*(.7+.5*fin); /* granens gråbruna fjäll */ c = mix(c, vec3(.120,.135,.045)*(.6+fin*.8), smoothstep(1.1,.0,vA.w)*(1.-vA.z)*.72); c = mix(c, vec3(.21,.23,.15), vA.z*smoothstep(.52,.78,a.r+n.y*.16)*.45*(1.-smoothstep(.6,1.,vA.y))); /* mossa och lav */
         c *= mix(1.,smoothstep(.02,.20,vA.y)*.45+.55,vA.z*step(0.,vA.x)); vec3 nn = normalize(n+(vec3(b.r,b.g,b.b)-.5)*.55*(1.-upp*.6)); float s = sol(vW+n*.03,.0012)*djursk(vW), nl = max(dot(nn,uSun),0.), rim = pow(1.-abs(dot(v,n)),3.);
         vec3 L = SUNC*1.12*nl*s+skyig(.5+.5*nn.y,smoothstep(0.,9.,h))*mix(1.,djursk(vW),.6)*1.25+vec3(.20,.13,.05)*max(-dot(nn,uSun),0.)*.5; L += SUNC*rim*pow(max(dot(v,uSun),0.),3.)*.45*s;
         gl_FragColor = vec4(finish(dis(c*L,vW)),1.); }`)), mat(this.uni, flytt + 'void main(){ gl_Position = projectionMatrix*viewMatrix*vec4(flytta(position),1.); }', `void main(){ ${SKUGGA} }`));
@@ -137,8 +151,8 @@ export class Skog {
     for (let i = 0; i < 11000; i++) { const r = Math.pow(R(), .62) * 34, w = R() * 6.28, x = Math.cos(w) * r, z = Math.sin(w) * r, k = Math.sin(x * .7 + 1) * Math.cos(z * .6) + Math.sin(x * .23 - z * .31); if (k < -.8 + R() * .5) continue; a.push(x, mark(x, z) - .02, z, R() * 3.14, .16 + R() * .20, R()); }
     const g2 = new THREE.InstancedBufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute([-.6, 0, 0, .6, 0, 0, .6, 1, 0, -.6, 1, 0, 0, 0, -.6, 0, 0, .6, 0, 1, .6, 0, 1, -.6], 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2)); g2.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(a), 6); g2.setAttribute('iP', new THREE.InterleavedBufferAttribute(ib, 3, 0)); g2.setAttribute('iS', new THREE.InterleavedBufferAttribute(ib, 3, 3)); g2.instanceCount = a.length / 6;
     this.lagg(new THREE.Mesh(g2, mat(this.uni, /* glsl */ `attribute vec3 iP, iS; varying vec2 vU; varying vec3 vW; varying float vT; void main(){ float c = cos(iS.x), s = sin(iS.x); vec3 p = position*iS.y; p.xz = mat2(c,s,-s,c)*p.xz; vec3 w = iP+p; w.x += sin(uTime*1.7+iP.x*2.)*.012*position.y*uGr; w.y -= 0.; vec2 d = w.xz-uDj.xz; float nara = smoothstep(.30,.05,length(d))*smoothstep(.5,.0,abs(uDj.y-iP.y)); w.xz += normalize(d+1e-4)*nara*.10*position.y; w.y -= nara*.06*position.y; vU = uv; vW = w; vT = iS.z; gl_Position = projectionMatrix*viewMatrix*vec4(w,1.); }`, /* glsl */ `uniform sampler2D tRis; varying vec2 vU; varying vec3 vW; varying float vT; void main(){ vec4 t = texture2D(tRis,vU,-.5); if (t.a < .3) discard; vec3 v = normalize(vW-uCam); float s = sol(vW+vec3(0.,.05,0.),.0015), sd = max(dot(v,uSun),0.), k = t.r/t.a; vec3 c = mix(vec3(.052,.098,.030), vec3(.125,.150,.034), vT); if (vT > .97) c = vec3(.24,.085,.030); c *= (.3+k)*mix(.45,1.15,vU.y); vec3 L = SUNC*s*djursk(vW)*(.62+pow(sd,4.)*1.4)+skyig(.8,.35)*1.3; gl_FragColor = vec4(finish(dis(c*L,vW)),clamp((t.a-.3)/.4,0.,1.)); }`, { side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })), null);
-    const sten = new THREE.IcosahedronGeometry(1, 2), sp = sten.attributes.position, sv = new THREE.Vector3(); for (let i = 0; i < sp.count; i++) { sv.fromBufferAttribute(sp, i); const k = 1 + .16 * Math.sin(sv.x * 3.1 + 1) * Math.cos(sv.z * 2.7) + .07 * Math.sin(sv.y * 6 + sv.x * 4); sp.setXYZ(i, sv.x * k, sv.y * k * .62, sv.z * k); } sten.computeVertexNormals();
-    const S = new Float32Array(16 * 26), M = new THREE.Matrix4(), Q = new THREE.Quaternion(); let ns = 0; for (let i = 0; i < 90 && ns < 26; i++) { const w = R() * 6.28, r = 2.5 + R() * 22, x = Math.cos(w) * r, z = Math.sin(w) * r, k = .12 + R() * R() * .75; if (this.trad.some(t => Math.hypot(t.x - x, t.z - z) < k + .55)) continue; M.compose(sv.set(x, mark(x, z) + k * .08, z), Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(k, k * (.7 + R() * .4), k * .85)); M.toArray(S, ns++ * 16); this.stenar.push([x, z, k * 1.05, mark(x, z) + k * .08, k * .55]); }
+    const sten = new THREE.IcosahedronGeometry(1, 2), sp = sten.attributes.position, sv = new THREE.Vector3(); for (let i = 0; i < sp.count; i++) { sv.fromBufferAttribute(sp, i); const k = 1 + .16 * Math.sin(sv.x * 3.1 + 1) * Math.cos(sv.z * 2.7) + .07 * Math.sin(sv.y * 6 + sv.x * 4); sp.setXYZ(i, sv.x * k, sv.y * k * .62, sv.z * k); } for (let i = 0; i < sp.count; i++) { sv.fromBufferAttribute(sp, i); sv.y *= 2.2; sv.normalize(); sten.attributes.normal.setXYZ(i, sv.x, sv.y, sv.z); }
+    const S = new Float32Array(16 * 26), M = new THREE.Matrix4(), Q = new THREE.Quaternion(); let ns = 0; for (let i = 0; i < 90 && ns < 26; i++) { const w = R() * 6.28, r = 2.5 + R() * 22, x = Math.cos(w) * r, z = Math.sin(w) * r, k = .12 + R() * R() * .75; if (this.trad.some(t => Math.hypot(t.x - x, t.z - z) < k + .55) || this.stockar.some(t => Math.hypot(t.x - x, t.z - z) < k + t.l + .2)) continue; const hy = .7 + R() * .4; M.compose(sv.set(x, mark(x, z) + k * .08, z), Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(k, k * hy, k * .92)); M.toArray(S, ns++ * 16); this.stenar.push([x, z, k * .96, mark(x, z) + k * .08, k * hy * .62]); }
     const im = new THREE.InstancedMesh(sten, mat(this.uni, 'varying vec3 vW, vN; void main(){ vec4 w = instanceMatrix*vec4(position,1.); vW = w.xyz; vN = normalize(mat3(instanceMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }', /* glsl */ `varying vec3 vW, vN; void main(){ vec3 n = normalize(vN); vec4 b = texture2D(tNoise,vW.xz*.6+vW.y*.4), e = texture2D(tNoise,vW.zy*1.9); vec3 c = mix(vec3(.15,.145,.155),vec3(.25,.235,.225),e.g); c = mix(c, vec3(.120,.160,.036)*(.5+e.g), smoothstep(.35,.62,n.y*.75+b.g*.45-.12)); n = normalize(n+(e.rgb-.5)*.5); vec3 L = SUNC*1.15*max(dot(n,uSun),0.)*sol(vW+n*.03,.0012)*djursk(vW)+skyig(.5+.5*n.y,.35)*1.25; gl_FragColor = vec4(finish(dis(c*L,vW)),1.); }`), ns); im.instanceMatrix.array.set(S.subarray(0, ns * 16)); this.lagg(im, mat(this.uni, 'void main(){ gl_Position = projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }', `void main(){ ${SKUGGA} }`));
   }
   stenar: number[][] = [];

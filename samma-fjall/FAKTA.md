@@ -139,5 +139,7 @@ Provbiten säger inga fakta till spelaren. Det här ligger bakom utseende och r�
 - Örontofsarna växer ut till vintern, och vinterpälsen är grå. Den röda ekorren med tofsar är därför på väg in i vintern, på hösten. Samma källa.
 - Äter frön ur gran- och tallkottar och håller kotten med basen uppåt. Samma källa.
 - Hoppar 4 till 5 meter mellan träd. [Naturskyddsföreningen i Västerbotten](https://www.facebook.com/naturskyddsforeningenivasterbotten/posts/1291533973003659/). Spelets hopp är högst 4,9 meter i sidled. Uppgiften är läst i ett sökresultat och ska kontrolleras mot en starkare källa innan den sägs i spelet.
+- Boet sitter oftast intill stammen, 6 till 10 meter upp, mest i granar, och är cirka 30 cm brett. Ytterst torra grenar, innanför barkstrimlor, mossa, lav och torrt gräs. [Naturhistoriska riksmuseet](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/gnagare/ekorre)
+- Nötter göms en eller två i taget i marken, inte i boet. Därför samlar man material till boet i spelet, inte mat. Samma källa.
 
-Förenklingar: ekorren landar nästan alltid, hoppen är långsammare än i verkligheten, och ett fall i mossan gör aldrig ont. Gläntan är påhittad.
+Förenklingar: ett bo byggs av sex saker på ett par minuter, grenarna som visas som förslag leder alltid mot nästa sak eller hem, ekorren landar nästan alltid, hoppen är långsammare än i verkligheten, och ett fall i mossan gör aldrig ont. Gläntan är påhittad.

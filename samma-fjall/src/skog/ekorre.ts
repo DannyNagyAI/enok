@@ -63,7 +63,7 @@ export function* form(): Steg<{ skin: THREE.BufferGeometry; fur: THREE.BufferGeo
 export type Lage = 'gren' | 'stam' | 'mark' | 'luft';
 export class Ekorre {
   group = new THREE.Group(); pos = new THREE.Vector3(); /** vart kroppen vill vara vänd */ q = new THREE.Quaternion(); size = .56;
-  /** meter per sekund längs underlaget */ v = 0; luft = 0; /** 0 i avstampet, 1 i landningen */ fas = 0; sit = 0; ata = 0; huk = 0; /** hur kröklig marken är: 1/radie */ rund = 0; look: THREE.Vector3 | null = null; stadig = 0; svang = 0;
+  /** meter per sekund längs underlaget */ v = 0; luft = 0; /** 0 i avstampet, 1 i landningen */ fas = 0; sit = 0; ata = 0; huk = 0; /** i boet, med svansen rullad runt kroppen */ kura = 0; /** hur kröklig marken är: 1/radie */ rund = 0; look: THREE.Vector3 | null = null; stadig = 0; svang = 0;
   onSteg: () => void = () => {};
   private m = Array.from({ length: BONES }, () => new THREE.Matrix4()); private uni: Shared; private fg = new THREE.InstancedBufferGeometry(); private t = 3; private ph = 0; private ned = false;
   private s = { v: 0, luft: 0, sit: 0, ata: 0, huk: 0, sv: 0 }; private ty = new Array<number>(NT).fill(0); private tp = new Array<number>(NT).fill(-.2); private hy = 0; private hp = 0; private nasta = 0; private ry = 0; private rp = 0;
@@ -114,11 +114,14 @@ export class Ekorre {
     const flick = Math.max(0, Math.sin(t * 1.1) - .82) * 5 * Math.sin(t * 26) * (1 - go) * (1 - L);
     const p0 = mix(mix(-1.30, -.34, go), -.10 - .30 * land, L) - sit * .95 + k.huk * .5 + flex * .18, T0 = -k.sv * .8; this.tp[0] = damp(this.tp[0], p0, 13, dt); this.ty[0] = damp(this.ty[0], T0, 11, dt);
     for (let i = 1; i < NT; i++) { const u = i / (NT - 1), vila = [-.10, -.16, -.10, .10, .42, .62][i - 1] ?? 0, spr = Math.sin(c - i * .85) * .17 * run + .02; this.tp[i] = damp(this.tp[i], mix(mix(vila + flick * .10 * u, spr, go), (i > 4 ? .06 : -.03) + Math.sin(t * 9 - i) * .04 - land * .10, L), 13 - i, dt); this.ty[i] = damp(this.ty[i], this.ty[i - 1] * .72 + Math.sin(t * 1.9 - i * .7) * .03, 12, dt); }
-    let bas = m[0]; for (let i = 0; i < NT; i++) { this.hinge(m[16 + i], bas, [0, TAIL[1], TAIL[2] + i * SEG], this.tp[i], this.ty[i], 0); bas = m[16 + i]; }
+    let bas = m[0]; for (let i = 0; i < NT; i++) { const K = this.kura; this.hinge(m[16 + i], bas, [0, TAIL[1], TAIL[2] + i * SEG], mix(this.tp[i], i ? 0 : -.1, K), mix(this.ty[i], i ? .62 : 1.0, K), 0); bas = m[16 + i]; }
     const ned = Math.sin(c) > 0; if (ned !== this.ned) { this.ned = ned; if (go > .6 && ned) this.onSteg(); }
     const vis = k.ata * sit; this.kotte.visible = vis > .3; if (this.kotte.visible) { this.M.makeRotationFromEuler(this.e.set(.35, t * 1.4, 1.35, 'ZYX')); this.M.scale(this.c.setScalar(ss(.3, .7, vis))); this.M.setPosition(0, .156, -.196); this.kotte.matrix.multiplyMatrices(m[1], this.M); }
     const g = this.group; g.position.copy(this.pos); g.quaternion.slerp(this.q, 1 - Math.exp(-(L > .5 ? 9 : 15) * dt)); g.scale.setScalar(S); g.updateMatrix(); g.updateMatrixWorld(true);
     const b = t % 3.7; this.uni.uBlink.value = b < .12 ? Math.sin(Math.PI * b / .12) : 0;
   }
   private j2 = new THREE.Vector3();
+  /** Där ekorren håller något i munnen. */
+  munnen(o: THREE.Matrix4) { return o.copy(this.group.matrixWorld).multiply(this.m[2]).multiply(this.T.makeTranslation(...h(0, -.029, -.070))).scale(this.c.setScalar(.78 / this.size)); }
 }
+

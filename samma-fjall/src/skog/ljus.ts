@@ -12,7 +12,7 @@ vec3 dis(vec3 c, vec3 wp){ vec3 r = wp-uCam; float d = length(r); vec3 v = r/d; 
 float packat(vec4 v){ return dot(v, vec4(1.,1./255.,1./65025.,0.)); }
 float sol(vec3 p, float b){ vec3 q = (uSk*vec4(p,1.)).xyz*.5+.5; if (max(abs(q.x-.5),abs(q.y-.5)) > .495) return .55; vec2 s = q.xy*2048.-.5, f = fract(s); ivec2 i = ivec2(floor(s)); float z = q.z-b;
   #define SK(a,c) step(z, packat(texelFetch(tSk, i+ivec2(a,c), 0)))
-  float r = mix(mix(SK(0,0)+SK(-1,0), SK(1,0)+SK(2,0), f.x), mix(SK(0,1)+SK(-1,1), SK(1,1)+SK(2,1), f.x), f.y)*.5; return r; }
+  vec4 k = vec4(1.-f.x,1.,1.,f.x)/3.; return mix(dot(k,vec4(SK(-1,0),SK(0,0),SK(1,0),SK(2,0))), dot(k,vec4(SK(-1,1),SK(0,1),SK(1,1),SK(2,1))), f.y); }
 /* ekorrens egen skugga, som en liten kapsel längs solens stråle */
 float djursk(vec3 p){ vec3 d = p-uDj; float t = -dot(d,uSun); vec3 q = d+uSun*t; vec3 f = uDjF-uSun*dot(uDjF,uSun); float L = length(f); f /= max(L,1e-3); q -= f*clamp(dot(q,f),-.13*L,.09*L); float r = length(q), w = .018+max(t,0.)*.05;
   float a = (1.-smoothstep(.052-w,.052+w,r))*smoothstep(-.05,.0,t)*exp(-max(t,0.)*.35); float n = length(p-uDj); return (1.-a*.85)*(1.-.45*(1.-smoothstep(.03,.15,n))); }
