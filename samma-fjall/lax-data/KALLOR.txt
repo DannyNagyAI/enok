@@ -1,0 +1,8 @@
+Wilda, laxen i Kalix älv, ett projekt av Danne.
+
+Bergen runt älven är riktiga höjddata: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+Höjderna är bearbetade för spelet. Data owners take no liability for this use of the data.
+
+Älven, fallet och laxtrappan är formade för hand, med Jockfall som förebild. Fallet är nio meter högt, som i verkligheten, men stegen är spelets egna.
+
+Typsnitt: Nunito, Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). SIL Open Font License 1.1.

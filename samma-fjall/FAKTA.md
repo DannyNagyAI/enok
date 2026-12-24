@@ -229,3 +229,27 @@ Källor: [V] [Världsnaturfonden, utter](https://www.wwf.se/djur/arter/utter/), 
 Förenklingar: backen, bäcken och klyftan är påhittade och formade för hand. De liknar Skuleskogen men är inte byggda av kartdata. Skärgården utanför är däremot riktiga höjddata. Forskare har länge kallat kanandet för lek, men det kan också vara ett sätt att markera med doft [S]. Volten i luften är lek i spelet, ingen källa beskriver den. Att syskonet får den första fisken är vår berättelse. Andetaget räcker i 48 sekunder i spelet, det är ingen uppgift om riktiga uttrar. Morrhårens känsla syns som ljusa spår i vattnet för att vi människor ska förstå den.
 
 Att berätta senare: uttern minskade kraftigt, troligen av miljögifter och främst PCB, och ökar nu igen. I dag är trafiken ett stort problem [N].
+
+## Laxen (`lax.html`)
+
+Källor: [L] [Länsstyrelsen Norrbotten, fiskräkning](https://www.lansstyrelsen.se/norrbotten/djur/fiske/fiskeutredning/fiskrakning.html), [S] [SLU Artdatabanken, lax](https://artfakta.se/taxa/100126), [M] [Havet.nu, laxen som hittar hem](https://www.havet.nu/havsutsikt/artikel/laxen-som-hittar-hem), [Y] [Havs- och vattenmyndigheten, lax](https://www.havochvatten.se/arter-och-livsmiljoer/arter-och-naturtyper/lax.html)
+
+| I spelet | Källa |
+|---|---|
+| Laxen simmar hem till älven där den föddes | [S]: stark dragning till födelseälven. [M]: ofta till samma sträcka |
+| "Jag minns hur det luktar hemma" | [M]: laxen använder troligen luktsinnet för att hitta rätt |
+| "Jag äter ingenting på hela resan" | [Y]: äter ingen föda under lekvandringen |
+| Jockfall är nio meter högt, och människor har byggt en trappa | [L]: trappan byggdes 1980 för att hjälpa lax och öring förbi det nio meter höga fallet |
+| Laxarna räknas i trappan, i en vit tunnel med kamera | [L]: räknaren känner igen arten på bild och noterar längd, tid och riktning |
+| Silver med svarta kryss, sedan brunröd med röda och svarta fläckar | [S] |
+| Honan gräver en grop i gruset och täcker äggen, på hösten | [S], [Y] |
+| Äggen kläcks på våren, och ynglet har en gulesäck | [S]: kläcks april till maj. [M]: lever av gulesäcken i gruset ungefär en månad |
+
+Förenklat för spelet:
+
+- Lukten syns som guld. I verkligheten syns den inte
+- Fallet är delat i tre steg, och de flesta laxar tar trappan. Trappan i spelet är kortare än den riktiga, som är 103 meter [L]
+- Vägskälet i älven och numret på fotot är spelets egna
+- En hona lägger omkring 10 000 ägg [S]. I spelet syns 46
+- Efter leken dör många laxar, medan en del simmar ut i havet igen. Källorna är oense om hur många, så spelet säger inget om det
+

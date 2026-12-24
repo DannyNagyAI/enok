@@ -93,3 +93,16 @@ En höstdag som brunbjörn på det riktiga Sonfjället. Dra för att gå, släpp
 - Den som letar länge får hjälp: stimmen söker sig närmare vaken
 - Bygg för sig: `npx vite build -c vite.utter.config.ts --outDir <mapp>`
 - Granska: `utter.html?prov` ger `window.prov` i konsolen
+
+## Laxen
+
+`lax.html`: en ljus sommarnatt i Kalix älv. Simma mot strömmen, vila bakom stenarna, följ lukten av hemma, hoppa i Jockfall, hitta laxtrappan, bli räknad och lägg äggen i gruset. Koden ligger i `src/lax/`.
+
+- `alv.ts` hela älven i ett mått: `s` meter uppströms, `o` meter åt höger. Botten, block, vattenyta, fallen, trappan och bergen. `ljus.ts` ljuset i luften och under ytan
+- `lax.ts` form, fjäll, simrörelse, höstdräkt och ynglet. `skog.ts` granar och björkar. `yr.ts` strömstråk, strålar, stänk, dimma och doft
+- `spel.ts` simmandet, hoppen, trappan, gropen, äggen och kameran. `ord.ts` det laxen säger (ingen röst inläst än; filer läggs i `lax-rost/`)
+- `lax-data/dal.webp` bergen runt Jockfall, bakade av `tools/baka_dal.py`
+- Hoppen: håll och släpp. Varje för kort försök gör nästa lättare, så ingen fastnar
+- Bygg för sig: `npx vite build -c vite.lax.config.ts --outDir <mapp>`
+- Granska: `lax.html?prov` ger `window.prov` i konsolen
+- Finns inte på kartan eller i naturboken än

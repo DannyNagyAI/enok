@@ -32,3 +32,7 @@ Samma källor som ovan, en ruta med mitten i 423400 E, 6906000 N (UTM 33N): Arct
 ## Skuleskogens skärgård (`utter-data/oar.webp`)
 
 Copernicus DEM GLO-30, rutorna N63 E018 och N63 E019, från [öppna datakatalogen på AWS](https://registry.opendata.aws/copernicus-dem/). Omräknad av `tools/baka_oar.py` till 400 x 400 punkter med 50 meter mellan (20 x 20 km), med vänsterkanten vid stranden nedanför Slåttdalsberget. Backen, bäcken, skrevan, stenen och lyan är formade för hand.
+
+## Dalen kring Jockfall (`lax-data/dal.webp`)
+
+Copernicus DEM GLO-30, rutan N66 E022, från [öppna datakatalogen på AWS](https://registry.opendata.aws/copernicus-dem/). Omräknad av `tools/baka_dal.py` till 400 x 400 punkter med 50 meter mellan (20 x 20 km), med fallet i mitten. Älven, fallet, trappan och stränderna är formade för hand.
