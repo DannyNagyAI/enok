@@ -1,7 +1,8 @@
 import { LINES, STUM, hort, type Line } from './voice';
 import type { Djur } from './varld';
 import { lasBok, skrivBok } from './spara';
-import { BJORN, EKORRE, UPPSLAG, UTTER, rader, type BjornBild, type EkorrBild, type UtterBild } from './uppslag';
+import { BJORN, EKORRE, LAX, UPPSLAG, UTTER, rader, type BjornBild, type EkorrBild, type LaxBild, type UtterBild } from './uppslag';
+import { ARTER, ORT } from './arter';
 
 /* Naturboken: allt man har upptäckt som djur, sparat på den egna enheten. Boken fylls i tysthet medan man spelar.
    Texten är alltid djurets egna ord, så att bok, röst och FAKTA.md säger samma sak. */
@@ -17,8 +18,8 @@ const TRADAR: readonly { kraver: readonly Line[]; mellan: string; sager: Line; v
   { kraver: ['lammel'], mellan: 'M150 250 L250 50', sager: 'lammel', vem: 'Lämmel och kungsörn', tips: 'Var kungsörn och lyssna vid boet' },
   { kraver: ['r_skugga'], mellan: 'M50 50 L250 50', sager: 'r_skugga', vem: 'Kungsörn och fjällräv', tips: 'Var fjällräv och spring hem med maten' },
 ];
-type Bild = Line | BjornBild | EkorrBild | UtterBild; type Sida = Djur | 'ekorre' | 'bjorn' | 'utter'; const SIDOR: Record<Sida, { namn: string; allt: readonly (readonly [Bild, string, string])[] }> = { ...DJUR, ekorre: EKORRE, bjorn: BJORN, utter: UTTER };
-const ALLA = new Set<Bild>([...BJORN.allt.map(u => u[0]), ...EKORRE.allt.map(u => u[0]), ...UTTER.allt.map(u => u[0]), ...Object.values(DJUR).flatMap(d => d.allt.map(u => u[0])), ...TRADAR.flatMap(t => t.kraver)]);
+type Bild = Line | BjornBild | EkorrBild | UtterBild | LaxBild; export type Sida = Djur | 'ekorre' | 'bjorn' | 'utter' | 'lax'; const SIDOR: Record<Sida, { namn: string; allt: readonly (readonly [Bild, string, string])[] }> = { ...DJUR, ekorre: EKORRE, bjorn: BJORN, utter: UTTER, lax: LAX };
+const ALLA = new Set<Bild>([...BJORN.allt.map(u => u[0]), ...EKORRE.allt.map(u => u[0]), ...UTTER.allt.map(u => u[0]), ...LAX.allt.map(u => u[0]), ...Object.values(DJUR).flatMap(d => d.allt.map(u => u[0])), ...TRADAR.flatMap(t => t.kraver)]);
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, bas = import.meta.env.BASE_URL;
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, klass = '', text = '') => { const e = document.createElement(t); if (klass) e.className = klass; if (text) e.textContent = text; return e; };
 
@@ -32,6 +33,7 @@ export class Bok {
     this.ruta.addEventListener('close', () => { this.tystna(); this.oppen = false; this.marke(); this.lage(false); });
     this.ruta.addEventListener('cancel', e => { if (!$('stort').hidden) { e.preventDefault(); this.ner(); } });
     $('stort').onclick = () => this.ner();
+    const rulle = $('sida'); rulle.addEventListener('scroll', () => this.ruta.classList.toggle('rullad', rulle.scrollTop > 40), { passive: true });
     const tom = $('tom'), fraga = 'Töm naturboken'; let saker = 0; tom.onclick = () => { clearTimeout(saker); if (tom.textContent === fraga) { tom.textContent = 'Säker? Tryck en gång till'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 4000); return; } this.har.clear(); this.nya.clear(); this.ovriga = []; this.spara(); tom.textContent = 'Boken är tom'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 2500); };
   }
   /** Hur många bilder man har av ett djur. */
@@ -56,8 +58,11 @@ export class Bok {
       const nytt = d === 'ihop' ? TRADAR.some(t => t.kraver.some(k => this.nya.has(k) && !Object.values(DJUR).some(x => x.allt.some(u => u[0] === k)))) : SIDOR[d].allt.some(u => this.nya.has(u[0])); b.classList.toggle('ny', nytt && d !== this.flik);
       b.onclick = () => { this.flik = d; this.rita(); nav.querySelector<HTMLElement>('[aria-current=true]')?.focus({ preventScroll: true }); }; nav.append(b);
     }
+    nav.querySelector<HTMLElement>('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (this.flik === 'ihop') return this.ihop(sida); const D = SIDOR[this.flik], n = this.antal(this.flik);
-    const h = el('h3', '', D.namn), r = el('span', 'raknat', n === D.allt.length ? 'Alla bilder!' : `${n} av ${D.allt.length} bilder`); h.append(r); const g = el('div', 'album');
+    const A = ARTER[this.flik], h = el('header', 'blick'), f = el('img', 'vy'), i = el('img', 'art'), o = el('div'), pr = el('span', 'prickar'), r = el('p', 'raknat'), g = el('div', 'album');
+    /* uppslaget öppnar med platsen, djuret och namnet, som första sidan i ett reportage */ f.src = `${bas}plats-${A.plats}.webp`; f.width = 720; f.height = 446; i.src = `${bas}kort-${this.flik}.webp`; i.width = i.height = 200; f.alt = i.alt = '';
+    const lat = el('i', '', A.latin); lat.lang = 'la'; o.append(el('h3', '', D.namn), lat); for (let q = 0; q < D.allt.length; q++) pr.append(el('b', q < n ? 'har' : '')); r.append(pr, n === D.allt.length ? 'Du har hittat alla bilder!' : `${n} av ${D.allt.length} bilder`); h.append(f, el('p', 'ort', ORT[A.plats]), i, o, r);
     if (D.allt.length % 2) g.classList.add('sinne'); // djurets eget sinne får en bred bild överst
     for (const [k, namn, tips] of D.allt) {
       if (!this.har.has(k)) { const t = el('div', 'foto tomt'); t.append(el('b', '', '?'), el('span', '', tips)); g.append(t); continue; }
@@ -75,7 +80,7 @@ export class Bok {
   }
   /** Så hänger djuren ihop: tre bilder och trådarna mellan dem. */
   private ihop(sida: HTMLElement) {
-    const n = TRADAR.filter(t => t.kraver.every(k => this.har.has(k))), h = el('h3', '', 'Så hänger vi ihop'); h.append(el('span', 'raknat', n.length === 3 ? 'Alla trådar!' : `${n.length} av 3 trådar`));
+    const n = TRADAR.filter(t => t.kraver.every(k => this.har.has(k))), h = el('h3', 'ensam', 'Så hänger vi ihop'); h.append(el('span', 'raknat', n.length === 3 ? 'Alla trådar!' : `${n.length} av 3 trådar`));
     const v = el('div', 'vav'), alla = (Object.keys(DJUR) as Djur[]); v.innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true">${TRADAR.map(t => `<path class="${n.includes(t) ? 'hel' : ''}" pathLength="1" d="${t.mellan}"/>`).join('')}</svg>`;
     for (const d of alla) { const i = el('img', d); i.src = `${bas}kort-${d}.webp`; i.alt = DJUR[d].namn; v.append(i); }
     const l = el('div', 'tradar'); for (const t of TRADAR) { if (!n.includes(t)) { const p = el('div', 'trad tomt'); p.append(el('b', '', '?'), el('span', '', t.tips)); l.append(p); continue; } const b = el('button', 'trad'); b.append(el('b', '', t.vem), el('span', '', LINES[t.sager][1].map(x => x[1]).slice(t.sager === 'lammel' ? 1 : t.sager === 'r_mat' ? 2 : 1).join(' '))); for (const k of t.kraver) if (this.nya.delete(k)) b.classList.add('ny'); b.onclick = () => this.las(t.sager, b.lastElementChild as HTMLElement); l.append(b); }
@@ -85,7 +90,7 @@ export class Bok {
   private upp(k: Bild, src: string, namn: string) { const s = $('stort'), i = s.querySelector('img')!; i.src = src; i.alt = namn; s.hidden = false; s.querySelector('button')!.focus({ preventScroll: true }); this.las(k, s.querySelector('p')!, true); }
   private ner() { this.tystna(); $('stort').hidden = true; }
   private las(k: Bild, ruta: HTMLElement, skriv = false) {
-    this.tystna(); const egen = k in LINES, [T, ord] = egen ? LINES[k as Line] : rader(k as BjornBild | EkorrBild | UtterBild); let S: HTMLElement[] = []; if (skriv) { ruta.replaceChildren(); S = ord.map(([, t], i) => { const s = el('span', '', (i ? ' ' : '') + t); ruta.append(s); return s; }); }
+    this.tystna(); const egen = k in LINES, [T, ord] = egen ? LINES[k as Line] : rader(k as BjornBild | EkorrBild | UtterBild | LaxBild); let S: HTMLElement[] = []; if (skriv) { ruta.replaceChildren(); S = ord.map(([, t], i) => { const s = el('span', '', (i ? ' ' : '') + t); ruta.append(s); return s; }); }
     const tyst = this.tyst() || !egen || STUM.has(k), t0 = performance.now(), a = tyst ? null : new Audio(`${bas}rost/${k}.mp3`); this.ljud = a ?? undefined; let utan = !a; if (a) { a.play().catch(() => { utan = true; }); }
     const steg = () => { const t = utan ? (performance.now() - t0) / 1000 : a!.currentTime; S.forEach((s, i) => s.classList.toggle('sagt', t >= ord[i][0] - .05)); if (t < T && !(a?.ended)) this.raf = requestAnimationFrame(steg); else for (const s of S) s.classList.add('sagt'); }; steg();
   }

@@ -6,3 +6,4 @@ Höjderna är bearbetade för spelet. Data owners take no liability for this use
 Älven, fallet och laxtrappan är formade för hand, med Jockfall som förebild. Fallet är nio meter högt, som i verkligheten, men stegen är spelets egna.
 
 Typsnitt: Nunito, Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). SIL Open Font License 1.1.
+Rubrikerna: Young Serif, Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif). SIL Open Font License 1.1.

@@ -1,6 +1,7 @@
 import { ORD, type Replik } from './bjorn/ord';
 import { ORD as EORD, type Replik as ERep } from './skog/ord';
 import { ORD as UORD, type Replik as URep } from './utter/ord';
+import { ORD as XORD, type Replik as XRep } from './lax/ord';
 
 const SKOLA = ['Passar biologin i årskurs 1–3: årstider, djurs anpassningar och enkla näringskedjor.', 'Läroplanen, Lgr22', 'https://www.skolverket.se/download/18.11f7c7851925054d8c642/1727947566208/pdf13074.pdf'] as const;
 
@@ -141,6 +142,28 @@ export const UTTER = {
     ] as const,
   },
 };
-export const UPPSLAG = { ekorre: EKORRE, bjorn: BJORN, utter: UTTER, rav: RAV, lammel: LAMMEL, orn: ORN };
+export type LaxBild = Extract<XRep, 'x_vila' | 'x_lukt' | 'x_fall' | 'x_rakna' | 'x_host' | 'x_agg'>;
+export const LAX = {
+  namn: 'Lax', plats: 'Laxen i spelet simmar i Kalix älv, förbi Jockfall i Norrbotten.',
+  allt: [['x_vila', 'Bakom stenen', 'Vila där det är lugnt'], ['x_lukt', 'Lukten av hemma', 'Simma till vägskälet'], ['x_fall', 'Jockfall', 'Simma ända till dånet'], ['x_rakna', 'Räknad', 'Hitta trappan i fallet'], ['x_host', 'Höstdräkten', 'Simma förbi fallet'], ['x_agg', 'Äggen i gruset', 'Gräv en grop hemma']] as const satisfies readonly (readonly [LaxBild, string, string])[],
+  prova: { namn: 'Hitta hem med näsan!', text: ['Ställ fram tre muggar med något som luktar, till exempel kaffe, apelsin och tvål. Lukta på en av dem och kom ihåg den.', 'Blunda medan någon annan flyttar runt muggarna. Hittar du tillbaka till din?'] },
+  vuxen: {
+    kort: 'Barnet är en lax på väg hem: simmar mot strömmen, vilar bakom stenar, följer lukten, hoppar i Jockfall och lägger sina ägg på hösten. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Byt spelare vid fallet.',
+    fragor: [
+      ['Hur hittar laxen hem till älven där den föddes?', 'Troligen med luktsinnet. Den dras starkt tillbaka till sin egen älv, ofta till samma sträcka.'],
+      ['Varför har människor byggt en trappa i ett vattenfall?', 'Fallet är nio meter högt. Trappan byggdes 1980 för att hjälpa lax och öring förbi. Där räknas också fiskarna med kamera.'],
+      ['Vad äter laxen på resan upp i älven?', 'Ingenting. Den har ätit sig stor i havet och lever på det den har sparat.'],
+    ] as const,
+    enkelt: 'Lukten syns som guld, och det gör den inte på riktigt. Fallet är delat i tre steg och trappan är mycket kortare än den riktiga, som är 103 meter. De flesta laxar tar trappan. En hona lägger omkring 10 000 ägg, i spelet syns 46.',
+    skola: SKOLA,
+    kallor: [
+      ['Länsstyrelsen Norrbotten: fiskräkning i Jockfall', 'https://www.lansstyrelsen.se/norrbotten/djur/fiske/fiskeutredning/fiskrakning.html'],
+      ['SLU Artdatabanken: lax', 'https://artfakta.se/taxa/100126'],
+      ['Havet.nu: laxen som hittar hem', 'https://www.havet.nu/havsutsikt/artikel/laxen-som-hittar-hem'],
+      ['Havs- och vattenmyndigheten: lax', 'https://www.havochvatten.se/arter-och-livsmiljoer/arter-och-naturtyper/lax.html'],
+    ] as const,
+  },
+};
+export const UPPSLAG = { ekorre: EKORRE, bjorn: BJORN, utter: UTTER, lax: LAX, rav: RAV, lammel: LAMMEL, orn: ORN };
 /** Orden med starttider, i samma takt som när djuret pratar. När rösten är inläst följer de den i stället. */
-export function rader(k: BjornBild | EkorrBild | UtterBild): [number, (readonly [number, string])[]] { const [T, ph] = (k in EORD ? EORD[k as EkorrBild] : k in UORD ? UORD[k as UtterBild] : ORD[k as BjornBild]) as readonly [number, readonly (readonly [number, string])[]]; if (T) return [T, [...ph]]; let t = .1; const u = ph.map(([, s]) => { const f = [t, s] as const; t += s.length * .066 + .55; return f; }); return [t, u]; }
+export function rader(k: BjornBild | EkorrBild | UtterBild | LaxBild): [number, (readonly [number, string])[]] { const [T, ph] = (k in EORD ? EORD[k as EkorrBild] : k in UORD ? UORD[k as UtterBild] : k in XORD ? XORD[k as LaxBild] : ORD[k as BjornBild]) as readonly [number, readonly (readonly [number, string])[]]; if (T) return [T, [...ph]]; let t = .1; const u = ph.map(([, s]) => { const f = [t, s] as const; t += s.length * .066 + .55; return f; }); return [t, u]; }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import './style.css';
 import './glas.css';
+import './bok.css';
 import { bild, varm, ritat } from './jamn';
 import { Resa } from './resa';
 import { dag, ready } from './start';
@@ -12,7 +13,7 @@ const AZ = THREE.MathUtils.degToRad(287), EL = THREE.MathUtils.degToRad(11.5), s
 async function main() {
   // ?rav eller #rav väljer fjällräven, ?orn eller #orn kungsörnen. Annars börjar dagen i gräset, som lämmel.
   const valt = (['rav', 'orn', 'lammel'] as Djur[]).find(d => q.has(d) || location.hash === '#' + d), v = await skapa(sun, test, test ? Number(q.get('dpr') ?? 1) : 0);
-  const hero = test ? q.has('start') : !valt && !['#ekorre', '#bjorn', '#utter', '#bjorn-bok', '#ekorre-bok', '#utter-bok'].includes(location.hash); document.body.classList.toggle('hero', hero);
+  const hero = test ? q.has('start') : !valt && !['#ekorre', '#bjorn', '#utter', '#lax', '#bjorn-bok', '#ekorre-bok', '#utter-bok', '#lax-bok'].includes(location.hash); document.body.classList.toggle('hero', hero);
   const resa = new Resa(v, test ? valt ?? 'orn' : valt ?? 'lammel'); await resa.oppna(test && !q.has('hela'));
   await varm(v.r, v.scene, v.camera, v.shared); await resa.forsta(hero);
   // de första bilderna ritas dolda bakom startbilden: grafikkortet hinner i kapp och kvaliteten ställer in sig innan örnen syns
@@ -20,7 +21,7 @@ async function main() {
   // först örnen och namnet, sedan kartan. Kommer man från en annan plats öppnas kartan direkt, och en djurlänk går rakt till menyn
   const bygg = () => { void resa.forbered(resa.meny.djur); };
   /* örnen ropar när den kommer, om man har rört skärmen. Annars ropar den när man trycker på Upptäck */ let ropat = false; const rop = (om = 0) => { if (ropat || test) return; ropat = true; v.sound.start(); setTimeout(() => v.sound.ornrop(), 150 + om); };
-  const klar = () => { if (hero && navigator.userActivation?.hasBeenActive) rop(700); const karta = resa.meny.karta; if (test ? q.has('karta') : !hero && !valt) { karta.visa(); const sida = /^#(bjorn|ekorre|utter)-bok$/.exec(location.hash)?.[1] as 'bjorn' | 'ekorre' | 'utter' | undefined; if (sida) { history.replaceState(null, '', `#${sida}`); resa.meny.bok.visa(sida); } } document.body.classList.add('klar'); ready(() => { rop(); karta.visa(); if (!test) setTimeout(bygg, 1700); }); if (hero) setTimeout(() => karta.bygg(), test ? 0 : 1500); performance.mark('forsta-bilden'); v.quality.vila(1.2); };
+  const klar = () => { if (hero && navigator.userActivation?.hasBeenActive) rop(700); const karta = resa.meny.karta; if (test ? q.has('karta') : !hero && !valt) { karta.visa(); const sida = /^#(bjorn|ekorre|utter|lax)-bok$/.exec(location.hash)?.[1] as 'bjorn' | 'ekorre' | 'utter' | 'lax' | undefined; if (sida) { history.replaceState(null, '', `#${sida}`); resa.meny.bok.visa(sida); } } document.body.classList.add('klar'); ready(() => { rop(); karta.visa(); if (!test) setTimeout(bygg, 1700); }); if (hero) setTimeout(() => karta.bygg(), test ? 0 : 1500); performance.mark('forsta-bilden'); v.quality.vila(1.2); };
   if (test) { klar(); if (!q.has('spela')) return; }
   if (!test) await dag();
   let last = 0; v.r.setAnimationLoop(now => { const raw = (now - last) / 1000; last = now; if (document.hidden || resa.meny.paused || resa.meny.tackt) return; if (raw < .5) v.quality.tick(raw); resa.bild(Math.min(raw, .05)); });

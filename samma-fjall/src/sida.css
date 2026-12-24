@@ -1,0 +1,42 @@
+/* Platserna med egen sida. Titeln och slutet är satta som ett uppslag i ett naturreportage: stort foto, platsen, en stor rubrik i nederkanten, och djuret fritt i bilden.
+   Under spelet syns bara det som behövs. Skivorna är genomskinliga utan oskärpa, eftersom bilden bakom rör sig hela tiden. */
+@font-face{font-family:Nunito;src:url(../public/nunito.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Rubrik;src:url(../public/rubrik.woff2) format('woff2');font-display:block}
+:root{--typ:Nunito,ui-rounded,system-ui,sans-serif;--rubrik:Rubrik,Georgia,serif;--fjader:cubic-bezier(.2,1.15,.3,1);--mjuk:cubic-bezier(.2,.8,.2,1);--kant:max(24px,env(safe-area-inset-left),4.4vw)}
+body{background-position:center;background-size:cover}
+
+/* titeln och slutet */
+#titel,#slut{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:0 var(--kant) max(6.5vh,calc(env(safe-area-inset-bottom) + 22px));color:#fffaf0;pointer-events:none}
+#titel::before,#slut::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0c1a1200 42%,#0c1a1299 74%,#0c1a12d9)}
+#slut::before{background:linear-gradient(#0c1a1200 24%,#0c1a1280 48%,#0c1a12b3 72%,#0c1a12e0)}#titel{transition:opacity .6s,visibility 0s .6s}.igang #titel{opacity:0;visibility:hidden}#titel[hidden],#slut[hidden]{display:none}
+#slut{opacity:0;transition:opacity 1.2s}#slut.syns{opacity:1}#slut.syns :is(button,a){pointer-events:auto}
+.ort{display:flex;align-items:center;gap:.6em;font-size:1rem;line-height:1.2;color:#ffd98a;text-shadow:0 0 2px #0c1a12b3,0 1px 9px #0c1a12}.ort::before{content:'';width:1.9em;height:2px;border-radius:2px;background:currentColor}
+#titel h1,#slut h2{margin:.16em 0 0 -.03em;font:400 clamp(62px,19vw,92px)/1 var(--rubrik);letter-spacing:-.025em;text-wrap:balance;text-shadow:0 2px 26px #0c1a1280}#slut h2{font-size:clamp(46px,13vw,68px);line-height:1.02;max-width:9em}
+#titel p:not(.ort){margin-top:.7em;max-width:19em;font-size:1.18rem;line-height:1.34;text-wrap:pretty;text-shadow:0 1px 10px #0c1a12b0}
+#spela,#igen,.gul{display:flex;align-items:center;justify-content:center;gap:10px;min-width:min(74vw,290px);min-height:66px;padding:8px 38px;border:0;border-radius:99px;font:inherit;font-size:1.45rem;color:#17311b;background:linear-gradient(#fffdf8,#ffefcf);box-shadow:inset 0 1px 0 #fff,0 10px 28px #0c1a1273;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s var(--fjader),opacity .5s}
+#spela{margin-top:26px;pointer-events:auto}#igen{margin-top:22px}#spela svg{width:24px;height:24px;margin-left:-6px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}body:not(.klar) #spela{opacity:0;visibility:hidden}
+.ljus{min-height:52px;padding:8px 28px;border:0;border-radius:99px;font:inherit;font-size:1.1rem;color:#fffaf0;background:linear-gradient(140deg,#ffffff33,#ffffff12 60%),#14210f59;box-shadow:inset 0 1px 0 #ffffff66,inset 0 0 0 1px #ffffff2b;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s var(--fjader)}#slut .ljus{margin-top:12px;min-width:min(74vw,290px)}
+#slut a{margin:10px 0 0 -8px;padding:8px;color:#fffaf0;font-size:.95rem;text-underline-offset:3px;text-shadow:0 1px 6px #0c1a12}
+:is(#spela,#igen,.gul,.ljus,.tillkarta,#ljud,.fynd):active{transform:scale(.965)}:is(.tillkarta,#ljud,.gul,.ljus,#spela,#igen,.fynd,#boet,#platsen):focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px #1f3f22}
+#titel>*,#slut.syns>*{animation:kliv 1s var(--mjuk) backwards}#titel>:nth-child(2),#slut>:nth-child(2){animation-delay:.09s}#titel>:nth-child(3),#slut>:nth-child(3){animation-delay:.2s}#slut>:nth-child(n+4){animation-delay:.32s}@keyframes kliv{from{opacity:0;translate:0 22px}}
+
+/* det man har hittat: små foton, och en tom plats för varje bild som är kvar */
+.fynd{display:flex;flex-wrap:wrap;align-items:center;gap:13px 10px;margin-top:20px;padding:0;border:0;background:none;color:#fffaf0;font:inherit;font-size:1.05rem;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s var(--fjader)}.fynd>span:first-child{flex:0 0 100%;display:flex;padding-left:2px}.fynd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.fynd i{position:relative;display:block;width:clamp(50px,14.4vw,74px);aspect-ratio:1/1.08;margin-right:-5px;border-radius:9px;background:#0c1a1273 center/cover;box-shadow:inset 0 0 0 2px #ffffff80}.fynd i.har{box-shadow:0 0 0 3px #fffdf6,0 8px 18px #0c1a1299}.fynd i:nth-child(odd){rotate:-3deg}.fynd i:nth-child(even){rotate:2.5deg;top:5px}#slut.syns .fynd i{animation:fram .55s calc(.45s + var(--n)*.09s) var(--fjader) backwards}.fynd i.ny::after{content:'';position:absolute;right:-6px;top:-6px;width:13px;height:13px;border-radius:50%;background:#ffc24a;box-shadow:0 0 0 2.5px #fffdf6}@keyframes fram{from{opacity:0;scale:.5;translate:0 26px}}
+
+/* medan man spelar */
+.tillkarta,#ljud{position:fixed;top:max(14px,env(safe-area-inset-top));width:48px;height:48px;padding:12px;border:0;border-radius:50%;color:#fff;cursor:pointer;background:linear-gradient(140deg,#ffffff38,#ffffff0d 60%),#14210f70;box-shadow:inset 0 1px 0 #ffffff70,inset 0 0 0 1px #ffffff2b,0 6px 20px #14210f40;-webkit-tap-highlight-color:transparent}:is(.tillkarta,#ljud) svg{width:100%;height:100%;display:block}
+#ljud{right:max(14px,env(safe-area-inset-right));visibility:hidden}.igang #ljud{visibility:visible}.tyst #ljud .pa,body:not(.tyst) #ljud .av{display:none}
+.tillkarta{z-index:3;left:max(14px,env(safe-area-inset-left));opacity:0;transition:opacity .4s}.klar .tillkarta{opacity:1}.igang .tillkarta{z-index:auto;left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 56px)}.natt .tillkarta{opacity:0;visibility:hidden}
+#hjalp{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 62px);width:max-content;max-width:min(84vw,15.4em);padding:12px 22px 13px;border-radius:24px;background:#fffaf0f2;box-shadow:0 8px 26px #14210f4d;color:#1f3f22;text-align:center;text-wrap:balance;font-size:1.18rem;line-height:1.24;opacity:0;transform:translate(-50%,-10px) scale(.96);transition:opacity .18s,transform .35s var(--fjader);pointer-events:none}#hjalp.syns{opacity:1;transform:translate(-50%,0)}@media(min-width:700px){#hjalp{max-width:32em}}
+:is(#boet,#hinkar,#fiskar){height:48px!important;border:0;border-radius:24px!important;background:#fffaf0f2!important;box-shadow:0 6px 20px #14210f40}:is(#platsen,#saken,#kraft){box-shadow:0 6px 20px #14210f4d}
+#pil svg{filter:drop-shadow(0 3px 8px #14210f73)}#pil circle{stroke:none}
+/* när slutet kommer är bilden fri från allt annat */
+body:has(#slut.syns) :is(#hjalp,#ljud,.tillkarta,#hinkar,#fiskar,#saken,#pil){opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+
+/* frågan innan man lämnar */
+#lamna{margin:auto;width:min(86vw,360px);padding:30px 26px 26px;border:0;border-radius:34px;background:linear-gradient(#fffdf8,#fff4e0);color:#1f3f22;text-align:center;box-shadow:0 30px 70px #0c1a128c}#lamna[open]{animation:kliv .45s var(--fjader)}#lamna::backdrop{background:#0c1a1299}#lamna h2{margin:0 0 22px;font:400 2.1rem/1.1 var(--rubrik);letter-spacing:-.015em}#lamna button{width:100%}#lamna .ljus{margin-top:12px;color:#1f3f22;background:#1f3f2214;box-shadow:none}
+
+@media(orientation:landscape){#titel::before,#slut::before{background:linear-gradient(76deg,#0c1a12d1,#0c1a1280 30%,#0c1a1200 56%)}#titel h1{font-size:clamp(64px,min(10.5vw,21vh),168px)}#slut h2{font-size:clamp(44px,min(6vw,12vh),96px);max-width:7em}#titel p:not(.ort){font-size:clamp(1.1rem,1.7vw,1.5rem);max-width:17em}:is(#spela,#slut .ljus,#igen){min-width:250px}.fynd i{width:clamp(48px,min(5.4vw,11vh),82px)}}
+@media(max-height:480px){#titel,#slut{padding-bottom:max(16px,env(safe-area-inset-bottom))}#titel p:not(.ort){margin-top:.4em;font-size:1.02rem}#spela,#igen{min-height:50px;margin-top:12px;font-size:1.2rem}#slut{flex-flow:row wrap;align-content:flex-end;align-items:center;justify-content:flex-start;gap:0 12px}#slut :is(.ort,h2,.fynd){flex:0 0 100%}#slut h2{font-size:38px;max-width:none}#slut .ljus{margin-top:12px;min-width:0}.fynd{margin-top:10px;gap:9px}.fynd i{width:44px}}
+@media(prefers-reduced-motion:reduce){#titel>*,#slut.syns>*,#slut.syns .fynd i,#lamna[open]{animation:none}}

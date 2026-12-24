@@ -109,6 +109,8 @@ Delen "För dig som är vuxen" bygger på raderna för varje djur ovan och nedan
 
 Ekorrens uppslag: samma ord som ekorren säger i spelet, källorna står under Ekorren. Att nötterna göms på många ställen för att alla inte ska försvinna är en gissning och sägs med "kanske".
 
+Vetenskapliga namn i boken, alla enligt SLU Artdatabanken (artfakta.se): fjällämmel *Lemmus lemmus*, fjällräv *Vulpes lagopus*, kungsörn *Aquila chrysaetos*, ekorre *Sciurus vulgaris*, brunbjörn *Ursus arctos*, utter *Lutra lutra*, lax *Salmo salar*. Breddgraderna är avrundade till en decimal: Helags 62,9, Ljungdalen 62,9, Sonfjället 62,3, Skuleskogen 63,1 och Jockfall 66,7 grader nord.
+
 ## Platsen
 
 | I spelet | Fakta | Källa |

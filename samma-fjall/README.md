@@ -52,6 +52,16 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 - Prova kartan i testläge: `?prov&hela&karta`, och öppningsbilden: `?prov&hela&start`.
 
 
+## Formspråket
+
+Som ett naturreportage för barn: stora bilder, platsen och breddgraden, en rubrik, och djuret fritt i bilden. Inget är lånat från någon tidning eller filmstudio.
+
+- Rubriker i Young Serif (`public/rubrik.woff2`, latinska tecken), all annan text i Nunito. Gult `#ffc24a` betyder nytt eller valt. Den ljusa runda knappen är alltid nästa steg
+- `src/glas.css` start, karta och menyer. `src/bok.css` naturboken. `src/sida.css` titel, slut, hjälptext och knappar på alla platser med egen sida
+- `src/kartknapp.ts`: slutrutan visar de bilder man har hittat, och `rum()` flyttar bilden så att texten inte täcker djuret
+- Kartans foto av platsen ligger bakom titeln medan djurets sida hämtas (tillägget `vy` i `vite.config.ts`)
+- Kartans linjer och havens namn ligger i `src/karta.ts`, räknade i samma projektion som `tools/baka_karta.py`
+
 ## Ekorren i Ljungdalen
 
 `ekorre.html` öppnas från kartan: en glänta, en ekorre, springa, klättra, hoppa, samla, bygga ett bo och klättra upp i toppen med utsikt mot fjället. Koden ligger i `src/skog/`.
@@ -105,4 +115,4 @@ En höstdag som brunbjörn på det riktiga Sonfjället. Dra för att gå, släpp
 - Hoppen: håll och släpp. Varje för kort försök gör nästa lättare, så ingen fastnar
 - Bygg för sig: `npx vite build -c vite.lax.config.ts --outDir <mapp>`
 - Granska: `lax.html?prov` ger `window.prov` i konsolen
-- Finns inte på kartan eller i naturboken än
+- Bokens bilder, kortet och kartbilden tas med `node tools/bok_lax.cjs <mapp>`
