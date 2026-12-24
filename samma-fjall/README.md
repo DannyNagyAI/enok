@@ -54,6 +54,7 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 `ekorre.html` är ett fristående prov, inte länkat från spelet: en glänta, en ekorre, springa, klättra, hoppa, samla, bygga ett bo och klättra upp i toppen med utsikt mot fjället. Koden ligger i `src/skog/`.
 
 - `skog.ts` träden, grenarna som gungar, marken och solens skuggkarta. Varje gren pekar mot ett annat träd
+- Två snabba tryck (eller mellanslag två gånger) är hopp ner på marken, `hoppaNer` i `spel.ts`. Knappen `#platsen` visar var boet ska vara. Nära boet, med något i munnen, blir den `Bygg här!` och ekorren tar sig dit själv (`tillBo`)
 - `spel.ts` styrningen, hoppet som siktar själv och kameran. `ekorre.ts` form, päls och rörelser
 - `bo.ts` boet i granen, de sex sakerna och vad man bär. `vag()` i `spel.ts` räknar ut vilka grenar som leder dit man är på väg
 - `topp.ts` granens topp: skogen runt om, fjället i diset och örnen som flyger förbi. Utsikten ligger i `skog-data/utsikt.webp` och bakas av `python3 tools/baka_utsikt.py` ur höjddatan i `data/`
