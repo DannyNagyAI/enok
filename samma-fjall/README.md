@@ -46,7 +46,7 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 
 ## Kartan och naturboken
 
-- **Kartan** (`src/karta.ts`) kommer efter öppningsbilden. Tre platser går att besöka: Helags (`index.html`), ekorrens skog i Ljungdalen (`ekorre.html`) och björnens Sonfjället (`bjorn.html`). Nålarna pekar på de riktiga platserna, uträknade med kartans projektion i `tools/baka_karta.py`. Resten ligger i dis tills det är byggt. `src/kartknapp.ts` är vägen tillbaka till kartan. Adresser med `#lammel`, `#rav` eller `#orn` går direkt till fjället.
+- **Kartan** (`src/karta.ts`) kommer efter öppningsbilden. Fyra platser går att besöka: Helags (`index.html`), ekorrens skog i Ljungdalen (`ekorre.html`) och björnens Sonfjället (`bjorn.html`). Nålarna pekar på de riktiga platserna, uträknade med kartans projektion i `tools/baka_karta.py`. Resten ligger i dis tills det är byggt. `src/kartknapp.ts` är vägen tillbaka till kartan. Adresser med `#lammel`, `#rav` eller `#orn` går direkt till fjället.
 - **Naturboken** (`src/bok.ts`) fylls när en replik har hörts till större delen. Den visas aldrig mitt i spelet. Allt sparas bara på den egna enheten (`localStorage`, nyckel `wilda-bok`) och töms under Om Wilda.
 - Prova kartan i testläge: `?prov&hela&karta`, och öppningsbilden: `?prov&hela&start`.
 
@@ -79,10 +79,12 @@ En höstdag som brunbjörn på det riktiga Sonfjället. Dra för att gå, släpp
 - `src/bjorn/ord.ts` det björnen säger. Rösten är inte inläst än, så orden visas med ett brummande till. Lägg ljudfiler med samma namn i `bjorn-rost/`
 - `src/bjorn/ide.ts` idet inuti: gången, kammaren, bädden och ljuset. Byggs lite i taget efter första hinken
 
-## Uttern (provbit)
+## Uttern
 
-`utter.html`: en snöig backe, en bäck genom en klyfta och ett hål i isen. Kana, dyk, känn fisken med morrhåren, ge syskonet den första och ta en själv. Koden ligger i `src/utter/`. Den är inte med i det vanliga bygget eller på kartan än.
+`utter.html`: en vintermorgon i Skuleskogen. Kana, bromsa genom att dra neråt, gå fritt, hitta det öppna vattnet, doftstenen och lyan, dyk efter fisk och ge syskonet den första. Koden ligger i `src/utter/`.
 
+- `platser.ts` stenen, lyan och platserna att hitta. `ord.ts` det uttern säger (ingen röst inläst än). `utter-data/oar.webp` skärgården, bakad av `tools/baka_oar.py`
+- `tools/bok_utter.cjs` tar bilderna till naturboken
 - `mark.ts` backen, bäcken, klyftan, havsisen och vaken, allt räknat fram. `trad.ts` granarna
 - `spel.ts` kanandet, hoppen, simningen, syskonet och kameran. `utter.ts` form, päls och rörelser
 - `under.ts` världen under isen och fiskarna. `sal.ts` gråsälen. `yr.ts` snörök, bubblor och spår

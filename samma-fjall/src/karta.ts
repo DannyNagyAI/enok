@@ -9,6 +9,7 @@ const PLATSER: Record<string, Plats> = {
   fjall: { namn: 'Helags', text: 'Var lämmel, räv och örn', at: [37.36, 42.5], nal: [-62, -66], bild: 'orn' },
   ekorre: { namn: 'Ljungdalen', text: 'Var en ekorre i skogen', at: [38.5, 43.45], nal: [74, -34], bild: 'ekorre', sida: 'ekorre.html', farg: '#8d8a62' },
   bjorn: { namn: 'Sonfjället', text: 'Var en björn om hösten', at: [40.91, 46.35], nal: [44, 66], bild: 'bjorn', sida: 'bjorn.html', farg: '#c99a82' },
+  utter: { namn: 'Skuleskogen', text: 'Var en utter på vintern', at: [57.77, 42.2], nal: [30, 62], bild: 'utter', sida: 'utter.html', farg: '#a9b6cf' },
   hav: { namn: 'Havet', text: 'Havet sover än', at: [62.2, 63.49], nal: [0, 0], ikon: '<path d="M3 8.500c2.300-2.200 4.200-2.200 6.300 0s4 2.200 6 0 3.700-2.200 5.700-.2M3 15c2.300-2.200 4.200-2.200 6.300 0s4 2.200 6 0 3.700-2.200 5.700-.2"/>' },
   natt: { namn: 'Natten', text: 'Natten sover än', at: [45.6, 74.8], nal: [0, 0], ikon: '<path d="M19.500 14.200A8 8 0 1 1 9.800 4.500a6.300 6.300 0 0 0 9.700 9.700zM17 4v3.400M15.300 5.700h3.400"/>' },
   ang: { namn: 'Ängen', text: 'Ängen sover än', at: [39.92, 84.3], nal: [0, 0], ikon: '<circle cx="12" cy="8.500" r="1.900"/><path d="M12 6.600c-2.200-4.300 2.200-4.300 0 0zM13.800 7.900c3.400-3.400 4.700.8 0 0zM13.100 10c4.700 1.200 1.200 3.900 0 0zM10.900 10c-1.200 3.900-4.700 1.200 0 0zM10.200 7.900c-4.700.8-3.400-3.400 0 0zM12 10.600V21M12 17.500c2.800 0 4.200-1 4.800-3"/>' },

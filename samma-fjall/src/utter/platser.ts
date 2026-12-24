@@ -1,0 +1,52 @@
+import * as THREE from 'three';
+import type { Shared } from '../data';
+import { mat, mix, slump, ss } from './ljus';
+import { back, fbm, mittX, SLUT } from './mark';
+
+/* Tre platser att stanna vid: öppet vatten i bäcken, stenen där uttrar lämnar bud till varandra, och lyan i strandkanten. */
+export type Plats = 'vatten' | 'sten' | 'lya';
+/** s, o: platsen på banan. r: hur nära man ska vara. h: skyltens höjd. ks, ko: där syskonet väntar */
+export type Stalle = { k: Plats; s: number; x: number; z: number; r: number; h: number; ks: number; ko: number };
+const LS = SLUT - 11, LO = -8.6; /** lyans mitt och riktningen ut genom öppningen */ export const LYA = { x: mittX(LS) + LO, z: -LS, y: 0, ax: .80, az: -.60, R: 2.9 };
+const ST = { s: 249, o: 4.1 }; export const STEN = { x: mittX(ST.s) + ST.o, z: -ST.s, r: .72 };
+const VS = 141.8, UT = LYA.R + .9;
+export const PLATSER: Stalle[] = [
+  { k: 'vatten', s: VS, x: mittX(VS) + back(VS), z: -VS, r: 1.7, h: .55, ks: VS + .4, ko: back(VS) + 1.05 },
+  { k: 'sten', s: ST.s, x: STEN.x, z: STEN.z, r: 2.1, h: 1.35, ks: ST.s + 1.1, ko: ST.o - .7 },
+  { k: 'lya', s: LS + UT * .6, x: LYA.x + LYA.ax * UT, z: LYA.z + LYA.az * UT, r: 1.5, h: 1.75, ks: LS + UT * .6 + .9, ko: LO + LYA.ax * UT + .9 },
+];
+/** Det man inte kan gå igenom. */
+export const HINDER = [{ x: STEN.x, z: STEN.z, r: STEN.r }, { x: LYA.x, z: LYA.z, r: LYA.R - .05 }];
+
+export class Platser {
+  mesh: THREE.Mesh;
+  constructor(uni: Shared, mark: (x: number, z: number) => number) {
+    const P: number[] = [], N: number[] = [], K: number[] = [], I: number[] = [], r = slump(21); LYA.y = mark(LYA.x, LYA.z);
+    const del = (ps: number[][], ix: number[], kind: number, topp: number) => { const g = new THREE.BufferGeometry(), b = P.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(ps.flat(), 3)); g.setIndex(ix); g.computeVertexNormals(); const n = g.getAttribute('normal'); ps.forEach((p, i) => { P.push(...p); N.push(n.getX(i), n.getY(i), n.getZ(i)); K.push(kind, p[1] - topp); }); for (const i of ix) I.push(b + i); };
+    /* ett block: en kula med plana ytor och brus */ const block = (x: number, y: number, z: number, rx: number, ry: number, rz: number, fro: number, kind = 0, n = 26) => { const ps: number[][] = [], ix: number[] = [], pl = Array.from({ length: 7 }, () => { const a = r() * 6.283, h = r() * 1.5 - .35, c = Math.sqrt(Math.max(.05, 1 - Math.min(1, h * h))); return [Math.cos(a) * c, h, Math.sin(a) * c, .72 + r() * .2]; }); for (let j = 0; j <= n / 2; j++) for (let i = 0; i <= n; i++) { const a = i % n / n * 6.28319, b = j / (n / 2) * Math.PI, d = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)]; let k = 1; if (!kind) { for (const q of pl) { const t = d[0] * q[0] + d[1] * q[1] + d[2] * q[2]; if (t > .05) k = Math.min(k, q[3] / t); } k *= .9 + .2 * fbm(d[0] * 2.4 + fro + d[1], d[2] * 2.4 + d[1] * 2); } ps.push([x + d[0] * rx * k, y + d[1] * ry * k, z + d[2] * rz * k]); } for (let j = 0; j < n / 2; j++) for (let i = 0; i < n; i++) { const q = j * (n + 1) + i; ix.push(q, q + 1, q + n + 1, q + 1, q + n + 2, q + n + 1); } del(ps, ix, kind, y + ry); };
+    const hogar: number[][] = [];
+    // stenen, med uttrarnas små högar längst upp
+    const sy = mark(STEN.x, STEN.z); block(STEN.x, sy + .22, STEN.z, .82, .80, .74, 3); block(STEN.x + .95, sy + .02, STEN.z - .5, .48, .36, .42, 9); block(STEN.x + .5, sy, STEN.z + .85, .34, .26, .36, 14);
+    /* den ritade ytan rakt uppåt vid en punkt på stenen */ const yta = (x: number, z: number) => { let bast = -1e9; for (let i = 0; i < I.length; i += 3) { const [p, q, w] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], ax = P[p], az = P[p + 2], d = (P[q] - ax) * (P[w + 2] - az) - (P[w] - ax) * (P[q + 2] - az); if (Math.abs(d) < 1e-9) continue; const u = ((x - ax) * (P[w + 2] - az) - (P[w] - ax) * (z - az)) / d, v = ((P[q] - ax) * (z - az) - (x - ax) * (P[q + 2] - az)) / d; if (u >= 0 && v >= 0 && u + v <= 1) bast = Math.max(bast, P[p + 1] + u * (P[q + 1] - P[p + 1]) + v * (P[w + 1] - P[p + 1])); } return bast; }; this.topp = yta(STEN.x, STEN.z); for (const [a, b, c, q] of [[-.06, .02, .05, .045], [.03, -.03, .055, .04], [.10, .05, .04, .034], [-.01, .10, .035, .03], [-.13, -.05, .032, .028]]) hogar.push([STEN.x + a, yta(STEN.x + a, STEN.z + b) + q * .35, STEN.z + b, c, q]); for (const [x, y, z, c, q] of hogar) block(x, y, z, c, q, c * .8, 1, 3, 10);
+    // lyan: en håla under ett stort block. Skalet går från öppningens kant runt till baksidan, utanpå och inuti
+    const L = LYA, ux = -L.az, uz = L.ax, cy = L.y + .30, A = 40, B = 20, skal = (R: number, t0: number, sq: number, br: number) => { const ps: number[][] = []; for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const t = mix(t0, Math.PI, j / B), f = i % A / A * 6.28319, cf = Math.cos(f), sf = Math.sin(f), n = 1 + br * (fbm(cf * 1.9 + t * 1.6 + 5, sf * 1.9 + t) - .5) * mix(.45, 1, ss(0, .2, j / B)) + br * .35 * (fbm(cf * 6 + t * 5, sf * 6 + t * 4) - .5), e = Math.cos(t) * R * n, q = Math.sin(t) * R * n; ps.push([L.x + L.ax * e + ux * q * cf, cy + q * sf * sq, L.z + L.az * e + uz * q * cf]); } return ps; };
+    const yt = skal(L.R, .37, .80, .55), inn = skal(1.95, .56, .80, .22), nat = (v: boolean) => { const ix: number[] = []; for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const q = j * (A + 1) + i; if (v) ix.push(q, q + A + 1, q + 1, q + 1, q + A + 1, q + A + 2); else ix.push(q, q + 1, q + A + 1, q + 1, q + A + 2, q + A + 1); } return ix; }; del(yt, nat(true), 0, cy + L.R * .8); del(inn, nat(false), 1, cy);
+    { const ps: number[][] = [], ix: number[] = []; for (let i = 0; i <= A; i++) { ps.push(yt[i], inn[i].map((v, k) => mix(yt[i][k], v, .5)), inn[i]); } for (let i = 0; i < A; i++) for (const k of [0, 1]) { const q = i * 3 + k; ix.push(q, q + 3, q + 1, q + 1, q + 3, q + 4); } del(ps, ix, 1, cy); }
+    /* bädden av torrt gräs */ { const ps: number[][] = [], ix: number[] = [], C = 30, D = 9; for (let j = 0; j <= D; j++) for (let i = 0; i <= C; i++) { const a = i % C / C * 6.28319, q = j / D * 2.0, x = L.x + Math.cos(a) * q, z = L.z + Math.sin(a) * q; ps.push([x, mark(x, z) + .05 + .10 * ss(.5, 1.7, q) + (fbm(x * 5, z * 5) - .5) * .06, z]); } for (let j = 0; j < D; j++) for (let i = 0; i < C; i++) { const q = j * (C + 1) + i; ix.push(q, q + 1, q + C + 1, q + 1, q + C + 2, q + C + 1); } del(ps, ix, 2, 0); }
+    /* lösa strån i bädden, och istappar i öppningens överkant */ { const ps: number[][] = [], ix: number[] = []; for (let i = 0; i < 1500; i++) { const a = r() * 6.283, q = Math.sqrt(r()) * 1.75, x = L.x + Math.cos(a) * q, z = L.z + Math.sin(a) * q, y = mark(x, z) + .055 + .10 * ss(.5, 1.7, q), v = a + 1.57 + (r() - .5) * 1.7, l = .10 + r() * .20, w = .004 + r() * .005, k = ps.length, dx = Math.cos(v), dz = Math.sin(v), up = .02 + r() * r() * .11; ps.push([x - dz * w, y, z + dx * w], [x + dz * w, y, z - dx * w], [x + dx * l, y + up, z + dz * l]); ix.push(k, k + 1, k + 2); } del(ps, ix, 2, 0); }
+    { const ps: number[][] = [], ix: number[] = []; for (let i = 2; i < A / 2 - 1; i++) for (let h = 0; h < 2; h++) { const m = r(), o = yt[i], l = (.06 + r() * r() * .34) * Math.sin(i / A * 6.283), w = .012 + l * .05, k = ps.length, x = mix(o[0], yt[i + 1][0], m), y = mix(o[1], yt[i + 1][1], m) + .03, z = mix(o[2], yt[i + 1][2], m); for (let q = 0; q < 5; q++) ps.push([x + Math.cos(q * 1.2566) * w, y, z + Math.sin(q * 1.2566) * w]); ps.push([x, y - l, z]); for (let q = 0; q < 5; q++) ix.push(k + q, k + (q + 1) % 5, k + 5); } del(ps, ix, 4, 0); }
+    // block runt omkring, så att lyan hör hemma i stranden
+    for (const [a, b, q, h] of [[-2.6, 1.6, 1.5, 1.2], [-3.4, -1.0, 1.1, .8], [.7, 3.2, .9, .62], [-1.0, -3.2, .85, .55], [1.9, -3.0, .5, .32], [-4.6, .9, .8, .5]]) { const x = L.x + a, z = L.z + b; block(x, mark(x, z) + h * .15, z, q, h, q * .85, a * 3 + 20); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(K, 2)); g.setIndex(I);
+    const m = mat({ ...uni, uLya: { value: new THREE.Vector3(L.x + L.ax * 2.6, cy + .4, L.z + L.az * 2.6) } }, 'attribute vec2 aK; varying vec3 vW, vN; varying vec2 vK; void main(){ vW = position; vN = normal; vK = aK; gl_Position = projectionMatrix*viewMatrix*vec4(position,1.); }', /* glsl */ `uniform vec3 uLya; varying vec3 vW, vN; varying vec2 vK;
+      void main(){ vec3 f = normalize(cross(dFdx(vW),dFdy(vW))); if (dot(f,vW-uCam) > 0.) f = -f; vec3 n = normalize(vN); if (dot(n,f) < 0.) n = -n; vec3 bl = abs(n); float upp = n.y; vec2 q = bl.y > .6 ? vW.xz : bl.x > bl.z ? vW.zy : vW.xy; vec3 t = texture2D(tNoise,q*.11).rgb, e = texture2D(tNoise,q*.55).rgb, s = texture2D(tNoise,q*2.1).rgb;
+        if (vK.x > 3.5) { vec3 v = normalize(vW-uCam); vec3 c = vec3(.42,.56,.66)*amb(1.)*1.7+SOLC*(.16+.8*pow(max(dot(v,uSun),0.),5.)); gl_FragColor = vec4(finish(dis(c,vW)),1.); return; }
+        if (vK.x > 2.5) { gl_FragColor = vec4(finish(dis(vec3(.045,.040,.026)*(.6+.8*s.r)*(SOLC*max(dot(n,uSun),0.)+amb(1.)*1.4),vW)),1.); return; }
+        n = normalize(n+(e-.5)*.55+(s-.5)*.25); vec3 a = mix(vec3(.37,.245,.205),vec3(.25,.225,.22),smoothstep(.35,.65,t.g))*(.60+.62*e.g)*(.78+.44*s.r); a = mix(a, vec3(.30,.31,.27), smoothstep(.60,.72,s.b)*.6);
+        if (vK.x > .5) { /* inne i lyan: ljuset kommer in genom öppningen */ vec3 l = uLya-vW; float d = length(l); l /= d; float w = max(dot(n,l)*.75+.25,0.)/(1.+d*d*.16); if (vK.x > 1.5) { float g1 = texture2D(tNoise,vec2(vW.x*7.1+vW.z*3.6,vW.z*2.2-vW.x)).r, g2 = texture2D(tNoise,vec2(vW.x*2.5,vW.z*8.3+vW.x*3.)).g; a = mix(vec3(.17,.115,.055),vec3(.46,.35,.185),smoothstep(.40,.72,max(g1,g2)))*(.65+.5*t.g); }
+          w *= mix(.55,1.,smoothstep(2.2,1.2,distance(vW,uLya)))*mix(1.,.62,smoothstep(1.2,.3,d)); vec3 c = a*(vec3(1.9,1.25,.80)*w*1.35+vec3(.115,.120,.17)); gl_FragColor = vec4(finish(c),1.); return; }
+        float L = ljusl(vW.xz+uSun.xz*.35); L = mix(L,1.,.35); vec3 c = a*(SOLC*L*max(dot(n,uSun)*.85+.15,0.)+amb(.5+.5*n.y)*1.2); float topp = length(vW-vec3(${STEN.x.toFixed(3)},${this.topp.toFixed(3)},${STEN.z.toFixed(3)})); float sn = smoothstep(.52,.74,mix(upp,f.y,.3)+(e.g-.5)*.35+smoothstep(-1.2,0.,vK.y)*.10)*smoothstep(.22,.32,topp+(s.g-.5)*.12); c = mix(c, sno(n,vW,L,.7), sn); gl_FragColor = vec4(finish(dis(c,vW)),1.); }`, { side: THREE.DoubleSide });
+    this.mesh = new THREE.Mesh(g, m); this.mesh.renderOrder = 1;
+  }
+  private topp = 0;
+}

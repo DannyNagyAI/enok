@@ -198,9 +198,9 @@ Källor: [N] [Naturhistoriska riksmuseet, brunbjörn](https://www.nrm.se/fakta-o
 Förenklingar: dofterna syns som färgade stråk för att vi människor ska förstå dem. Att gnuggandet är en hälsning är björnens egen gissning i spelet ("kanske"), källan säger att det kan vara en markering. En hel höst ryms i några minuter, björnen blir rund efter en dag, bären är större än i verkligheten och första snön kommer fort. Tall och lavmark finns på Sonfjället men inte i provbiten än. Toppen är 1 275 m i spelet, mot 1 278 m i verkligheten.
 
 
-## Uttern (provbiten `utter.html`)
+## Uttern (`utter.html`)
 
-Källor: [N] [Naturhistoriska riksmuseet, utter](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/rovdjur/utter), [S] [Skansen, utter](https://www.skansen.se/se-och-gora/djurpark/djuren/utter/), [R] [Rivers of LIFE, Snön berättar om utterns liv](https://www.riversoflife.se/snon-berattar-om-utterns-liv/), [W] [Världsnaturfondens magasin, Uttern är tillbaka](https://www.wwf.se/magasin/alla-magasin/nr-4-2026/uttern-ar-tillbaka/), [K] [Sveriges nationalparker, djurliv i Skuleskogen](https://www.sverigesnationalparker.se/upptack-nationalparkerna/skuleskogens-nationalpark/fakta-om-parken/djurliv)
+Källor: [V] [Världsnaturfonden, utter](https://www.wwf.se/djur/arter/utter/), [A] [SLU Artdatabanken, utter](https://artfakta.se/taxa/100077), [N] [Naturhistoriska riksmuseet, utter](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/rovdjur/utter), [S] [Skansen, utter](https://www.skansen.se/se-och-gora/djurpark/djuren/utter/), [R] [Rivers of LIFE, Snön berättar om utterns liv](https://www.riversoflife.se/snon-berattar-om-utterns-liv/), [W] [Världsnaturfondens magasin, Uttern är tillbaka](https://www.wwf.se/magasin/alla-magasin/nr-4-2026/uttern-ar-tillbaka/), [K] [Sveriges nationalparker, djurliv i Skuleskogen](https://www.sverigesnationalparker.se/upptack-nationalparkerna/skuleskogens-nationalpark/fakta-om-parken/djurliv)
 
 | I spelet | Källa |
 |---|---|
@@ -210,12 +210,20 @@ Källor: [N] [Naturhistoriska riksmuseet, utter](https://www.nrm.se/fakta-om-nat
 | Lång smidig kropp, korta ben, stark svans, brun med ljusare strupe | [N] |
 | Den äter mest fisk | [N] |
 | Den tar upp fisken på land för att äta | [S]: oftast |
-| Morrhåren känner var fisken är | [W], läst i ett sökresultat |
+| Morrhåren känner var fisken är | [W] |
 | Den visslar | [S]: oftast tyst, men visslar vid parning och med ungar |
 | Två syskon tillsammans | [N]: ungarna följer sin mamma upp till ett år |
+| "På vintern behöver jag vatten som inte har frusit. Annars får jag ingen mat." | [V]: på vintern är uttern beroende av öppet vatten, som strömmande vattendrag och kuster, för att få tag i mat |
+| "Här bajsar vi, högst upp på stenen!" | [V]: spillningen läggs på synliga platser, gärna överst på stenar och tuvor nära vatten |
+| "Lukten berättar för andra uttrar vem som bor här" | [V], [A]: doften ger andra uttrar information, till exempel om kön och om uttern är där |
+| Lyan är en håla i strandkanten | [S]: lyan ligger i naturliga håligheter i strandkanten, ofta med ingång under vattnet. Ingången på land i spelet är en förenkling |
+| "När jag dyker stänger jag öronen och näsan" | [N], [V], [W] |
+| "Den tjocka pälsen håller mig varm" | [N], [V]: underullen värmer och täckhåren håller vattnet ute |
+| "Med morrhåren känner jag var fisken är" | [W]: känner fisken med morrhår och känselhår på frambenen |
+| "Förr var vi uttrar nästan borta från Sverige. Nu blir vi fler igen!" | [W]: omkring 500 på 1980-talet. [V]: omkring 4 000 vuxna i dag, fridlyst sedan 1968 |
 | Det finns utter i Skuleskogen, och gråsäl utanför | [K]: utterspår på vintern, gråsäl vanlig |
 | Låg morgonsol över havet | havet ligger åt öster |
 
-Förenklingar: backen, bäcken och klyftan är påhittade och formade för hand. De liknar Skuleskogen men är inte byggda av kartdata. Forskare har länge kallat kanandet för lek, men det kan också vara ett sätt att markera med doft [S]. Volten i luften är lek i spelet, ingen källa beskriver den. Att syskonet får den första fisken är vår berättelse. Andetaget räcker i 48 sekunder i spelet, det är ingen uppgift om riktiga uttrar. Morrhårens känsla syns som ljusa spår i vattnet för att vi människor ska förstå den.
+Förenklingar: backen, bäcken och klyftan är påhittade och formade för hand. De liknar Skuleskogen men är inte byggda av kartdata. Skärgården utanför är däremot riktiga höjddata. Forskare har länge kallat kanandet för lek, men det kan också vara ett sätt att markera med doft [S]. Volten i luften är lek i spelet, ingen källa beskriver den. Att syskonet får den första fisken är vår berättelse. Andetaget räcker i 48 sekunder i spelet, det är ingen uppgift om riktiga uttrar. Morrhårens känsla syns som ljusa spår i vattnet för att vi människor ska förstå den.
 
 Att berätta senare: uttern minskade kraftigt, troligen av miljögifter och främst PCB, och ökar nu igen. I dag är trafiken ett stort problem [N].

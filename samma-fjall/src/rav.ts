@@ -13,8 +13,8 @@ const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 -
 const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* ben: 0 kors, 1 rygg, 2 bringa, 3 hals, 4 huvud, 5 käke, 6-7 öron, 8-10 vänster fram, 11-13 höger fram, 14-17 vänster bak, 18-21 höger bak, 22-26 svans */
-export const BONES = 27, HEAD: V3 = [0, .342, -.262], NECK: V3 = [0, .262, -.160], TAIL: V3 = [0, .262, .190], TSEG = .070;
-const EAR: V3 = [.0270, .030, .008], JAW: V3 = [0, -.014, -.012];
+export const BONES = 27, HEAD: V3 = [0, .342, -.262], NECK: V3 = [0, .262, -.160], TAIL: V3 = [0, .262, .190], TSEG = .080;
+const EAR: V3 = [.0235, .029, .008], JAW: V3 = [0, -.014, -.012];
 const F: V3[] = [[.046, .228, -.140], [.052, .148, -.100], [.048, .058, -.142], [.048, .014, -.150]];
 const H: V3[] = [[.044, .238, .140], [.058, .158, .096], [.050, .086, .204], [.050, .016, .176]];
 
@@ -31,11 +31,11 @@ for (const [s, f, h] of [[-1, 8, 14], [1, 11, 18]]) {
 }
 const h = (x: number, y: number, z: number): V3 => [HEAD[0] + x, HEAD[1] + y, HEAD[2] + z];
 const SKULL: Cone[] = [
-  [h(0, .004, .012), h(0, .006, -.012), .041, .039, 4, .02], [h(0, -.006, -.026), h(0, -.0135, -.078), .0215, .0100, 4, .014], [h(0, -.010, .02), h(0, -.030, .045), .036, .036, 4, .02],
+  [h(0, .004, .012), h(0, .005, -.012), .039, .036, 4, .02], [h(0, -.005, -.024), h(0, -.0135, -.086), .0215, .0082, 4, .018], [h(0, -.010, .02), h(0, -.030, .045), .036, .036, 4, .02],
   [h(-.020, -.010, -.002), h(-.026, -.012, .014), .0245, .026, 4, .016], [h(.020, -.010, -.002), h(.026, -.012, .014), .0245, .026, 4, .016],
   [h(-.013, .017, -.022), h(-.016, .018, -.012), .014, .016, 4, .012], [h(.013, .017, -.022), h(.016, .018, -.012), .014, .016, 4, .012],
 ];
-const TAILS: Cone[] = Array.from({ length: 5 }, (_, i): Cone => { const r = [.017, .024, .028, .026, .018, .008]; return [[0, TAIL[1], TAIL[2] + i * TSEG], [0, TAIL[1], TAIL[2] + (i + 1) * TSEG], r[i], r[i + 1], 22 + i, .02]; });
+const TAILS: Cone[] = Array.from({ length: 5 }, (_, i): Cone => { const r = [.018, .029, .035, .033, .024, .009]; return [[0, TAIL[1], TAIL[2] + i * TSEG], [0, TAIL[1], TAIL[2] + (i + 1) * TSEG], r[i], r[i + 1], 22 + i, .02]; });
 
 const cone = (c: Cone, x: number, y: number, z: number) => {
   const [a, b, r0, r1] = c, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2];
@@ -97,25 +97,25 @@ export function* form(): Steg<NonNullable<typeof made>> {
   });
   yield* B.skin(SKULL, .0046, (p, n) => {
     const x = p[0], y = p[1] - HEAD[1], z = p[2] - HEAD[2], ax = Math.abs(x), muz = ss(-.028, -.050, z), s = speck([p[0] * 2, p[1] * 2, p[2] * 2]);
-    let c = mix3(BACK, SAND, .25 + .2 * s); const low = ss(.004, -.013, y - ax * .10 + s * .003); c = mix3(c, CREAM, low * .92); c = mix3(c, SAND, ss(.022, .036, ax) * ss(-.02, .012, z) * (1 - low) * .55);
-    c = mix3(c, CREAM, muz * ss(-.002, -.010, y) * .8); c = mix3(c, mix3(BACK, DARK, .5), muz * ss(.55, .9, n[1]) * .75);
-    const eye = Math.hypot(ax - .0225, (y - .0045) * 1.15, z + .036); c = mix3(c, DARK, ss(.0178, .0118, eye) * .92); /* mörk strimma från ögat mot nosen */ c = mix3(c, mix3(BACK, DARK, .6), ss(.0075, .002, Math.abs(y + .0015 + (z + .036) * -.16)) * ss(-.030, -.040, z) * ss(-.062, -.050, z) * ss(.004, .010, ax) * .55); c = mix3(c, CREAM, ss(.007, .0, Math.hypot(ax - .0165, y - .0185, z + .034)) * .6);
-    let len = mix(.0080, .0018, ss(-.014, -.040, z)); len = mix(len, .0145, ss(.018, .034, ax) * ss(-.018, .012, z) * ss(.014, -.010, y)); len = mix(len, .020, ss(.018, .040, z)); len *= ss(.0098, .0135, eye) * .95 + .05;
+    let c = mix3(BACK, SAND, .78 + .2 * s); /* ljusa kinder som går upp i en spets under örat, och vit nossida: rävens mask */ const low = ss(.006, -.009, y - ss(.020, .040, ax) * .012 + s * .002); c = mix3(c, CREAM, low * .92); c = mix3(c, SAND, ss(.022, .036, ax) * ss(-.02, .012, z) * (1 - low) * .55);
+    c = mix3(c, CREAM, muz * ss(.003, -.006, y) * .92); c = mix3(c, mix3(BACK, DARK, .5), muz * ss(.72, .97, n[1]) * .55);
+    const eye = Math.hypot(ax - .0225, (y - .0045) * 1.15, z + .036); c = mix3(c, DARK, ss(.0142, .0112, eye) * .85); /* mörk strimma från ögat mot nosen */ c = mix3(c, mix3(BACK, DARK, .6), ss(.0075, .002, Math.abs(y + .0015 + (z + .036) * -.16)) * ss(-.030, -.040, z) * ss(-.062, -.050, z) * ss(.004, .010, ax) * .55); c = mix3(c, CREAM, ss(.010, .002, Math.hypot(ax - .0165, y - .0190, z + .034)) * .75);
+    let len = mix(.0080, .0018, ss(-.014, -.040, z)); len = mix(len, .0200, ss(.018, .034, ax) * ss(-.018, .012, z) * ss(.014, -.010, y)); len = mix(len, .020, ss(.018, .040, z)); len *= ss(.0098, .0135, eye) * .95 + .05;
     return { c, len, d: [Math.sign(x) * .35 * ss(.006, .02, ax), -.25, 1] };
   });
-  yield* B.skin(TAILS, .0105, (p, n) => { const t = (p[2] - TAIL[2]) / (TSEG * 5), s = speck(p); return { c: mix3(mix3(CREAM, SAND, .25), BACK, ss(-.45, .25, n[1] + s * .2)), len: .020 + .030 * ss(0, .28, t) * ss(1.15, .75, t), d: [0, -.12, 1] }; });
+  yield* B.skin(TAILS, .0105, (p, n) => { const t = (p[2] - TAIL[2]) / (TSEG * 5), s = speck(p); return { c: mix3(mix3(CREAM, SAND, .25), BACK, ss(-.45, .25, n[1] + s * .2)), len: .020 + .038 * ss(0, .28, t) * ss(1.15, .75, t), d: [0, -.12, 1] }; });
   for (const s of [-1, 1]) {
     // öron: korta och rundade
-    const o = h(EAR[0] * s, EAR[1], EAR[2]), up = new THREE.Vector3(s * .30, 1, .08).normalize(), rt = new THREE.Vector3(1, 0, .28 * s).normalize(), fw = up.clone().cross(rt).normalize(); if (fw.z > 0) fw.negate();
+    const o = h(EAR[0] * s, EAR[1], EAR[2]), up = new THREE.Vector3(s * .20, 1, .06).normalize(), rt = new THREE.Vector3(1, 0, .28 * s).normalize(), fw = up.clone().cross(rt).normalize(); if (fw.z > 0) fw.negate();
     for (const back of [0, 1]) B.grid(9, 10, (u, v) => {
-      const q = v * 2 - 1, w = .0245 * Math.pow(Math.max(0, 1 - Math.pow(u, 2.3)), .5) * (1 + .15 * (1 - u)), cup = -.0115 * (1 - q * q) * (1 - u * .45) - back * .0040 * (1 - q * q) * (1 - u * u), a = new THREE.Vector3(...o).addScaledVector(up, u * .041 - .008).addScaledVector(rt, q * w).addScaledVector(fw, cup), n = fw.clone().multiplyScalar(back ? -1 : 1).addScaledVector(rt, (back ? 1 : -1) * q * .8).normalize();
-      return B.vert([a.x, a.y, a.z], [n.x, n.y, n.z], back ? mix3(BACK, DARK, .1 + .35 * u) : mix3([.200, .125, .095], mix3(SAND, CREAM, .6), ss(.72, 1, Math.max(Math.abs(q), u * .9))), [s < 0 ? 6 : 7], [1], back ? .0062 : mix(.0085, .003, ss(.3, .9, Math.abs(q) < .4 ? .9 : .2)), [up.x, up.y, up.z]);
+      const q = v * 2 - 1, w = .0255 * Math.pow(Math.max(0, 1 - Math.pow(u, 1.55)), .72), cup = -.0115 * (1 - q * q) * (1 - u * .45) - back * .0040 * (1 - q * q) * (1 - u * u), a = new THREE.Vector3(...o).addScaledVector(up, u * .061 - .008).addScaledVector(rt, q * w).addScaledVector(fw, cup), n = fw.clone().multiplyScalar(back ? -1 : 1).addScaledVector(rt, (back ? 1 : -1) * q * .8).normalize();
+      return B.vert([a.x, a.y, a.z], [n.x, n.y, n.z], back ? mix3(mix3(BACK, SAND, .35), DARK, .45 * u * u) : mix3([.200, .125, .095], mix3(SAND, CREAM, .6), ss(.72, 1, Math.max(Math.abs(q), u * .9))), [s < 0 ? 6 : 7], [1], back ? .0062 : mix(.0085, .003, ss(.3, .9, Math.abs(q) < .4 ? .9 : .2)), [up.x, up.y, up.z]);
     }, true);
     // öga: bärnstensbrunt, runt
-    const e = h(.0228 * s, .0050, -.0325), f = new THREE.Vector3(s * .60, .10, -.80).normalize(), er = new THREE.Vector3(0, 1, 0).cross(f).normalize(), eu = f.clone().cross(er);
-    B.grid(18, 8, (u, v) => { const a = u * 6.2832, b = v * 1.45, n = f.clone().multiplyScalar(Math.cos(b)).addScaledVector(er, Math.sin(b) * Math.cos(a)).addScaledVector(eu, Math.sin(b) * Math.sin(a)); return B.vert([e[0] + n.x * .0105, e[1] + n.y * .0105, e[2] + n.z * .0105], [n.x, n.y, n.z], [.105, .046, .015], [4], [1], 0, [Math.sin(b) * Math.cos(a), Math.sin(b) * Math.sin(a), 0], 1); }, false);
+    const e = h(.0228 * s, .0050, -.0325), f = new THREE.Vector3(s * .60, .10, -.80).normalize(), er = new THREE.Vector3(0, 1, 0).cross(f).normalize(), eu = f.clone().cross(er); { const l = -s * .30; /* yttre ögonvrån upp */ er.applyAxisAngle(f, l); eu.applyAxisAngle(f, l); }
+    B.grid(18, 8, (u, v) => { const a = u * 6.2832, b = v * 1.45, n = f.clone().multiplyScalar(Math.cos(b)).addScaledVector(er, Math.sin(b) * Math.cos(a)).addScaledVector(eu, Math.sin(b) * Math.sin(a)); return B.vert([e[0] + n.x * .0105, e[1] + n.y * .0105, e[2] + n.z * .0105], [n.x, n.y, n.z], [.135, .062, .018], [4], [1], 0, [Math.sin(b) * Math.cos(a), Math.sin(b) * Math.sin(a), 0], 1); }, false);
   }
-  B.ball(h(0, -.0095, -.0880), [.0066, .0054, .0058], n => n[1] > .2 ? [.030, .026, .028] : [.014, .012, .013], 4, 0, 2);
+  B.ball(h(0, -.0098, -.0945), [.0066, .0054, .0058], n => n[1] > .2 ? [.030, .026, .028] : [.014, .012, .013], 4, 0, 2);
   B.ball(h(0, -.0210, -.050), [.0090, .0050, .0280], () => [.10, .022, .022], 4, 0, 2);
   B.ball(h(0, -.0258, -.043), [.0105, .0056, .0300], n => mix3(CREAM, SAND, ss(-.2, .8, n[1]) * .5), 5, .0022);
   B.ball(h(0, -.0220, -.047), [.0062, .0027, .0240], () => [.46, .15, .14], 5, 0, 2);
@@ -124,7 +124,7 @@ export function* form(): Steg<NonNullable<typeof made>> {
 
 const SKIN = /* glsl */ `attribute vec3 aC, aD; attribute vec4 aB, aW; attribute float aL, aK; uniform mat4 uB[${BONES}]; uniform float uLit, uInne; uniform vec4 uCoat; varying vec3 vC, vO;
   vec3 coat(vec3 c){ float l = dot(c,vec3(.35,.5,.15)); vec3 k = mix(vec3(l)*vec3(1.05,.97,.92)*.85, c, 1.-uCoat.x); return mix(k, mix(vec3(.24,.055,.010),vec3(.30,.25,.205),smoothstep(.13,.19,l)), uCoat.y*.999); }
-  /* rödräven: svarta strumpor och öronbaksidor, vit svansspets */ vec3 rod(vec3 c, vec3 p){ if (uCoat.y < .5) return c; c = mix(c, vec3(.026,.018,.016), max(smoothstep(.165,.105,p.y)*step(p.z,.24), smoothstep(.376,.400,p.y)*.9*step(dot(c,vec3(1.)),.42))); return mix(c, vec3(.36,.32,.28), smoothstep(.455,.495,p.z)); }
+  /* rödräven: svarta strumpor och öronbaksidor, vit svansspets */ vec3 rod(vec3 c, vec3 p){ if (uCoat.y < .5) return c; c = mix(c, vec3(.026,.018,.016), max(smoothstep(.165,.105,p.y)*step(p.z,.24), smoothstep(.384,.410,p.y)*.9*step(dot(c,vec3(1.)),.42))); return mix(c, vec3(.36,.32,.28), smoothstep(.500,.545,p.z)); }
   vec3 shade(vec3 n, vec3 v, float h){ float nl = dot(n,uSun), d = max(nl*.72+.28,0.); d *= d*.45+.55; float sd = max(dot(v,uSun),0.), rim = pow(1.-abs(dot(v,n)),2.);
     return SUNC*uLit*(d+rim*(.10+1.25*sd*sd)*h)+mix(skyAmb(.5+.5*n.y)*1.2, vec3(1.02,.70,.46)*(.72+.38*n.y), uInne)+vec3(.30,.20,.13)*max(-n.y,0.)*uLit; }`;
 
@@ -213,7 +213,7 @@ export class Fox {
     this.b.set(...HEAD).applyMatrix4(m[3]); this.q.setFromRotationMatrix(this.B); // huvudets riktning i förhållande till marken, eller kroppen när räven är i luften
     this.eu.set(this.hp * (1 - dive) + (pit - .25) * dive + this.mouth * .05, this.hy, this.hy * -.12 - shk * .8 + this.luta, 'YXZ'); m[4].makeRotationFromEuler(this.eu).scale(this.e.set(hs, hs * (this.kind === 'valp' ? 1.12 : 1), hs * (this.kind === 'valp' ? .86 : this.kind === 'rod' ? 1.22 : 1))); m[4].setPosition(this.b); m[4].multiply(this.T.makeTranslation(-HEAD[0], -HEAD[1], -HEAD[2]));
     this.hinge(m[5], m[4], h(...JAW), -this.mouth * .50, 0, 0);
-    for (const i of [0, 1]) { const s = i ? 1 : -1; let e = 0; if (this.hear) { this.a.copy(this.hear).sub(P); const w = Math.atan2(-(this.a.x * cs - this.a.z * sn), -(this.a.x * sn + this.a.z * cs)); e = Math.max(-.7, Math.min(.7, turn(w - this.hy))); } else e = -s * .2 * Math.max(0, Math.sin(t * .9 + i * 2.4) - .8) * 5; this.ey[i] = damp(this.ey[i], e, 11, dt); const flick = Math.max(0, Math.sin(t * .53 + i * 1.7) - .985) * 40 * Math.sin(t * 40); this.hinge(m[6 + i], m[4], h(EAR[0] * s, EAR[1], EAR[2]), .10 + run * .75 + flick * .15 - (this.hear ? .16 : 0) + cr * .05, this.ey[i], -s * (.05 + run * .25), this.kind === 'valp' ? .92 : this.kind === 'rod' ? 1.35 : 1); }
+    for (const i of [0, 1]) { const s = i ? 1 : -1; let e = 0; if (this.hear) { this.a.copy(this.hear).sub(P); const w = Math.atan2(-(this.a.x * cs - this.a.z * sn), -(this.a.x * sn + this.a.z * cs)); e = Math.max(-.7, Math.min(.7, turn(w - this.hy))); } else e = -s * .2 * Math.max(0, Math.sin(t * .9 + i * 2.4) - .8) * 5; this.ey[i] = damp(this.ey[i], e, 11, dt); const flick = Math.max(0, Math.sin(t * .53 + i * 1.7) - .985) * 40 * Math.sin(t * 40); this.hinge(m[6 + i], m[4], h(EAR[0] * s, EAR[1], EAR[2]), .10 + run * .75 + flick * .15 - (this.hear ? .16 : 0) + cr * .05, this.ey[i], -s * (.05 + run * .25), this.kind === 'valp' ? .80 : this.kind === 'rod' ? 1.18 : .90); }
     // svans: varje led följer den förra, lite efter
     const droop = mix(.62, .22 + run * .12, Math.max(trot, this.air * .6)) - cr * .22 - Math.min(1, this.wag) * .55 + sit * .55 + (sit > .5 ? 0 : this.slope * on) - this.kick * 1.1 + lay * .1, wag = Math.sin(t * (6 + this.wag * 7)) * (.05 + .42 * Math.min(1, this.wag)) + this.kick * Math.sin(t * 11) * .3 + wig * .3;
     this.ty[0] = damp(this.ty[0], -this.rate * .10 + wag + sit * .5, 13, dt); this.tp[0] = damp(this.tp[0], droop, 7, dt); for (let i = 1; i < 5; i++) { this.ty[i] = damp(this.ty[i], this.ty[i - 1] * .75 + sit * .22, 12, dt); this.tp[i] = damp(this.tp[i], (i < 3 ? .02 : -.16) - this.tp[0] * .13 + Math.sin(t * 1.7 - i * .8) * .04, 9, dt); }

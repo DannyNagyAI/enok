@@ -1,5 +1,6 @@
 import { ORD, type Replik } from './bjorn/ord';
 import { ORD as EORD, type Replik as ERep } from './skog/ord';
+import { ORD as UORD, type Replik as URep } from './utter/ord';
 
 const SKOLA = ['Passar biologin i årskurs 1–3: årstider, djurs anpassningar och enkla näringskedjor.', 'Läroplanen, Lgr22', 'https://www.skolverket.se/download/18.11f7c7851925054d8c642/1727947566208/pdf13074.pdf'] as const;
 
@@ -113,6 +114,30 @@ export const EKORRE = {
     ] as const,
   },
 };
-export const UPPSLAG = { ekorre: EKORRE, bjorn: BJORN, rav: RAV, lammel: LAMMEL, orn: ORN };
+export type UtterBild = Extract<URep, 'u_kana' | 'u_vatten' | 'u_sten' | 'u_lya' | 'u_dyk' | 'u_morr'>;
+export const UTTER = {
+  namn: 'Utter', plats: 'Uttern i spelet bor i Skuleskogens nationalpark vid Höga kusten. På vintern kan man hitta utterspår där.',
+  allt: [['u_kana', 'Skutt och kana', 'Kana en lång bit'], ['u_vatten', 'Öppet vatten', 'Stanna där bäcken porlar'], ['u_sten', 'Doftstenen', 'Gå till stenen efter skrevan'], ['u_lya', 'Lyan', 'Leta i strandkanten'], ['u_dyk', 'Stängda öron', 'Dyk ner i vaken'], ['u_morr', 'Morrhåren', 'Fånga en fisk åt ditt syskon']] as const satisfies readonly (readonly [UtterBild, string, string])[],
+  prova: { namn: 'Var utterns morrhår!', text: ['Blunda och håll handen stilla nära ett skrivbord eller en stol. En annan viftar försiktigt med ett papper bredvid.', 'Känner du varifrån luften kommer? Så känner uttern fisken i vattnet.'] },
+  vuxen: {
+    kort: 'Barnet är en utter en vintermorgon: kanar, stannar och går dit det vill, hittar lyan och dyker efter fisk under isen. Spela ensam, två vid samma skärm eller hela klassen framför en stor. Byt spelare när uttern kommer upp ur vaken.',
+    fragor: [
+      ['Hur kan man se att en utter har varit här?', 'I snön skuttar den några steg och kanar en bit, om och om igen. Spåren följer ofta bäckar och börjar eller slutar vid öppet vatten.'],
+      ['Varför behöver uttern vatten som inte fryser?', 'Den äter mest fisk. Är allt täckt av is når den inte maten. Därför håller den sig vid strömmande vatten eller vid kusten.'],
+      ['Uttrarna var nästan borta. Vad gjorde att de kom tillbaka?', 'De fridlystes 1968 och giftet PCB förbjöds. Människor har också lagat våtmarker och byggt vägar där uttrar kan gå under broarna. I dag är biltrafiken ett stort hot.'],
+    ] as const,
+    enkelt: 'Backen är byggd för spelets skull, men skärgården utanför är den riktiga. De två i spelet är nästan vuxna syskon. Att den ena får den första fisken är vår berättelse. Bubblorna som visar fisken är vårt sätt att visa vad morrhåren känner.',
+    skola: SKOLA,
+    kallor: [
+      ['Naturhistoriska riksmuseet: utter', 'https://www.nrm.se/fakta-om-naturen/djur/daggdjur/rovdjur/utter'],
+      ['SLU Artdatabanken: utter', 'https://artfakta.se/taxa/100077/information'],
+      ['Skansen: utter', 'https://www.skansen.se/se-och-gora/djurpark/djuren/utter/'],
+      ['Världsnaturfonden: fakta om uttrar', 'https://www.wwf.se/djur/arter/utter/'],
+      ['Rivers of LIFE: snön berättar om utterns liv', 'https://www.riversoflife.se/snon-berattar-om-utterns-liv/'],
+      ['Sveriges nationalparker: Skuleskogen', 'https://www.sverigesnationalparker.se/upptack-nationalparkerna/skuleskogens-nationalpark/'],
+    ] as const,
+  },
+};
+export const UPPSLAG = { ekorre: EKORRE, bjorn: BJORN, utter: UTTER, rav: RAV, lammel: LAMMEL, orn: ORN };
 /** Orden med starttider, i samma takt som när djuret pratar. När rösten är inläst följer de den i stället. */
-export function rader(k: BjornBild | EkorrBild): [number, (readonly [number, string])[]] { const [T, ph] = (k in EORD ? EORD[k as EkorrBild] : ORD[k as BjornBild]) as readonly [number, readonly (readonly [number, string])[]]; if (T) return [T, [...ph]]; let t = .1; const u = ph.map(([, s]) => { const f = [t, s] as const; t += s.length * .066 + .55; return f; }); return [t, u]; }
+export function rader(k: BjornBild | EkorrBild | UtterBild): [number, (readonly [number, string])[]] { const [T, ph] = (k in EORD ? EORD[k as EkorrBild] : k in UORD ? UORD[k as UtterBild] : ORD[k as BjornBild]) as readonly [number, readonly (readonly [number, string])[]]; if (T) return [T, [...ph]]; let t = .1; const u = ph.map(([, s]) => { const f = [t, s] as const; t += s.length * .066 + .55; return f; }); return [t, u]; }

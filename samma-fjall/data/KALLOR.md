@@ -28,3 +28,7 @@ Målad av `tools/baka_karta.py`. Höjder: [Terrain Tiles](https://registry.opend
 ## Sonfjället (`data/sonfjallet/`, till björnens provbit)
 
 Samma källor som ovan, en ruta med mitten i 423400 E, 6906000 N (UTM 33N): ArcticDEM Mosaics v4.1 (10 m), Copernicus DEM GLO-30 (50 m) och Sentinel-2 L2A från 4 september 2021. ArcticDEM har några falska spetsar här; de är ersatta med Copernicus-höjder. Var det växer skog (`bjorn-data/skog.webp`) kommer ur satellitbilden, medan trädens exakta platser är slumpade. Solen står i 255 grader, 19 grader över horisonten. Källtexten som följer med bygget ligger i `bjorn-data/KALLOR.txt`.
+
+## Skuleskogens skärgård (`utter-data/oar.webp`)
+
+Copernicus DEM GLO-30, rutorna N63 E018 och N63 E019, från [öppna datakatalogen på AWS](https://registry.opendata.aws/copernicus-dem/). Omräknad av `tools/baka_oar.py` till 400 x 400 punkter med 50 meter mellan (20 x 20 km), med vänsterkanten vid stranden nedanför Slåttdalsberget. Backen, bäcken, skrevan, stenen och lyan är formade för hand.

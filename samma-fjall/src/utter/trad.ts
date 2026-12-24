@@ -3,6 +3,7 @@ import type { Shared } from '../data';
 import { FRAG } from '../glsl';
 import { SKUGGA } from '../skog/ljus';
 import { LJUS, mat, mix, slump, ss } from './ljus';
+import { HINDER } from './platser';
 import { fbm, type Mark, mittX, SKR, SLUT } from './mark';
 
 /* Snötyngda granar. Grenarna är kort med barr, och snön ligger ovanpå i mjuka kuddar. */
@@ -20,7 +21,7 @@ export class Trad {
   group = new THREE.Group(); private skuggor: THREE.Mesh[] = []; private rutor = new Map<number, Stam[]>();
   constructor(r: THREE.WebGLRenderer, private uni: Shared, mark: Mark) {
     const T: number[][] = [], rn = slump(9), t = { value: bild(r) }; let tr = 0;
-    while (T.length < 520 && tr++ < 9000) { const s = mix(-22, SLUT - 6, rn()), a = rn(), sd = rn() < .5 ? -1 : 1, i = s > SKR[0] - 18 && s < SKR[1] + 20, w = i ? 9 : mix(5.2, 14, ss(236, 320, s)), o = sd * (w + a * a * 62); if (fbm(s * .05 + 3, o * .05) < .40 || i && Math.abs(o) < 16) continue; const x = mittX(s) + o, z = -s, y = mark.land(x, z); if (y < .6) continue; const h = (5 + 10 * Math.pow(rn(), 1.4)) * (Math.abs(o) < w + 4 ? .72 : 1); if (T.some(q => Math.hypot(q[0] - x, q[2] - z) < 1.6 + (h + q[3]) * .055)) continue; T.push([x, y - .15, z, h, rn()]); const k = Math.floor(s / 8), st = { x, z, r: h * .013 + .12 }; for (const n of [k - 1, k, k + 1]) { if (!this.rutor.has(n)) this.rutor.set(n, []); this.rutor.get(n)!.push(st); } }
+    while (T.length < 520 && tr++ < 9000) { const s = mix(-22, SLUT - 6, rn()), a = rn(), sd = rn() < .5 ? -1 : 1, i = s > SKR[0] - 18 && s < SKR[1] + 20, w = i ? 9 : mix(5.2, 14, ss(236, 320, s)), o = sd * (w + a * a * 62); if (fbm(s * .05 + 3, o * .05) < .40 || i && Math.abs(o) < 16) continue; const x = mittX(s) + o, z = -s, y = mark.land(x, z); if (y < .6 || HINDER.some(q => Math.hypot(q.x - x, q.z - z) < q.r + 3.6)) continue; const h = (5 + 10 * Math.pow(rn(), 1.4)) * (Math.abs(o) < w + 4 ? .72 : 1); if (T.some(q => Math.hypot(q[0] - x, q[2] - z) < 1.6 + (h + q[3]) * .055)) continue; T.push([x, y - .15, z, h, rn()]); const k = Math.floor(s / 8), st = { x, z, r: h * .013 + .12 }; for (const n of [k - 1, k, k + 1]) { if (!this.rutor.has(n)) this.rutor.set(n, []); this.rutor.get(n)!.push(st); } }
     this.lagg(T, 18, t, true); const L: number[][] = []; tr = 0; while (L.length < 1500 && tr++ < 9000) { const s = mix(-190, SLUT + 40, rn()), o = (rn() < .5 ? -1 : 1) * mix(44, 330, Math.pow(rn(), 1.5)); if (fbm(s * .03, o * .03) < .38) continue; const x = mittX(s) + o, y = mark.land(x, -s); if (y < 1) continue; L.push([x, y - .3, -s, 7 + 9 * rn(), rn()]); } this.lagg(L, 12, t, false);
   }
   /** stammar nära en punkt */ nara(z: number) { return this.rutor.get(Math.floor(-z / 8)) ?? []; }
