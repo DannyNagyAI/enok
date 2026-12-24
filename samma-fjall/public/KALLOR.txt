@@ -1,4 +1,4 @@
-Samma fjäll, ett projekt av Danne. Källor och licenser för landskapet:
+Wilda, ett projekt av Danne. Källor och licenser för landskapet:
 
 Höjder nära Helags: DEM(s) created by the Polar Geospatial Center from Vantor imagery. CC BY 4.0.
 DEMs provided by the Polar Geospatial Center under NSF-OPP awards 1043681, 1559691, 1542736, 1810976, and 2129685.

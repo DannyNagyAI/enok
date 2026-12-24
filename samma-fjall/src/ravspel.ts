@@ -123,7 +123,7 @@ export async function rav(v: Varld): Promise<Spel> {
     if (!L && queue.length && (gap -= dt) <= 0) { say(queue.shift()!); gap = .7; }
     if (act === 'lya') {
       if (input.open && !told) { if (tA < 90) { if (!greeted) { greeted = true; tA = 0; say('r_hej'); } else if (!L && tA > 2) start(); } }
-      const c = cubs[1].f; fox.look = L === 'r_hej' && voice.t > 4.7 ? c.head(tmp) : camera.position; fox.sit = 1; fox.wag = L ? .3 : 0;
+      const c = cubs[1].f; /* snett förbi kameran, så att nosen syns */ fox.look = L === 'r_hej' ? voice.t > 4.7 ? c.head(tmp) : tmp.set(P.x - Math.sin(fox.yaw + .10) * 2, P.y + .42, P.z - Math.cos(fox.yaw + .10) * 2) : camera.position; fox.sit = 1; fox.wag = L ? .3 : 0;
     } else if (act === 'inne') {
       const g = goal(); if (g && idle > 2 && !vila()) fox.look = tmp.copy(g).setY(P.y + .25);
       if (vila()) { fox.lay = 1; fox.wag = .05; if (!slept && !L && idle > 1.4) { slept = true; say('r_sov'); } fox.look = L ? cubs[0].f.head(tmp) : null; if (!L && slept && idle > 6) fox.blund = 1; }
@@ -159,7 +159,7 @@ export async function rav(v: Varld): Promise<Spel> {
     } else if (act === 'skugga') { fox.look = eagle.mesh.visible ? tmp.copy(eagle.mesh.position) : null; fox.hear = fox.look; if (tA > 6 && !L) { go('hem'); say('r_puh'); } }
     else if (act === 'mat') {
       fox.wag = tA < 8 ? .5 : .1; if (tA < 1.5) { fox.nod = ss(0, .7, tA) * ss(1.5, 1.1, tA); fox.look = tmp.copy(meal); if (tA > .8 && carrying) { carrying = false; mealOn = 1; meal.y = land.ground(meal.x, meal.z); if (rounds === 0) say('r_mat'); else gap = 2; } }
-      else { fox.sit = 1; if (rounds === 0 && tA > 3 && tA - dt <= 3) { queue = ['r_is', 'r_rod', 'r_forr', 'r_slut']; gap = 1.1; } fox.look = L && L !== 'r_mat' ? camera.position : cubs[0].f.head(tmp); if (L === 'r_is' && voice.t > 2) fox.look = tmp.copy(spot).setY(spot.y + 2); if (L === 'r_rod' && redT > 0) fox.look = tmp.copy(red.pos).setY(red.pos.y + .3); if (L === 'r_forr' && voice.t > 3 && voice.t < 7) fox.look = cubs[1].f.head(tmp); if (idle < .1) { fox.sit = 0; fox.look = null; } }
+      else { fox.sit = 1; if (rounds === 0 && tA > 3 && tA - dt <= 3) { queue = ['r_is', 'r_rod', 'r_forr', 'r_slut']; gap = 1.1; } fox.look = L && L !== 'r_mat' ? tmp.set(P.x - Math.sin(fox.yaw - .20) * 2, camera.position.y, P.z - Math.cos(fox.yaw - .20) * 2) : cubs[0].f.head(tmp); if (L === 'r_is' && voice.t > 2) fox.look = tmp.copy(spot).setY(spot.y + 2); if (L === 'r_rod' && redT > 0) fox.look = tmp.copy(red.pos).setY(red.pos.y + .3); if (L === 'r_forr' && voice.t > 3 && voice.t < 7) fox.look = cubs[1].f.head(tmp); if (idle < .1) { fox.sit = 0; fox.look = null; } }
       if (!L && !queue.length && tA > (rounds ? 6 : 12)) { next(); go('fri'); }
     }
     // ljudet under snön
@@ -188,11 +188,11 @@ export async function rav(v: Varld): Promise<Spel> {
     const rest = vila(); fox.lit = hem.sun(P.x, P.z);
     cubs.forEach((c, i) => {
       const f = c.f; f.group.visible = c.sh.mesh.visible = true; let speed = 0; f.look = null; f.nod = f.crouch = f.sit = f.lay = f.mouth = 0; f.wag = .2; c.wait -= dt;
-      if (rest) { const w = yv + [1.5, -1.5, 2.6][i], d = [.24, .24, .30][i]; c.to.set(P.x - Math.sin(w) * d, 0, P.z - Math.cos(w) * d); }
+      if (rest) { const w = yv + [1.5, -1.5, 2.6][i], d = [.22, .22, .20][i]; c.to.set(P.x - Math.sin(w) * d, 0, P.z - Math.cos(w) * d); }
       else if (act === 'lya') { c.to.copy(f.pos); f.sit = i === 1 ? 1 : 0; f.lay = i === 2 ? 1 : 0; f.look = voice.line ? fox.head(tmp2) : camera.position; f.wag = .7; }
       else if (resa || i < 2 && c.wait < 0) { const a = Math.sin(time * 1.9 + c.seed) * 3; hem.put(c.to, .05 + Math.cos(a) * .55, .05 + Math.sin(a) * .7); c.wait = i ? 2.2 : 2.6; if (i === 1 && Math.sin(time * .6) > 0) c.to.copy(cubs[0].f.pos); }
       const l = away(f.pos, c.to); if (l > .13) speed = rest ? .8 : i === 2 ? .5 : 1.15; else if (rest) { f.lay = 1; f.blund = tA > 3 ? 1 : 0; } else if (i === 2) f.lay = 1; else if (act !== 'lya') { f.look = Math.sin(time * .7 + c.seed) > 0 ? fox.head(tmp2) : cubs[1 - i].f.head(tmp2); f.sit = Math.sin(time * .5 + c.seed) > .3 ? 1 : 0; f.crouch = f.sit ? 0 : .6; f.wag = .9; }
-      if (!rest) f.blund = 0; if (speed) f.yaw += Math.max(-7, Math.min(7, turn(toward(f.pos, c.to) - f.yaw) * 7)) * dt; else if (rest) f.yaw += turn(toward(f.pos, P) + .6 - f.yaw) * Math.min(1, 2 * dt);
+      if (!rest) f.blund = 0; if (speed) f.yaw += Math.max(-7, Math.min(7, turn(toward(f.pos, c.to) - f.yaw) * 7)) * dt; else if (rest) /* längs kanten, så att svansen ligger kvar i bädden */ f.yaw += turn(toward(f.pos, P) + (i === 1 ? -1.5 : 1.5) - f.yaw) * Math.min(1, 2 * dt);
       c.v = damp(c.v, speed, 6, dt); if (c.v < .03) c.v = 0; f.v = c.v; f.pos.x -= Math.sin(f.yaw) * c.v * dt; f.pos.z -= Math.cos(f.yaw) * c.v * dt;
       for (const o of [fox, ...cubs.map(k => k.f)]) if (o !== f) { const m = o === fox ? .21 : .15, d = away(o.pos, f.pos); if (d < m && d > .001) { f.pos.x += (f.pos.x - o.pos.x) / d * (m - d) * .4; f.pos.z += (f.pos.z - o.pos.z) / d * (m - d) * .4; } }
       hem.keep(f.pos, .13); f.lit = hem.sun(f.pos.x, f.pos.z); f.update(dt); c.sh.set(f.pos.x, f.pos.z, .06, .3); if ((c.pip -= dt) < 0) { c.pip = rest ? 9 : 2 + Math.random() * 4; sound.pip(voice.line ? .3 : rest ? .4 : .9); }
@@ -251,7 +251,7 @@ export async function rav(v: Varld): Promise<Spel> {
     if (L === 'r_rod' && voice.t > .4 && voice.t < 6.5) { const x = red.pos.x - P.x, z = red.pos.z - P.z, l = Math.hypot(x, z), fx = x / l, fz = z / l; sp.set(P.x + fx * l * .45, 0, P.z + fz * l * .45); sp.y = Math.max(land.ground(sp.x, sp.z), red.pos.y - .2) + .75; sl.copy(red.pos).setY(red.pos.y + (tall ? .1 : .2)); sf = tall ? 30 : 24; return 'rod'; }
     if (L === 'r_is' && voice.t > 2.1) { const x = spot.x - P.x, z = spot.z - P.z, l = Math.hypot(x, z), fx = x / l, fz = z / l; sp.set(P.x - fx * 1.5 * w - fz * .5, P.y + .62, P.z - fz * 1.5 * w + fx * .5); sl.set(P.x + fx * 12, P.y + (tall ? .6 : 1.1), P.z + fz * 12); sf = 50; return 'vy'; }
     if (L === 'r_forr') { pt(sp, P, a0 + .35 + Math.sin(tA * .05) * .3, (2.0 + voice.t * .12) * w, .55 + voice.t * .04); sl.copy(P); sl.y += tall ? .32 : .25; sf = 46; return 'alla'; }
-    const a = fox.yaw - .5; sp.set(P.x - Math.sin(a) * .92 * w, P.y + .42, P.z - Math.cos(a) * .92 * w); sl.set(P.x - Math.sin(fox.yaw) * .08, P.y + .29, P.z - Math.cos(fox.yaw) * .08); sf = 40; return 'ansikte';
+    /* snett framifrån, som på kortet: då syns den spetsiga nosen */ const a = fox.yaw - .98; sp.set(P.x - Math.sin(a) * .98 * w, P.y + .40, P.z - Math.cos(a) * .98 * w); sl.set(P.x - Math.sin(fox.yaw) * .08, P.y + .29, P.z - Math.cos(fox.yaw) * .08); sf = 40; return 'ansikte';
   };
   const cam = (dt: number, snap0 = false) => { const snap = snap0 || hopp; hopp = false;
     const tall = camera.aspect < 1, soft = calm.matches, hunt = act === 'smyg' || act === 'redo' || act === 'lyssna', air = act === 'hopp', K = snap ? 1e6 : 1; orbit = soft ? 0 : Math.sin(time * .12) * .22;

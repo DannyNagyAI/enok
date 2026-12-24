@@ -7,7 +7,7 @@ import { ORT } from './arter';
    Platser med en egen sida öppnas dit, och färgen är den som tonar över på vägen. */
 type Plats = { namn: string; text: string; at: [number, number]; nal: [number, number]; bild?: string; sida?: string; farg?: string; ikon?: string };
 const PLATSER: Record<string, Plats> = {
-  fjall: { namn: 'Helags', text: 'Var lämmel, räv och örn', at: [37.36, 42.5], nal: [-62, -66], bild: 'orn' },
+  fjall: { namn: 'Helags', text: 'Samma fjäll, tre djur', at: [37.36, 42.5], nal: [-62, -66], bild: 'orn' },
   ekorre: { namn: 'Ljungdalen', text: 'Var en ekorre i skogen', at: [38.5, 43.45], nal: [74, -34], bild: 'ekorre', sida: 'ekorre.html', farg: '#8d8a62' },
   bjorn: { namn: 'Sonfjället', text: 'Var en björn om hösten', at: [40.91, 46.35], nal: [44, 66], bild: 'bjorn', sida: 'bjorn.html', farg: '#c99a82' },
   utter: { namn: 'Skuleskogen', text: 'Var en utter på vintern', at: [57.77, 42.2], nal: [30, 62], bild: 'utter', sida: 'utter.html', farg: '#a9b6cf' },

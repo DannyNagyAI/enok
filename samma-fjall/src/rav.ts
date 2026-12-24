@@ -37,6 +37,8 @@ const SKULL: Cone[] = [
 ];
 const TAILS: Cone[] = Array.from({ length: 5 }, (_, i): Cone => { const r = [.018, .029, .035, .033, .024, .009]; return [[0, TAIL[1], TAIL[2] + i * TSEG], [0, TAIL[1], TAIL[2] + (i + 1) * TSEG], r[i], r[i + 1], 22 + i, .02]; });
 
+/** hur högt över marken varje svansled vilar */ const TJOCK = [.036, .044, .044, .036, .022];
+
 const cone = (c: Cone, x: number, y: number, z: number) => {
   const [a, b, r0, r1] = c, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2];
   const t = Math.min(1, Math.max(0, (px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz))); return Math.hypot(px - dx * t, py - dy * t, pz - dz * t) - (r0 + (r1 - r0) * t);
@@ -217,7 +219,9 @@ export class Fox {
     // svans: varje led följer den förra, lite efter
     const droop = mix(.62, .22 + run * .12, Math.max(trot, this.air * .6)) - cr * .22 - Math.min(1, this.wag) * .55 + sit * .55 + (sit > .5 ? 0 : this.slope * on) - this.kick * 1.1 + lay * .1, wag = Math.sin(t * (6 + this.wag * 7)) * (.05 + .42 * Math.min(1, this.wag)) + this.kick * Math.sin(t * 11) * .3 + wig * .3;
     this.ty[0] = damp(this.ty[0], -this.rate * .10 + wag + sit * .5, 13, dt); this.tp[0] = damp(this.tp[0], droop, 7, dt); for (let i = 1; i < 5; i++) { this.ty[i] = damp(this.ty[i], this.ty[i - 1] * .75 + sit * .22, 12, dt); this.tp[i] = damp(this.tp[i], (i < 3 ? .02 : -.16) - this.tp[0] * .13 + Math.sin(t * 1.7 - i * .8) * .04, 9, dt); }
-    let base = m[0]; for (let i = 0; i < 5; i++) { this.hinge(m[22 + i], base, [0, TAIL[1], TAIL[2] + i * TSEG], this.tp[i], this.ty[i], 0); base = m[22 + i]; }
+    let base = m[0]; for (let i = 0; i < 5; i++) { const led: V3 = [0, TAIL[1], TAIL[2] + i * TSEG]; this.hinge(m[22 + i], base, led, this.tp[i], this.ty[i], 0);
+      /* svansen vilar på marken i stället för att gå igenom den: leden rätas upp tills spetsen ligger ovanpå */ if (this.air < .5) for (let n = 0; n < 3; n++) { this.a.set(0, TAIL[1], led[2] + TSEG).applyMatrix4(m[22 + i]); const djup = G(this.a.x, this.a.z) + TJOCK[i] - this.a.y; if (djup < .002) break; this.tp[i] -= Math.min(.9, djup / TSEG * 1.1); this.hinge(m[22 + i], base, led, this.tp[i], this.ty[i], 0); }
+      base = m[22 + i]; }
     // ben
     const st = mix(.66, mix(.50, .34, run), trot), reach = Math.min(.27, v * st / fq), OF = [mix(mix(.25, .5, trot), .46, run), mix(mix(.75, 1, trot), .60, run), 0, mix(.5, .12, run)], J = this.J;
     for (let i = 0; i < 4; i++) {

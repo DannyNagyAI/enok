@@ -40,7 +40,7 @@ export class Spel {
     const d = this.djur, yt = ytan(this.s, this.o); this.bubblor(dt, 1);
     // lä bakom stenarna
     let la = 0; for (const q of this.alv.stenar) if (q.r > 1.2) { const ds = q.s - this.s, dd = Math.abs(q.o - this.o); if (ds > .4 && ds < q.r + 5.2 && dd < q.r * 1.05 && this.y < q.y + .5) la = 1; } this.la = damp(this.la, la, 4, dt); if (la && this.s > 30 && this.s < 96) { this.vila += dt; if (this.vila > .35) this.en('vila'); }
-    let f = 3.7 + 1.5 * this.la; if (this.s > 326) f = 3.2; if (this.s > HEM - 14) f = mix(1.1, 3.2, ss(1, 14, HEM - this.s)); if (this.luft) f = 5;
+    let f = 3.7 + 1.5 * this.la; if (this.s > 326) f = 3.2; /* ut ur trappan: låt strömmen föra laxen mot mitten om man inte styr */ if (this.s > TB && this.s < 350 && this.o > 6 && !this.inp.haller) this.vo = damp(this.vo, -1.1, 3, dt); if (this.s > HEM - 14) f = mix(1.1, 3.2, ss(1, 14, HEM - this.s)); if (this.luft) f = 5;
     // vägskälet: den stannar till och luktar
     this.doft = damp(this.doft, this.s > 92 && this.s < 196 ? 1 : 0, 1.6, dt); if (this.s > 106 && !this.luktat) { this.en('lukt'); f = mix(.35, 3.7, ss(121, 106, this.s)); if (this.lt === 0) this.ljud.chime(1); this.lt += dt; if (this.lt > 6.2) this.luktat = true; } if (this.luktat && this.s > 100 && this.s < 128) f = 2.6;
     this.vs = damp(this.vs, f, 2.6, dt); this.vo = damp(this.vo, this.luft ? x * 1.4 : x * 3.6, 5, dt); this.o += this.vo * dt; this.s += this.vs * dt;
