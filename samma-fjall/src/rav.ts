@@ -132,7 +132,7 @@ const SKIN = /* glsl */ `attribute vec3 aC, aD; attribute vec4 aB, aW; attribute
 export const skinMat = (uni: Shared) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni,
       vertexShader: COMMON + SKIN + /* glsl */ `varying vec3 vN, vW, vE; varying float vK;
         void main(){ mat4 M = uB[int(aB.x)]*aW.x+uB[int(aB.y)]*aW.y+uB[int(aB.z)]*aW.z+uB[int(aB.w)]*aW.w; vec4 w = modelMatrix*(M*vec4(position,1.)); vW = w.xyz; vN = normalize(mat3(modelMatrix)*(mat3(M)*normal)); vK = aK; vE = aD; vO = position; vC = aK > .5 ? aC : rod(coat(aC),position); gl_Position = projectionMatrix*modelViewMatrix*(M*vec4(position,1.)); }`,
-      fragmentShader: FRAG + COMMON + /* glsl */ `varying vec3 vN, vW, vE, vC, vO; varying float vK; uniform float uLit, uBlink, uInne;
+      fragmentShader: FRAG + COMMON + /* glsl */ `varying vec3 vN, vW, vE, vC, vO; varying float vK; uniform float uLit, uBlink, uInne; uniform vec3 uLock; /* ögonlockens egen färg, annars mörka */
         void main(){ vec3 v = normalize(vW-uCam), n = normalize(vN); if (vK < .5 && dot(n,v) > 0.) n = -n; vec3 a = vC; float nl = dot(n,uSun), d = max(nl*.75+.25,0.);
           vec3 L = SUNC*uLit*d+mix(skyAmb(.5+.5*n.y)*1.2, vec3(.95,.65,.43), uInne), c;
           if (vK > .5 && vK < 1.5) {
@@ -141,7 +141,7 @@ export const skinMat = (uni: Shared) => new THREE.ShaderMaterial({ side: THREE.D
             float up = mix(.70,-.18,uBlink)-e.x*e.x*.35, lo = mix(-.78,-.18,uBlink)+e.x*e.x*.25; float lid = max(smoothstep(up-w,up+w,e.y), smoothstep(lo+w,lo-w,e.y));
             vec3 h = normalize(uSun-v), k = normalize(normalize(vec3(uSun.x*.4,1.,uSun.z*.4))-v);
             vec3 g = I*(L*1.2+.25)+(pow(max(dot(n,h),0.),160.)*2.6*uLit+smoothstep(.955,.98,dot(n,k))*.95)*vec3(1.,.96,.9)+skyBase(reflect(v,n))*.035;
-            c = mix(g, vec3(.030,.021,.017)*L, lid);
+            c = mix(g, (vec3(.030,.021,.017)+uLock*smoothstep(.05,.13,abs(e.y+.18-e.x*e.x*.25)))*L, lid);
           } else if (vK > 1.5) { vec3 h = normalize(uSun-v); c = a*L+(pow(max(dot(n,h),0.),38.)*.55*uLit+pow(1.-abs(dot(n,v)),4.)*.12)*vec3(1.,.9,.8)*step(a.r,.05); }
           else c = a*.50*L;
           gl_FragColor = vec4(finish(haze(c,vW)),1.); }` });

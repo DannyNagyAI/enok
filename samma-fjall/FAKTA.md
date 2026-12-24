@@ -174,6 +174,8 @@ Källor: [N] [Naturhistoriska riksmuseet, brunbjörn](https://www.nrm.se/fakta-o
 | Den gnider gärna ryggen mot träd | [De 5 stora, svar av Finn Sandegren](https://www.de5stora.com/fragor-svar/bjorn/jag-gor-ett-skolarbete-om-brunbjornar-och-hoppas-att-ni-k/): björnar gnuggar sig mot träd, vilket kan vara en markering |
 | Den är skygg, man ser oftare spår och rivmärken på träd | [L] |
 | Idet är grävt under en gammal myrstack | [N]: ofta så, eller under en rotvälta, ibland bara under en stor gran |
+| Bädden är av kvistar, ris och mossa | [Världsnaturfonden, fakta om brunbjörnen](https://www.wwf.se/djur/arter/brunbjorn/) |
+| Den kan springa fort | samma källa: över 60 km/h. I spelet högst 36 km/h |
 | Den sover från oktober till våren och varken äter eller dricker | [N], [L] |
 | Skogen: fjällbjörk överst, gran på fuktig mark, kala kvartsittoppar | [L] |
 

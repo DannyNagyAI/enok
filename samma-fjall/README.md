@@ -67,9 +67,10 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 
 ## Provbiten med björnen (`bjorn.html`)
 
-En höstdag som brunbjörn på det riktiga Sonfjället. Dra för att gå, släpp i bärriset för att äta, tryck för att resa dig och vädra. Tryck vid en björk så kliar björnen ryggen. När björnen pratar och står still går kameran runt och visar den framifrån (inte vid minskad rörelse). Sex hinkar bär, sedan snöar det och björnen går i ide.
+En höstdag som brunbjörn på det riktiga Sonfjället. Dra för att gå, släpp i bärriset för att äta, tryck för att resa dig och vädra. Tryck vid en björk så kliar björnen ryggen. När björnen pratar och står still går kameran runt och visar den framifrån (inte vid minskad rörelse). Sex hinkar bär, sedan snöar det och björnen kryper in i idet, snurrar ett varv i bädden och somnar.
 
 - `npx vite build -c vite.bjorn.config.ts --outDir <mapp>` bygger den för sig
 - `python tools/hamta_data.py sonfjallet` och `python tools/baka.py sonfjallet` gör kartan i `bjorn-data/`
 - `src/bjorn/bjorn.ts` form, päls och rörelser, `src/bjorn/skog.ts` gran och fjällbjörk, `src/bjorn/ris.ts` bärris, myrstack och ide, `src/bjorn/spel.ts` spelet, `src/bjorn/yr.ts` doft och snö
-- `src/bjorn/ord.ts` det björnen säger. Rösten ligger i `bjorn-rost/` och görs med `verktyg/bjornrost.py`: Piper med den svenska rösten NST (KBLab, inspelningar från Språkbanken, CC0), nedtonad till 0,86
+- `src/bjorn/ord.ts` det björnen säger. Rösten är inte inläst än, så orden visas med ett brummande till. Lägg ljudfiler med samma namn i `bjorn-rost/`
+- `src/bjorn/ide.ts` idet inuti: gången, kammaren, bädden och ljuset. Byggs lite i taget efter första hinken

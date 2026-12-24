@@ -11,5 +11,3 @@ Alla data är bearbetade för spelet.
 Data owners take no liability for this use of the data.
 
 Typsnitt: Nunito, Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). SIL Open Font License 1.1.
-
-Björnens röst: Piper, svensk röst NST (KBLab, Kungliga biblioteket). Inspelningar från Språkbanken, CC0.
