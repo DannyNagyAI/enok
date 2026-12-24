@@ -1,5 +1,0 @@
-body{background-color:#a9b6cf}
-#fiskar{position:fixed;left:12px;top:max(14px,env(safe-area-inset-top));height:46px;display:flex;align-items:center;gap:4px;padding:0 12px;border-radius:23px;background:#fffaf0;visibility:hidden}.vak #fiskar{visibility:visible}#fiskar svg{width:38px;height:24px}#fiskar path{fill:#fffaf0;stroke:#1f3f22;stroke-width:2.400;stroke-linejoin:round;transition:fill .4s}#fiskar .har path{fill:#6fb0c8}
-#skim{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 40%,#e9fffa,#9adfd2 45%,#2f8f88)}
-
-.inne #skim{background:radial-gradient(circle at 50% 45%,#8a6a44,#1d150e)}.inne #saken{opacity:0}

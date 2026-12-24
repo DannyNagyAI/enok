@@ -1,6 +1,0 @@
-body{background-color:#c99a82}
-#hinkar{position:fixed;left:12px;top:max(14px,env(safe-area-inset-top));height:46px;display:flex;align-items:center;gap:1px;padding:0 9px;border-radius:23px;background:#fffaf0;visibility:hidden}.igang #hinkar{visibility:visible}#hinkar svg{width:32px;height:32px}#hinkar .b{transition:transform .25s linear}
-@media(max-width:360px){#hinkar svg{width:26px}}
-
-body::after{content:'';position:fixed;inset:0;background:linear-gradient(#141c40d0,#1a234a90 60%,#141c40b0);opacity:0;transition:opacity 5s;pointer-events:none}.natt::after{opacity:.62}#ord,#slut{z-index:2}
-.natt #hinkar,.natt #ljud{opacity:0;transition:opacity 2s}

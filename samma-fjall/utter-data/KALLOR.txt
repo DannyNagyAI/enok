@@ -1,9 +1,0 @@
-Wilda, uttern i Skuleskogen, ett projekt av Danne.
-
-Skärgården utanför parken är riktiga höjddata: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
-Höjderna är bearbetade för spelet. Data owners take no liability for this use of the data.
-
-Backen, bäcken, skrevan, stenen och lyan är formade för hand, med Skuleskogen som förebild. De visar inte en exakt plats i parken.
-
-Typsnitt: Nunito, Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). SIL Open Font License 1.1.
-Rubrikerna: Young Serif, Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif). SIL Open Font License 1.1.
