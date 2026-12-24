@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bild } from './jamn';
 import { count } from './start';
 
 const N = 1024;
@@ -10,7 +11,8 @@ async function heights(name: string): Promise<Float32Array> {
   if (!r.ok || !r.body) throw new Error(`Kunde inte läsa ${name}`);
   const buf = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const out = new Float32Array(N * N), q = new Int32Array(N * N), M = N * N;
-  for (let i = 0; i < M; i++) {
+  let t0 = performance.now(); for (let i = 0; i < M; i++) {
+    if (!(i & 32767) && performance.now() - t0 > 8) { await bild(); t0 = performance.now(); } // en bit i taget, så att laddningen flyter
     const u = buf[i] | (buf[i + M] << 8), d = (u >>> 1) ^ -(u & 1);
     const x = i % N, y = i >= N;
     q[i] = d + (x ? q[i - 1] : 0) + (y ? q[i - N] : 0) - (x && y ? q[i - N - 1] : 0);

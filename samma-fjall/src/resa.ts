@@ -54,8 +54,9 @@ export class Resa {
   async forbered(d: Djur) { if (this.klara.has(d)) return; const s = await this.bygg(d); if (!this.v.test) await varmResten(this.v.r, this.v.scene, this.cam, s.grupp, () => this.meny.paused); this.klara.set(d, s); }
   /** direkt: bara ett djur, för prov. */
   async oppna(direkt: boolean) { const d = direkt ? this.meny.djur : 'orn'; this.v.menyn = !direkt; this.spel = await this.bygg(d); this.klara.set(d, this.spel); this.meny.nu(d); this.v.ren(); this.spel.in(); }
+  /** Samma bild en gång till, utan att tiden går. */ omrita() { this.spel.draw(1 / 60, true); }
   /** Öppningsbilden börjar när örnen har solen och Helags framför sig. */
-  forsta(hero = false) { if (hero) for (let i = 0; i < 470; i++) this.spel.step(1 / 60, 1 / 60); this.v.hero = this.meny.hero; this.spel.step(1 / 60, 1 / 60); this.spel.draw(1, true); }
+  async forsta(hero = false) { if (hero) { let t = performance.now(); for (let i = 0; i < 470; i++) { this.spel.step(1 / 60, 1 / 60); if (performance.now() - t > 9) { await bild(); t = performance.now(); } } } this.v.hero = this.meny.hero; this.spel.step(1 / 60, 1 / 60); this.spel.draw(1, true); }
 
   // --- början: menyn släpper taget och det bär av
   private borja(d: Djur) {

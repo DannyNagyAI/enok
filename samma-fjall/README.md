@@ -36,6 +36,7 @@ Tryck på Spela för att börja (då får mobilen också spela ljud). Dra sedan 
 - `src/lya.ts` kullen med öppningarna, `src/hem.ts` hemmet under marken, `src/sno.ts` spåren, lämmeln under snön och snön som yr
 - `src/meny.ts` startmenyn, pausen (Esc eller P på dator) och ljud av/på. Bilderna på korten är tagna ur spelet
 - `src/start.ts` öppningsbilden: Wilda, sloganen och knappen "Upptäck", som fylls medan datan kommer. Bakom flyger örnen live. `start-hog.webp` och `start-bred.webp` är exakt örnens första bild, så ta nya om ljuset eller kameran i öppningen ändras
+- `src/logga.svg` loggan, ritad av `tools/logga.py` med uppmätta avstånd mellan bokstäverna. Läggs in i sidan när den byggs
 - `src/glas.css` glaset: startsidan, kartan, menyn och rutorna. Platserna med egen sida har samma stil i `src/kartknapp.css`
 - `src/quality.ts` sänker och höjer kvaliteten efter uppmätt bildtid
 - `src/prat.ts` det som ekorren och björnen säger: orden i takt, munnen, och rösten om filen finns

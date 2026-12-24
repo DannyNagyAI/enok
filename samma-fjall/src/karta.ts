@@ -15,7 +15,7 @@ const PLATSER: Record<string, Plats> = {
 };
 const bas = import.meta.env.BASE_URL, PIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13.500M13 6.500 18.500 12 13 17.500"/></svg>';
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, k = '', inne = '') => { const e = document.createElement(t); if (k) e.className = k; if (inne) e.innerHTML = inne; return e; };
-const foto = (namn: string, w: number, h: number) => { const i = el('img'); i.src = `${bas}${namn}.webp`; i.width = w; i.height = h; i.alt = ''; i.draggable = false; return i; };
+const foto = (namn: string, w: number, h: number) => { const i = el('img'); i.src = `${bas}${namn}.webp`; i.width = w; i.height = h; i.alt = ''; i.decoding = 'async'; i.draggable = false; return i; };
 
 /** Kartan över Sverige: Wildas värld. Platser som finns har djur på sina nålar och ett kort att svepa till, resten sover. */
 export class Karta {
