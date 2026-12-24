@@ -14,9 +14,9 @@ const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 -
 /* ben: 0 kors, 1 bringa, 2 huvud, 3 käke, 4-7 framben (över, under), 8-13 bakben (lår, skenben, fot), 14-15 öron, 16-22 svans */
 const F: V3[] = [[.034, .112, -.074], [.042, .064, -.046], [.036, .014, -.088]];
 const H: V3[] = [[.036, .112, .080], [.060, .066, .030], [.052, .030, .098], [.050, .008, .028]];
-const TAIL: V3 = [0, .136, .146], SEG = .057, NT = 7, NECK: V3 = [0, .150, -.104], HEAD: V3 = [0, .184, -.150];
+const TAIL: V3 = [0, .136, .146], SEG = .057, NT = 7, /* mitt i halsens ände, så att huvudet alltid täcker halsen när det vrids */ NECK: V3 = [0, .172, -.134], HEAD: V3 = [0, .184, -.150];
 const at = (v: V3, s: number): V3 => [v[0] * s, v[1], v[2]], h = (x: number, y: number, z: number): V3 => [HEAD[0] + x, HEAD[1] + y, HEAD[2] + z];
-const BODY: Cone[] = [[[0, .116, .095], [0, .130, .020], .058, .058, 0, .04], [[0, .130, .020], [0, .126, -.066], .057, .047, 1, .04], [[0, .134, -.080], [0, .172, -.132], .041, .034, 1, .03]];
+const BODY: Cone[] = [[[0, .116, .095], [0, .130, .020], .058, .058, 0, .04], [[0, .130, .020], [0, .126, -.066], .057, .047, 1, .04], [[0, .134, -.080], [0, .170, -.128], .041, .030, 1, .03]];
 const LIMB: Cone[] = []; for (const s of [-1, 1]) {
   const f = s < 0 ? 4 : 6, b = s < 0 ? 8 : 11;
   BODY.push([at(F[0], s), at(F[1], s), .024, .015, f, .018]); LIMB.push([at(F[1], s), at(F[2], s), .0135, .0088, f + 1, .008], [at(F[2], s), [F[2][0] * s, .009, F[2][2] - .022], .0098, .0085, f + 1, .008]);
@@ -31,8 +31,8 @@ export function* form(): Steg<{ skin: THREE.BufferGeometry; fur: THREE.BufferGeo
   const B = new Build();
   yield* B.skin(BODY, .0098, (p, n) => {
     const s = speck(p), ax = Math.abs(p[0]); let c = mix3(ROD, MORK, ss(.150, .185, p[1] + s * .008) * .6);
-    const mage = ss(.108, .086, p[1] - ss(-.02, -.09, p[2]) * .030 + s * .005) * ss(.052, .036, ax + s * .003) + ss(-.095, -.125, p[2]) * ss(.150, .130, p[1]) * ss(.030, .020, ax); c = mix3(c, VIT, Math.min(1, mage) * .95); // vit mage och bringa
-    const len = mix(.020, .013, ss(.09, .06, p[1])) * mix(.75, 1, ss(-.13, -.07, p[2]));
+    const mage = ss(.108, .086, p[1] - ss(-.02, -.09, p[2]) * .030 + s * .005) * ss(mix(.052, .036, ss(-.01, -.03, p[2])), mix(.036, .026, ss(-.01, -.03, p[2])), ax + s * .003) + ss(-.095, -.125, p[2]) * ss(.150, .130, p[1]) * ss(.030, .020, ax); c = mix3(c, VIT, Math.min(1, mage) * .95); // vit mage och bringa
+    const len = mix(.020, .013, ss(.09, .06, p[1])) * mix(.40, 1, ss(-.135, -.075, p[2]));
     return { c, len, d: [p[0] * 2, -.25 - .4 * ss(.3, .9, Math.abs(n[0])), .9] };
   }, .012);
   yield* B.skin(LIMB, .0064, (p, n) => { const f = ss(.030, .012, p[1]); return { c: mix3(ROD, MORK, .25 + f * .35), len: n[1] < -.4 && p[1] < .012 ? .0008 : mix(.0095, .0042, f), d: [0, -.7, -.2] }; });
@@ -56,7 +56,7 @@ export function* form(): Steg<{ skin: THREE.BufferGeometry; fur: THREE.BufferGeo
     for (let i = 0; i < 5; i++) { const a = (i - 2) * .0050; B.ball([H[3][0] * s + a, .006, H[3][2] - .010 + Math.abs(a) * .8], [.0030, .0034, .0100], () => MORK, s < 0 ? 10 : 13, 0, 0, 7, 6); B.ball([H[3][0] * s + a * 1.1, .004, H[3][2] - .021 + Math.abs(a) * .8], [.0011, .0016, .0046], () => SVART, s < 0 ? 10 : 13, 0, 2, 6, 5); }
     for (let i = 0; i < 5; i++) { const q0 = h(s * .011, -.016 + (i % 3) * .003, -.054 + (i >> 1) * .004), d = new THREE.Vector3(s, .22 - (i % 3) * .24, .05 + (i >> 1) * .3).normalize(), l = .046, w = .0005, q = (t: number, y: number) => B.vert([q0[0] + d.x * l * t, q0[1] + d.y * l * t - t * t * .008 + y, q0[2] + d.z * l * t], [0, 1, 0], [.05, .03, .02], [2], [1], 0, [0, 0, 0], 0), a = q(0, w), b = q(0, -w), c = q(.55, w * .7), e = q(.55, -w * .7), g = q(1, 0); B.tri(a, b, c, false); B.tri(b, e, c, false); B.tri(c, e, g, false); }
   }
-  B.ball(h(0, -.0150, -.0725), [.0062, .0050, .0045], () => [.075, .030, .026], 2, 0, 2); B.ball(h(0, -.0300, -.0560), [.0085, .0055, .0150], () => VIT, 3, .003);
+  B.ball(h(0, -.0150, -.0725), [.0062, .0050, .0045], () => [.075, .030, .026], 2, 0, 2); B.ball(h(0, -.0270, -.0460), [.0100, .0050, .0200], () => [.10, .028, .024], 2, 0, 0); /* mörkt gap bakom hakan */ B.ball(h(0, -.0300, -.0460), [.0105, .0062, .0240], () => VIT, 3, .003);
   yield; const skin = B.geo(B.ix); return { skin, fur: B.geo(B.fur) };
 }
 
@@ -99,12 +99,12 @@ export class Ekorre {
     if ((this.nasta -= dt) < 0) { this.nasta = .35 + Math.random() * 1.3; this.ry = (Math.random() - .5) * 1.5; this.rp = (Math.random() - .4) * .5; }
     let ty = this.ry * (1 - go) * (1 - L) * (1 - k.ata), tp = this.rp * (1 - go) * (1 - L) * (1 - k.ata) - .04; if (this.look) { this.a.copy(this.look).sub(this.pos).applyQuaternion(this.qq.copy(this.group.quaternion).invert()); this.a.y -= .16 * S; ty = Math.max(-1.1, Math.min(1.1, Math.atan2(-this.a.x, -this.a.z))); tp = Math.max(-.7, Math.min(.8, Math.atan2(this.a.y, Math.hypot(this.a.x, this.a.z)))); } ty += k.sv * .4;
     this.hy = damp(this.hy, ty, 17, dt); this.hp = damp(this.hp, tp, 17, dt); const nib = k.ata * Math.sin(t * 34) * .04;
-    this.hinge(m[2], m[1], NECK, this.hp - pit * .85 - flex * .18 - sit * .10 + nib - k.ata * .12 + this.prat * .05, this.hy, this.hy * -.15); this.hinge(m[3], m[2], h(0, -.022, -.020), -k.ata * (.14 + .14 * Math.sin(t * 34)) - this.prat * .46, 0, 0);
+    this.hinge(m[2], m[1], NECK, this.hp - pit * .85 - flex * .18 - sit * .10 + nib - k.ata * .12 + this.prat * .05, this.hy, this.hy * -.15); this.hinge(m[3], m[2], h(0, -.022, -.020), -k.ata * (.14 + .14 * Math.sin(t * 34)) - this.prat * .30, 0, 0);
     for (const i of [0, 1]) { const s = i ? 1 : -1; this.hinge(m[14 + i], m[2], h(.0215 * s, .026, .010), .10 + run * .35 + L * .45 + Math.max(0, Math.sin(t * .9 + i * 2) - .95) * 6 * Math.sin(t * 50), 0, -s * (.10 + run * .1)); }
     const y0 = (x: number) => -Math.min(.05, x * x * .5 * this.rund * S), rf = .085 * go * mix(.6, 1.15, run), rh = .090 * go * mix(.6, 1.2, run), M = this.j2;
     for (const i of [0, 1]) {
       const s = i ? 1 : -1, p = c + 2.5 + i * mix(Math.PI, .45, run), fz = -Math.cos(p) * rf, up = Math.max(0, Math.sin(p)) * .040 * go; M.set(F[2][0] * s * (1 + k.huk * .3), .014 + up + y0(F[2][0]), F[2][2] + fz + k.huk * .01);
-      if (sit > .01) { this.k.set(s * mix(.026, .012, k.ata), mix(.100, .152, k.ata) + Math.sin(t * 34 + i) * .002 * k.ata, -.118 - k.ata * .062).applyMatrix4(m[1]).lerp(M, 1 - ss(.1, .8, sit)); M.copy(this.k); }
+      if (sit > .01) { /* framför bröstet i vila, vid munnen när den äter */ this.d.set(...h(s * .016, -.050 + Math.sin(t * 34 + i) * .002, -.066)).applyMatrix4(m[2]); this.k.set(s * .018, .041 + br * 2, -.078).applyMatrix4(m[1]).lerp(this.d, k.ata).lerp(M, 1 - ss(.1, .8, sit)); M.copy(this.k); }
       if (L > .01) { this.d.set(s * mix(.060, .040, land), mix(.118, .060, land), mix(-.205, -.185, land)); M.lerp(this.d, L); } this.ben(4 + i * 2, F, s, m[1], M.clone(), [.4, -.1, 1]);
       const p2 = c + i * mix(Math.PI, .35, run), hz = -Math.cos(p2) * rh, u2 = Math.max(0, Math.sin(p2)) * .036 * go; M.set(H[2][0] * s, .030 + u2 * 1.2 + y0(H[2][0]), H[2][2] + hz - sit * .012 - k.huk * .012);
       if (L > .01) { this.d.set(s * mix(.062, .050, land), mix(.088, .045, land), mix(.250, .085, land)); M.lerp(this.d, L); } const an = M.clone(); this.ben(8 + i * 3, H, s, m[0], an, [.45, .2, -1]);
@@ -116,7 +116,7 @@ export class Ekorre {
     for (let i = 1; i < NT; i++) { const u = i / (NT - 1), vila = [-.10, -.16, -.10, .10, .42, .62][i - 1] ?? 0, spr = Math.sin(c - i * .85) * .17 * run + .02; this.tp[i] = damp(this.tp[i], mix(mix(vila + flick * .10 * u, spr, go), (i > 4 ? .06 : -.03) + Math.sin(t * 9 - i) * .04 - land * .10, L), 13 - i, dt); this.ty[i] = damp(this.ty[i], this.ty[i - 1] * .72 + Math.sin(t * 1.9 - i * .7) * .03, 12, dt); }
     let bas = m[0]; for (let i = 0; i < NT; i++) { const K = this.kura; this.hinge(m[16 + i], bas, [0, TAIL[1], TAIL[2] + i * SEG], mix(this.tp[i], i ? 0 : -.1, K), mix(this.ty[i], i ? .62 : 1.0, K), 0); bas = m[16 + i]; }
     const ned = Math.sin(c) > 0; if (ned !== this.ned) { this.ned = ned; if (go > .6 && ned) this.onSteg(); }
-    const vis = k.ata * sit; this.kotte.visible = vis > .3; if (this.kotte.visible) { this.M.makeRotationFromEuler(this.e.set(.35, t * 1.4, 1.35, 'ZYX')); this.M.scale(this.c.setScalar(ss(.3, .7, vis))); this.M.setPosition(0, .156, -.196); this.kotte.matrix.multiplyMatrices(m[1], this.M); }
+    const vis = k.ata * sit; this.kotte.visible = vis > .3; if (this.kotte.visible) { this.M.makeRotationFromEuler(this.e.set(.35, t * 1.4, 1.35, 'ZYX')); this.M.scale(this.c.setScalar(ss(.3, .7, vis))); this.M.setPosition(...h(0, -.046, -.088)); this.kotte.matrix.multiplyMatrices(m[2], this.M); }
     const g = this.group; g.position.copy(this.pos); g.quaternion.slerp(this.q, 1 - Math.exp(-(L > .5 ? 9 : 15) * dt)); g.scale.setScalar(S); g.updateMatrix(); g.updateMatrixWorld(true);
     const b = t % 3.7; this.uni.uBlink.value = b < .12 ? Math.sin(Math.PI * b / .12) : 0;
   }
