@@ -1,0 +1,143 @@
+import * as THREE from 'three';
+import type { Input } from '../input';
+import type { Sound } from '../sound';
+import type { Ekorre } from './ekorre';
+import type { Gnistor } from './gnistor';
+import { KANT, mark, mix, Skog, ss, type Gren, type Trad } from './skog';
+
+/* En tumme: dra för att springa, släpp ytterst på grenen för att hoppa. Hoppet siktar själv på den bästa grenen åt det håll man drar,
+   och banan räknas om hela vägen, så att man alltid landar även när grenen gungar. */
+type Mal = { g: Gren; s: number } | { t: Trad; h: number; th: number };
+type Lage = 'mark' | 'stam' | 'gren' | 'luft';
+const V = () => new THREE.Vector3(), G = 7.4, UPP = new THREE.Vector3(0, 1, 0), vrid = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
+
+export class Spel {
+  lage: Lage = 'mark'; pos = V(); fram = new THREE.Vector3(0, 0, -1); upp = UPP.clone(); v = 0; tid = 0;
+  g: Gren | null = null; s = 0; t: Trad | null = null; h = 0; th = 0; private dir = 1; private grenMinne: Gren | null = null; private trotta = 0; /** träden man nyss var i, så att färden går vidare */ private spar: number[] = [];
+  mal: Mal | null = null; private visat = V(); hast = V(); private kvar = 0; private hel = 1; private ansats = -1; spets = false; private fri = 0;
+  /** samma tumrörelse fortsätter åt samma håll, även när kameran svänger */ private las: { x: number; y: number; d: number } | null = null;
+  private x = 0; private y = 0; private m = 0; private holl = 0; private sx = 0; private vila = 0; private off = V(); private sist = V();
+  /** för hjälptexten och proven */ antal = { hopp: 0, landat: 0, fall: 0, sprang: 0, utpa: 0 }; ny: (h: string) => void = () => {};
+  yaw = 0; private yv = 0; private lut = -.12; private dist = 1.5; private fok = V(); private vid = 0; private skak = 0; private sidan = 1; private lit = 1; avst = 1;
+  constructor(public skog: Skog, public e: Ekorre, public cam: THREE.PerspectiveCamera, public inp: Input, public ljud: Sound, public gn: Gnistor, public lugn: () => boolean) {
+    e.onSteg = () => { if (this.lage === 'mark') ljud.tass(false, .35); else ljud.krafs(0, .035); }; this.start();
+  }
+  start() {
+    const t = this.skog.trad[0], g = t.grenar.reduce((a, b) => Math.abs(b.h - 3.6) < Math.abs(a.h - 3.6) ? b : a); this.lage = 'gren'; this.t = t; this.g = g; this.s = g.L * .60; this.dir = 1; this.stall(); this.sist.copy(this.pos); this.off.set(0, 0, 0); this.yaw = Math.atan2(-this.fram.x, -this.fram.z) + .5; this.fok.copy(this.pos);
+    this.e.pos.copy(this.pos); this.e.q.setFromRotationMatrix(this.bas()); this.e.group.quaternion.copy(this.e.q); this.kamera(0, true);
+  }
+  private M = new THREE.Matrix4(); private a = V(); private b = V(); private c = V(); private d = V(); private n = V();
+  private bas() { this.fram.addScaledVector(this.upp, -this.fram.dot(this.upp)); if (this.fram.lengthSq() < 1e-6) this.fram.set(this.upp.y, this.upp.z, this.upp.x); this.fram.normalize(); this.a.copy(this.fram).negate(); this.b.crossVectors(this.upp, this.a); return this.M.makeBasis(this.b, this.upp, this.a); }
+  private normal(th: number, o: THREE.Vector3) { return o.set(Math.cos(th), 0, Math.sin(th)); }
+  private stamPunkt(t: Trad, h: number, th: number, o: THREE.Vector3) { const r = this.skog.radie(t, h) * 1.02; this.skog.axel(t, h, o); o.x += Math.cos(th) * r; o.z += Math.sin(th) * r; return o; }
+  /** Läget på underlaget blir en plats och en riktning i världen. */
+  private stall() {
+    const S = this.skog; if (this.lage === 'gren' && this.g) { const g = this.g; S.punkt(g, this.s, this.pos); S.tangent(g, this.s, this.c); this.upp.copy(UPP).addScaledVector(this.c, -this.c.y).normalize(); this.pos.addScaledVector(this.upp, S.grad(g, this.s) * .97); this.fram.copy(this.c).multiplyScalar(this.dir); }
+    else if (this.lage === 'stam' && this.t) { this.stamPunkt(this.t, this.h, this.th, this.pos); this.normal(this.th, this.upp); }
+  }
+  private byt(l: Lage) { this.lage = l; }
+  malPunkt(m: Mal, o: THREE.Vector3) { if ('g' in m) { this.skog.punkt(m.g, m.s, o); o.y += this.skog.grad(m.g, m.s); return o; } return this.stamPunkt(m.t, m.h, m.th, o); }
+  /** Bästa landningen åt det håll tummen pekar. Snäll på sidan, noga med avståndet. */
+  sok(p: THREE.Vector3, sikte: number, luft = false): Mal | null {
+    const S = this.skog; let b = 1e9, val: Mal | null = null; const sx = -Math.sin(sikte), sz = -Math.cos(sikte), fr = this.g?.tr ?? -1;
+    const prova = (q: THREE.Vector3, k: number, m: () => Mal) => { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), dy = q.y - p.y; if (d < (luft ? .5 : 1.0) || d > 4.9 || dy > .15 + Math.min(.95, d * .38) || dy < -3.4) return; const v = Math.acos(Math.max(-1, Math.min(1, (dx * sx + dz * sz) / d))); if (v > 1.15) return; const c = v * v * 3.2 + Math.abs(d - 2.6) * .32 + Math.abs(dy + .25) * .38 + k; if (c < b) { b = c; val = m(); } };
+    for (const g of S.grenar) { if (g === this.g) continue; const t = S.trad[g.tr]; if ((t.x - p.x) ** 2 + (t.z - p.z) ** 2 > 60) continue; for (const u of [.48, .62, .76, .88]) { const s = g.L * u; S.punkt(g, s, this.d); prova(this.d, (g.tr === fr ? 1.4 : 0) + (g === this.grenMinne ? .7 : 0) + (this.spar.includes(g.tr) ? .55 : 0) + Math.abs(u - .7) * .5, () => ({ g, s })); } }
+    for (let i = 0; i < S.trad.length; i++) { const t = S.trad[i]; if (i === fr) continue; const th = Math.atan2(p.z - t.z, p.x - t.x), h = Math.max(.5, Math.min(t.topp - .4, p.y - t.y - .35)); this.stamPunkt(t, h, th, this.d); prova(this.d, 1.0, () => ({ t, h, th })); }
+    return val;
+  }
+  private hoppa() {
+    const S = this.skog; this.ansats = -1; this.antal.hopp++; this.fri = 0; if (this.g) this.g.bv += .55; this.pos.y += .02; const m = this.mal; this.ljud.svep(.22); this.ljud.krafs(0, .06); this.gn.flis(this.pos, 7, .5);
+    if (m) { this.malPunkt(m, this.a); const d = Math.hypot(this.a.x - this.pos.x, this.a.z - this.pos.z), dy = this.a.y - this.pos.y, T = Math.max(.52 + d * .15, .55 + Math.sqrt(Math.max(0, -dy)) * .22 + Math.max(0, dy) * .25); this.kvar = this.hel = T; this.hast.copy(this.a).sub(this.pos).divideScalar(T); this.hast.y += .5 * G * T; }
+    else { this.hast.set(-Math.sin(this.sikte()), 0, -Math.cos(this.sikte())).multiplyScalar(2.7); this.hast.y = 2.5; this.kvar = 0; this.hel = 1; }
+    this.grenMinne = this.g; this.byt('luft'); this.sidan = this.fri2(m); this.spets = false; this.las = null; void S; this.ny('hopp');
+  }
+  /** Vilken sida om hoppet som är fri från stammar, så att kameran kan glida ut dit. */
+  private fri2(m: Mal | null) { if (!m) return 0; this.malPunkt(m, this.a); this.a.add(this.pos).multiplyScalar(.5); const f = Math.atan2(-this.hast.x, -this.hast.z); let b = 0, val = 0; for (const s of [1, -1]) { let n = 9; for (const r of [.9, 1.5]) { const x = this.a.x + Math.sin(f + s * .95) * r, z = this.a.z + Math.cos(f + s * .95) * r; for (const t of this.skog.trad) n = Math.min(n, Math.hypot(t.x - x, t.z - z)); } if (n > b) { b = n; val = s; } } return b > .55 ? val : 0; }
+  private sikte() { const f = this.lage === 'gren' || this.lage === 'stam' ? Math.atan2(-this.fram.x, -this.fram.z) : this.yaw; return f - this.sx * .75; }
+  /** Tryck: hoppa från där man är. */
+  tryck() { if (this.lage === 'gren' && this.g && this.s > this.g.L * .25 && this.dir > 0) { this.mal = this.sok(this.pos, this.sikte()); this.ansats = .10; } else if (this.lage === 'stam') { this.fram.copy(this.upp); const y = Math.atan2(-this.upp.x, -this.upp.z); this.mal = this.sok(this.pos, y - this.sx * .75); if (this.mal) this.ansats = .10; } else if (this.lage === 'mark') { const t = this.narmast(2.4); if (t) { this.mal = { t, h: 1.0, th: Math.atan2(this.pos.z - t.z, this.pos.x - t.x) }; this.ansats = .10; } } }
+  private narmast(r: number) { let b = r, val: Trad | null = null; for (const t of this.skog.trad) { const dx = t.x - this.pos.x, dz = t.z - this.pos.z, d = Math.hypot(dx, dz); if (d < b && (dx * -Math.sin(this.yaw) + dz * -Math.cos(this.yaw)) / d > .3) { b = d; val = t; } } return val; }
+  private landa(m: Mal) {
+    const f = Math.min(1, this.hast.length() / 5), nere = this.hast.y; this.antal.landat++; this.sist.copy(this.pos); this.vila = 0; this.trotta = 0;
+    const i = 'g' in m ? m.g.tr : this.skog.trad.indexOf(m.t); if (this.spar.at(-1) !== i) this.spar.push(i); if (this.spar.length > 5) this.spar.shift();
+    if ('g' in m) { this.lage = 'gren'; this.g = m.g; this.t = this.skog.trad[m.g.tr]; this.s = m.s; this.skog.tangent(m.g, m.s, this.c); this.dir = this.c.x * this.hast.x + this.c.z * this.hast.z >= 0 ? 1 : -1; m.g.bv += Math.max(.4, -nere * .52) * (m.s / m.g.L) ** 2 + .35; this.gn.barr(this.pos, 10); } else { this.lage = 'stam'; this.g = null; this.t = m.t; this.h = m.h; this.th = m.th; this.fram.copy(UPP); this.gn.flis(this.pos, 14, 1); }
+    this.v = this.m > .2 ? 1.6 : .9; this.las = this.m > .2 ? { x: this.x, y: this.y, d: this.dir } : null; this.stall(); this.off.copy(this.sist).sub(this.pos); this.e.huk = 1; this.skak = f; this.ljud.tramp(); this.ljud.krafs(0, .09); this.ljud.gnag(); this.ny('landat');
+  }
+  /** Tummens riktning, eller den gamla om den inte har ändrats. */
+  private styr(d: number): number { if (this.m < .15) { return 0; } if (this.las) { const k = (this.x * this.las.x + this.y * this.las.y) / (this.m * Math.hypot(this.las.x, this.las.y) + 1e-6); if (k > .62) return this.las.d; this.las = null; } const t = Math.abs(d) > .22 ? Math.sign(d) : this.m > .4 ? this.dir : 0; /* pekar tummen tvärs över grenen springer ekorren vidare dit den är vänd */ if (t) this.las = { x: this.x, y: this.y, d: t }; return t; }
+
+  steg(dt: number) {
+    this.tid += dt; const S = this.skog, I = this.inp; this.x = I.haller ? I.x : 0; this.y = I.haller ? I.y : 0; this.m = Math.min(1, Math.hypot(this.x, this.y)); const held = I.haller, slappt = this.holl > .12 && !held; this.holl = held ? this.holl + dt : 0; if (held) this.sx = this.x;
+    const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), wx = -sy * this.y + cy * this.x, wz = -cy * this.y - sy * this.x; // tummen i världen
+    this.sist.copy(this.pos); const fore = this.lage; let vill = 0; this.e.huk = damp(this.e.huk, 0, 7, dt); this.e.svang = 0;
+    if (this.ansats >= 0) { this.e.huk = 1; this.v = 0; if (this.lage === 'gren' && this.g) this.g.last = this.tyngd(this.g); this.stall(); if ((this.ansats -= dt) < 0) this.hoppa(); }
+    else if (this.lage === 'gren' && this.g) {
+      const g = this.g; S.tangent(g, this.s, this.c); const l = Math.hypot(this.c.x, this.c.z), r = this.styr((wx * this.c.x + wz * this.c.z) / l / Math.max(.2, this.m)); if (r) this.dir = r; vill = r ? mix(1.1, 3.3, ss(.2, .9, this.m)) : 0; this.v = damp(this.v, vill, vill > this.v ? 9 : 12, dt);
+      const nara = ss(0, .5, g.L - this.s); if (this.dir > 0) this.v = Math.min(this.v, .25 + 3.2 * nara); this.s += this.v * this.dir * dt; g.last = this.tyngd(g); this.antal.sprang += this.v * dt;
+      const ute = this.s > g.L * .52 && this.dir > 0; this.spets = this.s >= g.L - .05; if (this.spets) { this.s = g.L - .04; this.v = 0; this.e.huk = damp(this.e.huk, 1, 16, dt); }
+      this.mal = ute ? this.sok(this.pos, this.sikte()) : null; if (this.s > g.L * .5) { if (!this.trotta) { this.trotta = 1; this.antal.utpa++; this.ny('ute'); } }
+      if (ute && slappt) this.ansats = this.spets ? .03 : .07;
+      else if (this.s < S.radie(this.t!, g.h) + .02 && this.dir < 0) { this.lage = 'stam'; this.th = g.az; this.h = g.h + .10; this.grenMinne = g; this.g = null; this.mal = null; this.spets = false; this.las = this.m > .15 ? { x: this.x, y: this.y, d: 9 } : null; this.fram.copy(UPP); this.ny('stam'); }
+      else this.s = Math.max(this.s, S.radie(this.t!, g.h));
+      this.stall();
+    } else if (this.lage === 'stam' && this.t) {
+      const t = this.t; let x = this.x, y = this.y; if (this.las) { const r = this.styr(0); if (r === 9) { x = 0; y = this.m; } }
+      const R = S.radie(t, this.h); this.normal(this.th, this.n); const hoger = Math.sign(cy * -this.n.z - sy * this.n.x) || 1; let vh = y, vt = x * hoger; if (this.m < .15) vh = vt = 0; // vt: runt stammen, positivt åt växande vinkel
+      const nasta = y > .3 && Math.abs(x) < .55 * this.m + .05 ? this.grenOver(t) : null; if (nasta) { const da = vrid(nasta.az - this.th) * R, dh = nasta.h - this.h, l = Math.hypot(da, dh) + 1e-6; vt = da / l * this.m; vh = dh / l * this.m; }
+      vill = Math.hypot(vh, vt) * 2.5; this.v = damp(this.v, vill, 11, dt); if (vill > .1) { const l = Math.hypot(vh, vt), q = this.v / l; this.h += vh * q * dt; this.th += vt * q * dt / Math.max(.12, R); this.antal.sprang += this.v * dt; this.c.set(-Math.sin(this.th) * vt, vh, Math.cos(this.th) * vt).normalize(); this.fram.lerp(this.c, 1 - Math.exp(-14 * dt)); }
+      if (this.h > t.topp) { this.h = t.topp; } for (const g of t.grenar) { const da = Math.abs(vrid(g.az - this.th)) * R, dh = Math.abs(g.h - this.h); if (g === this.grenMinne) { if (dh > .45 || da > .35) this.grenMinne = null; else continue; } if (dh < .13 && da < .12 && (nasta === g || Math.abs(x) > .3 * this.m && this.m > .2)) { this.lage = 'gren'; this.g = g; this.s = S.radie(t, g.h) + .05; this.dir = 1; this.trotta = 0; this.las = { x: this.x, y: this.y, d: 1 }; this.ny('gren'); break; } }
+      if (this.lage === 'stam' && this.h < .10) { if (vh < 0) { this.lage = 'mark'; this.normal(this.th, this.n); const ax = t.x + this.n.x * (R + .16), az = t.z + this.n.z * (R + .16); this.pos.set(ax, mark(ax, az), az); this.fram.copy(this.n); this.las = null; } else this.h = .10; }
+      this.stall();
+    } else if (this.lage === 'mark') {
+      const l = Math.hypot(wx, wz); vill = this.m > .15 ? mix(1, 3.5, ss(.2, .95, this.m)) : 0; this.v = damp(this.v, vill, 8, dt); if (vill) { const a = Math.atan2(-this.fram.x, -this.fram.z), da = vrid(Math.atan2(-wx, -wz) - a), k = a + da * (1 - Math.exp(-10 * dt)); this.fram.set(-Math.sin(k), 0, -Math.cos(k)); this.e.svang = Math.max(-1, Math.min(1, da * 1.2)); } else { this.fram.y = 0; this.fram.normalize(); }
+      this.pos.addScaledVector(this.fram, this.v * dt); this.antal.sprang += this.v * dt; const rr = Math.hypot(this.pos.x, this.pos.z); if (rr > KANT) { this.pos.x *= KANT / rr; this.pos.z *= KANT / rr; }
+      for (const s of S.stenar) { const dx = this.pos.x - s[0], dz = this.pos.z - s[1], d = Math.hypot(dx, dz); if (d < s[2] + .08 && s[4] > .12) { this.pos.x = s[0] + dx / d * (s[2] + .08); this.pos.z = s[1] + dz / d * (s[2] + .08); } }
+      for (const t of S.trad) { const dx = this.pos.x - t.x, dz = this.pos.z - t.z, d = Math.hypot(dx, dz), R = S.radie(t, .1) + .13; if (d < R) { if (vill && (wx * dx + wz * dz) / d / l < -.25) { this.lage = 'stam'; this.t = t; this.th = Math.atan2(dz, dx); this.h = .14; this.fram.copy(UPP); this.grenMinne = null; this.las = { x: this.x, y: this.y, d: 9 }; this.ny('stam'); break; } this.pos.x = t.x + dx / d * R; this.pos.z = t.z + dz / d * R; } }
+      if (this.lage === 'mark') { this.pos.y = mark(this.pos.x, this.pos.z); this.upp.set(mark(this.pos.x - .1, this.pos.z) - mark(this.pos.x + .1, this.pos.z), .2, mark(this.pos.x, this.pos.z - .1) - mark(this.pos.x, this.pos.z + .1)).normalize(); } else this.stall();
+      this.mal = null;
+    } else this.flyg(dt);
+    if (this.lage !== fore && this.lage !== 'luft' && fore !== 'luft') { this.off.add(this.sist).sub(this.pos); if (this.off.length() > .6) this.off.setLength(.6); }
+    this.off.multiplyScalar(Math.exp(-11 * dt)); this.vila = this.v < .1 && this.lage !== 'luft' && !this.spets ? this.vila + dt : 0;
+    const e = this.e; e.pos.copy(this.pos).add(this.off); e.q.setFromRotationMatrix(this.bas()); e.v = this.lage === 'luft' ? 0 : this.v; e.luft = this.lage === 'luft' ? 1 : 0; e.sit = this.lage !== 'stam' && this.vila > .5 ? 1 : 0; e.ata = this.vila > 2.2 && Math.sin(this.tid * .9) > -.5 && this.lage !== 'stam' ? 1 : 0; e.rund = this.lage === 'gren' && this.g ? 1 / S.grad(this.g, this.s) : this.lage === 'stam' ? 3 : 0;
+    if (this.mal && this.lage === 'gren') { this.malPunkt(this.mal, this.visat); e.look = this.visat; } else if (this.lage === 'luft' && this.mal) { this.malPunkt(this.mal, this.visat); e.look = this.visat; } else e.look = null;
+    this.gn.mal(this.mal && (this.lage === 'gren' || this.lage === 'luft') ? this.visat : null, this.lage === 'luft' ? .5 : 1);
+  }
+  private tyngd(g: Gren) { return .15 * (this.s / g.L) ** 2; }
+  private flyg(dt: number) {
+    const S = this.skog; this.fri += dt; const h = this.hast; this.e.svang = this.x; if (this.mal) {
+      // styr med svansen: håll åt sidan så väljer ekorren en gren däråt, så länge det finns tid
+      const u = 1 - this.kvar / this.hel; if (Math.abs(this.x) > .45 && u < .55 && u > .08) { const f = Math.atan2(-h.x, -h.z), n = this.sok(this.pos, f - this.x * .8, true); if (n && !this.samma(n)) { this.malPunkt(n, this.a); const d = Math.hypot(this.a.x - this.pos.x, this.a.z - this.pos.z); if (d < 3.4 && d > .9 && this.a.y < this.pos.y + .35) { this.mal = n; const k = Math.max(this.kvar, .42 + d * .13); this.hel = this.hel - this.kvar + k; this.kvar = k; } } }
+      if ('g' in this.mal && Math.abs(this.y) > .3) this.mal.s = Math.max(this.mal.g.L * .4, Math.min(this.mal.g.L * .92, this.mal.s));
+      const T = Math.max(.03, this.kvar); this.malPunkt(this.mal, this.a); this.b.copy(this.a).sub(this.pos).addScaledVector(h, -T).multiplyScalar(2 / (T * T)); if (this.b.length() > 60) this.b.setLength(60); this.pos.addScaledVector(h, dt).addScaledVector(this.b, .5 * dt * dt); h.addScaledVector(this.b, dt); this.kvar -= dt; if (this.kvar <= .02) { this.landa(this.mal); return; }
+    } else { // fritt fall: svansen bromsar, och varje gren i närheten går att gripa
+      h.y -= G * dt; if (h.y < -3.6) h.y = damp(h.y, -3.6, 6, dt); const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw); h.x += (-sy * this.y + cy * this.x) * 5 * dt; h.z += (-cy * this.y - sy * this.x) * 5 * dt; const l = Math.hypot(h.x, h.z); if (l > 3) { h.x *= 3 / l; h.z *= 3 / l; } this.pos.addScaledVector(h, dt);
+      if (this.fri > .3 && h.y < 0) { for (const g of S.grenar) { const t = S.trad[g.tr]; if (g === this.g || Math.abs(t.y + g.h - this.pos.y) > 1.2 || (t.x - this.pos.x) ** 2 + (t.z - this.pos.z) ** 2 > 10) continue; for (const u of [.4, .55, .7, .85]) { S.punkt(g, g.L * u, this.a); if (this.a.distanceTo(this.pos) < .75) { this.mal = { g, s: g.L * u }; this.kvar = this.hel = .24; return; } } } }
+      for (const t of S.trad) { const d = Math.hypot(t.x - this.pos.x, t.z - this.pos.z), hh = this.pos.y - t.y; if (d < S.radie(t, hh) + .35 && this.fri > .3 && hh > .3 && hh < t.topp) { this.mal = { t, h: hh - .1, th: Math.atan2(this.pos.z - t.z, this.pos.x - t.x) }; this.kvar = this.hel = .18; return; } }
+      const y = mark(this.pos.x, this.pos.z); if (this.pos.y < y + .02) { this.pos.y = y; this.lage = 'mark'; this.antal.fall++; this.g = null; this.fram.set(h.x, 0, h.z).normalize(); this.v = 1.4; this.e.huk = 1; this.skak = .7; this.ljud.poff(); this.gn.barr(this.pos, 18); this.ny('mossa'); return; }
+    }
+    this.fram.copy(h).normalize(); this.fram.y *= .75; this.upp.copy(UPP); const sl = this.x * .35; this.upp.x += Math.cos(this.yaw) * sl; this.upp.z -= Math.sin(this.yaw) * sl; this.upp.normalize(); this.e.fas = Math.min(1, 1 - this.kvar / this.hel); if (!this.mal) this.e.fas = .5;
+  }
+  private samma(m: Mal) { const n = this.mal; return !!n && ('g' in m && 'g' in n && m.g === n.g || 't' in m && 't' in n && m.t === n.t); }
+  /** Helst en gren ut åt sidan sett från kameran: då följer ögat med utan att bilden snurrar runt. */
+  private svang(az: number) { const d = Math.abs(vrid(Math.atan2(-Math.cos(az), -Math.sin(az)) - this.yaw)); return 1.1 * Math.max(0, d - 1.2) + .9 * Math.max(0, .8 - d); }
+  /** Nästa gren uppåt när man bara håller framåt. Högst upp blir det närmaste gren. */
+  private grenOver(t: Trad): Gren | null { let b = 1e9, v: Gren | null = null; for (const g of t.grenar) { if (g === this.grenMinne) continue; const dh = g.h - this.h; const c = (dh > -.12 ? dh : 3 + -dh * 1.5) + Math.abs(vrid(g.az - this.th)) * .12 + this.svang(g.az); if (c < b) { b = c; v = g; } } return v; }
+
+  /** Kameran håller ekorren i bild hela tiden och är aldrig bakom en stam. */
+  kamera(dt: number, direkt = false) {
+    const S = this.skog, c = this.cam, bred = c.aspect > 1, still = this.lugn(); let y = this.yaw, k = 2.6, d = bred ? 1.12 : 1.25, l = -.24;
+    if (this.lage === 'gren') { y = Math.atan2(-this.fram.x, -this.fram.z); if (this.spets || this.mal) y -= this.sx * (this.holl ? .45 : 0); k = this.v > .3 || this.spets ? 2.7 : .5; l = this.spets || this.mal ? -.17 : -.26; d += this.mal ? .20 : 0; }
+    else if (this.lage === 'stam') { const n = Math.atan2(this.upp.x, this.upp.z), f = vrid(n - y), tol = 1.2; y = Math.abs(f) > tol ? y + f - Math.sign(f) * tol : y; k = 2.6; d += .10; l = this.fram.y > .3 ? .10 : -.30; }
+    else if (this.lage === 'luft') { const u = Math.min(1, this.kvar / this.hel); y = Math.atan2(-this.hast.x, -this.hast.z) + (still ? 0 : this.sidan * .55 * ss(0, .45, u)); k = 3.1; d += .28; l = -.13; } else { if (this.v > .4) y = Math.atan2(-this.fram.x, -this.fram.z); k = Math.abs(this.x) > .15 || this.y > .15 ? 1.5 : .0; d += .15; l = -.30; }
+    let f = vrid(y - this.yaw); const mx = 1.8, tol = this.lage === 'gren' ? this.mal ? .42 : .85 : this.lage === 'luft' ? .30 : 0; f = Math.sign(f) * Math.max(0, Math.abs(f) - tol); /* kameran får stå lite snett: då blir bilden lugnare, och man ser ekorren från sidan */ this.yv = damp(this.yv, Math.max(-mx, Math.min(mx, f * k)), 6, dt); this.yaw += this.yv * dt; this.lut = damp(this.lut, l, 2.6, dt); if (direkt) { this.lut = l; this.dist = d; }
+    this.a.copy(this.e.pos).addScaledVector(this.lage === 'luft' ? UPP : this.upp, .10); this.a.y += .05; if (direkt) this.fok.copy(this.a); const fk = this.lage === 'luft' ? 11 : 9; this.fok.x = damp(this.fok.x, this.a.x, fk, dt); this.fok.z = damp(this.fok.z, this.a.z, fk, dt); this.fok.y = damp(this.fok.y, this.a.y, fk * .8, dt);
+    const cl = Math.cos(this.lut), dx = Math.sin(this.yaw) * cl, dz = Math.cos(this.yaw) * cl, dy = -Math.sin(this.lut) + .10; let bast = d; // bakåt från ekorren
+    for (const t of S.trad) { const ox = this.fok.x - t.x, oz = this.fok.z - t.z; if (ox * ox + oz * oz > 14) continue; const hh = this.fok.y + dy * d * .5 - t.y, R = S.radie(t, Math.max(.2, hh)) + .13, A = dx * dx + dz * dz, B = ox * dx + oz * dz, C = ox * ox + oz * oz - R * R, D = B * B - A * C; if (D <= 0) continue; const q = (-B - Math.sqrt(D)) / A, q2 = (-B + Math.sqrt(D)) / A; if (q2 < 0) continue; if (q > .02 && q < bast) bast = Math.max(.42, q); }
+    this.dist = damp(this.dist, bast, bast < this.dist ? 12 : 2.2, dt); const D = this.dist; c.position.set(this.fok.x + dx * D, this.fok.y + dy * D, this.fok.z + dz * D);
+    for (const t of S.trad) { const h = c.position.y - t.y, ex = c.position.x - t.x, ez = c.position.z - t.z, r = Math.hypot(ex, ez), R = S.radie(t, Math.max(.1, h)) + .10; if (r < R) { c.position.x = t.x + ex / r * R; c.position.z = t.z + ez / r * R; } } const my = mark(c.position.x, c.position.z) + .16; if (c.position.y < my) c.position.y = my;
+    this.b.copy(this.fok); this.b.y += bred ? .06 : .13; c.up.set(0, 1, 0); c.lookAt(this.b); if (!still) { this.skak = damp(this.skak, 0, 9, dt); c.rotateZ(-this.yv * .018 - this.e.svang * (this.lage === 'luft' ? .05 : 0)); c.rotateX(Math.sin(this.tid * 38) * this.skak * .004); }
+    this.vid = damp(this.vid, this.lage === 'luft' && !still ? 7 : 0, 3, dt); const fov = (bred ? 50 : 64) + this.vid; if (Math.abs(c.fov - fov) > .02) { c.fov = fov; c.updateProjectionMatrix(); } c.updateMatrixWorld(); this.avst = c.position.distanceTo(this.e.pos);
+    this.lit = damp(this.lit, mix(.10, 1.05, S.ljus(this.e.pos)), direkt ? 1e3 : 9, Math.max(dt, .001)); this.e.lit = this.lit; const u = S.uni; (u.uCam.value as THREE.Vector3).copy(c.position); (u.uDj.value as THREE.Vector3).copy(this.e.pos).addScaledVector(this.upp, .055); (u.uDjF.value as THREE.Vector3).copy(this.fram);
+  }
+}

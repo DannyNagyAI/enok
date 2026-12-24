@@ -56,6 +56,9 @@ function pack(r: THREE.WebGLRenderer, img: HTMLImageElement | ImageBitmap, size:
   return rt.texture;
 }
 
+/** Bara bruset, för skogen som inte behöver fjället. */
+export const brusbild = async (r: THREE.WebGLRenderer) => pack(r, await image('brus.webp'), 512, true);
+
 export class Land {
   /** Allt som står ovanpå marken, till exempel klippan med boet. */
   extra: ((x: number, z: number, h: number) => number) | null = null;

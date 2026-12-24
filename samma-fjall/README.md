@@ -46,3 +46,12 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 - **Naturboken** (`src/bok.ts`) fylls när en replik har hörts till större delen. Den visas aldrig mitt i spelet. Allt sparas bara på den egna enheten (`localStorage`, nyckel `wilda-bok`) och töms under Om Wilda.
 - Prova kartan i testläge: `?prov&hela&karta`.
 
+
+## Provbiten: Ekorren
+
+`ekorre.html` är ett fristående prov, inte länkat från spelet: en glänta, en ekorre, springa, klättra och hoppa. Koden ligger i `src/skog/`.
+
+- `skog.ts` träden, grenarna som gungar, marken och solens skuggkarta. Varje gren pekar mot ett annat träd
+- `spel.ts` styrningen, hoppet som siktar själv och kameran. `ekorre.ts` form, päls och rörelser
+- Bygg för sig: `npx vite build -c vite.ekorre.config.ts --outDir <mapp>`. Det vanliga bygget tar inte med provbiten
+- Granska: `ekorre.html?prov` ger `window.prov` i konsolen

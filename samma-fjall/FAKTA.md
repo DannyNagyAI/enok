@@ -129,3 +129,15 @@ Texterna i boken är djurens egna repliker, ordagrant, så de har samma källor 
 
 - Uppvindarna är starkare än i verkligheten och syns som svävande frön.
 - Örnen svänger tätare än en riktig örn, för att en tumme ska räcka.
+
+## Ekorren (provbiten `ekorre.html`)
+
+Provbiten säger inga fakta till spelaren. Det här ligger bakom utseende och rörelser.
+
+- Kropp 19 till 28 cm, svans 14 till 24 cm. [Artfakta](https://artfakta.se/taxa/102606)
+- Vit buk, lång yvig svans som balansstång. Svansen kan vikas upp tätt mot ryggen när ekorren sitter och äter. [Naturhistoriska riksmuseet](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/gnagare/ekorre)
+- Örontofsarna växer ut till vintern, och vinterpälsen är grå. Den röda ekorren med tofsar är därför på väg in i vintern, på hösten. Samma källa.
+- Äter frön ur gran- och tallkottar och håller kotten med basen uppåt. Samma källa.
+- Hoppar 4 till 5 meter mellan träd. [Naturskyddsföreningen i Västerbotten](https://www.facebook.com/naturskyddsforeningenivasterbotten/posts/1291533973003659/). Spelets hopp är högst 4,9 meter i sidled. Uppgiften är läst i ett sökresultat och ska kontrolleras mot en starkare källa innan den sägs i spelet.
+
+Förenklingar: ekorren landar nästan alltid, hoppen är långsammare än i verkligheten, och ett fall i mossan gör aldrig ont. Gläntan är påhittad.

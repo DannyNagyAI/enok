@@ -2,6 +2,7 @@
 export class Input {
   x = 0; y = 0; used = false; /** Före det första trycket styr man inte. */ open = false; onFirst: () => void = () => {};
   /** Ett kort tryck, eller mellanslag. */ onTap: () => void = () => {};
+  /** Tummen eller en tangent är nere. */ get haller() { return this.id !== -1 && Math.hypot(this.tx, this.ty) > .1 || this.keys.size > (this.keys.has('Space') ? 1 : 0); }
   private t0 = 0; private far = 0;
   private id = -1; private ox = 0; private oy = 0; private tx = 0; private ty = 0; private keys = new Set<string>();
   constructor(el: HTMLElement) {
