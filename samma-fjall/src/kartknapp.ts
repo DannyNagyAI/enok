@@ -1,6 +1,7 @@
 import type { PerspectiveCamera } from 'three';
 import './sida.css';
 import { lasBok } from './spara';
+import { UTE, utvag, type UteDjur } from './ute';
 /* Vägen tillbaka till kartan, för platserna som har en egen sida. Mitt i spelet frågar den först, så att inget försvinner av misstag.
    Byggs en plats för sig finns ingen karta, och då syns inget av det här. */
 declare const __KARTA__: boolean;
@@ -13,10 +14,14 @@ export function kartknapp(plats: string, tyst: (v: boolean) => void, slut?: HTML
   const b = knapp('tillkarta', 'Till kartan', IKON), d = document.createElement('dialog'); d.id = 'lamna'; d.setAttribute('aria-labelledby', 'lamnat'); d.innerHTML = '<h2 id="lamnat">Till kartan?</h2>';
   const kvar = knapp('gul', 'Spela vidare'), ut = knapp('ljus', 'Till kartan'); d.append(kvar, ut); document.body.append(b, d);
   b.onclick = () => { if (document.body.classList.contains('igang')) { tyst(true); d.showModal(); } else hem(); }; kvar.onclick = () => d.close(); ut.onclick = hem; d.addEventListener('close', () => tyst(false));
-  if (!slut) return; const s = knapp('ljus', 'Till kartan'), igen = slut.querySelector('button')!; s.onclick = hem; igen.after(s); if (!allt.length) return;
-  const n = knapp('fynd', 'Se vad du upptäckte'); n.onclick = () => { location.href = `./index.html#${plats}-bok`; }; igen.before(n);
+  if (!slut) return; const s = knapp('ljus', 'Till kartan'), igen = slut.querySelector('button')!; s.onclick = hem; igen.after(s); if (!allt.length) return; const u = plats in UTE ? utvag(plats as UteDjur, () => { location.href = `./index.html#${plats}-ute`; }) : null; if (u) igen.before(u);
+  const n = knapp('fynd', 'Se vad du upptäckte'); n.onclick = () => { location.href = `./index.html#${plats}-bok`; }; (u ?? igen).before(n);
   /* bilderna hämtas när slutet visas, så att de aldrig stör spelet */ const visa = () => { if (slut.hidden) return; const { har, nya } = lasBok(), m = allt.filter(a => har.includes(a[0])).length; n.innerHTML = `<span>${allt.map(([k, namn], i) => `<i class="${har.includes(k) ? 'har' : ''}${nya.includes(k) ? ' ny' : ''}" style="--n:${i}${har.includes(k) ? `;background-image:url(./bok/${k}.webp)` : ''}" title="${har.includes(k) ? namn : ''}"></i>`).join('')}</span><span>${m === allt.length ? 'Du hittade alla bilder' : `${m} av ${allt.length} bilder i din naturbok`}</span>${PIL}`; n.setAttribute('aria-label', `${m} av ${allt.length} bilder. Öppna naturboken`); };
   new MutationObserver(visa).observe(slut, { attributes: true, attributeFilter: ['hidden'] });
+}
+/** För platsen utan slutruta: uppdraget ute glider fram en stund när berättelsen är slut. */
+export function dintur(plats: UteDjur) {
+  if (!__KARTA__ || document.getElementById('dintur')) return; const b = utvag(plats, () => { location.href = `./index.html#${plats}-ute`; }); if (!b) return; b.id = 'dintur'; document.body.append(b); setTimeout(() => { b.classList.add('bort'); setTimeout(() => b.remove(), 600); }, 14000);
 }
 /** Rutan är öppen: spelet väntar. */
 export const vantar = () => !!document.querySelector('dialog[open]');

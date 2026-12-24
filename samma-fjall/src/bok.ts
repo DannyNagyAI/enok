@@ -1,6 +1,7 @@
 import { LINES, STUM, hort, type Line } from './voice';
 import type { Djur } from './varld';
-import { lasBok, skrivBok } from './spara';
+import { lasBok, lasUte, skrivBok, tomUte } from './spara';
+import { UTE, UTEDJUR, marke, uppdrag } from './ute';
 import { BJORN, EKORRE, LAX, UPPSLAG, UTTER, rader, type BjornBild, type EkorrBild, type LaxBild, type UtterBild } from './uppslag';
 import { ARTER, ORT } from './arter';
 
@@ -34,7 +35,7 @@ export class Bok {
     this.ruta.addEventListener('cancel', e => { if (!$('stort').hidden) { e.preventDefault(); this.ner(); } });
     $('stort').onclick = () => this.ner();
     const rulle = $('sida'); rulle.addEventListener('scroll', () => this.ruta.classList.toggle('rullad', rulle.scrollTop > 40), { passive: true });
-    const tom = $('tom'), fraga = 'Töm naturboken'; let saker = 0; tom.onclick = () => { clearTimeout(saker); if (tom.textContent === fraga) { tom.textContent = 'Säker? Tryck en gång till'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 4000); return; } this.har.clear(); this.nya.clear(); this.ovriga = []; this.spara(); tom.textContent = 'Boken är tom'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 2500); };
+    const tom = $('tom'), fraga = 'Töm naturboken'; let saker = 0; tom.onclick = () => { clearTimeout(saker); if (tom.textContent === fraga) { tom.textContent = 'Säker? Tryck en gång till'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 4000); return; } this.har.clear(); this.nya.clear(); this.ovriga = []; tomUte(); this.spara(); tom.textContent = 'Boken är tom'; saker = window.setTimeout(() => { tom.textContent = fraga; }, 2500); };
   }
   /** Hur många bilder man har av ett djur. */
   antal(d: Sida) { return SIDOR[d].allt.filter(u => this.har.has(u[0])).length; }
@@ -46,11 +47,13 @@ export class Bok {
     for (const b of document.querySelectorAll('.rund.tillbok')) b.setAttribute('aria-label', n ? `Min naturbok, ${n} nya` : 'Min naturbok');
     const v = document.querySelector<HTMLElement>('.tillbok.nytt')!; v.hidden = !n; v.lastElementChild!.textContent = n === 1 ? 'En ny bild i din naturbok' : `${n} nya bilder i din naturbok`;
   }
-  /** Öppnar på sidan där det har hänt något nytt. */
-  visa(sida?: Sida) {
+  /** Öppnar på sidan där det har hänt något nytt. ute: rakt till uppdraget. */
+  visa(sida?: Sida, ute = false) {
     if (this.oppen) return; this.hamta(); const ny = (Object.keys(SIDOR) as Sida[]).find(d => SIDOR[d].allt.some(u => this.nya.has(u[0]))); if (sida) this.flik = sida; else if (ny) this.flik = ny; else if (this.nya.size) this.flik = 'ihop';
-    this.oppen = true; this.lage(true); this.ner(); this.rita(); this.ruta.showModal();
+    this.oppen = true; this.lage(true); this.ner(); this.rita(); this.ruta.showModal(); if (ute) this.tillUte();
   }
+  private tillUte() { const u = $('sida').querySelector<HTMLElement>('.ute'); if (!u) return; const rulla = () => u.scrollIntoView({ block: 'center' }); rulla(); requestAnimationFrame(rulla); u.focus({ preventScroll: true }); }
+  private flikmarken() { const u = lasUte(); for (const b of $('flikar').children) { const d = b.classList[0] as Sida; b.classList.toggle('ute-klar', !!u[d]); } }
   private rita() {
     const nav = $('flikar'), sida = $('sida'); nav.replaceChildren(); sida.replaceChildren(); sida.scrollTop = 0; sida.className = this.flik;
     for (const d of [...Object.keys(SIDOR), 'ihop'] as (Sida | 'ihop')[]) {
@@ -58,24 +61,24 @@ export class Bok {
       const nytt = d === 'ihop' ? TRADAR.some(t => t.kraver.some(k => this.nya.has(k) && !Object.values(DJUR).some(x => x.allt.some(u => u[0] === k)))) : SIDOR[d].allt.some(u => this.nya.has(u[0])); b.classList.toggle('ny', nytt && d !== this.flik);
       b.onclick = () => { this.flik = d; this.rita(); nav.querySelector<HTMLElement>('[aria-current=true]')?.focus({ preventScroll: true }); }; nav.append(b);
     }
-    nav.querySelector<HTMLElement>('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    this.flikmarken(); nav.querySelector<HTMLElement>('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (this.flik === 'ihop') return this.ihop(sida); const D = SIDOR[this.flik], n = this.antal(this.flik);
     const A = ARTER[this.flik], h = el('header', 'blick'), f = el('img', 'vy'), i = el('img', 'art'), o = el('div'), pr = el('span', 'prickar'), r = el('p', 'raknat'), g = el('div', 'album');
     /* uppslaget öppnar med platsen, djuret och namnet, som första sidan i ett reportage */ f.src = `${bas}plats-${A.plats}.webp`; f.width = 720; f.height = 446; i.src = `${bas}kort-${this.flik}.webp`; i.width = i.height = 200; f.alt = i.alt = '';
-    const lat = el('i', '', A.latin); lat.lang = 'la'; o.append(el('h3', '', D.namn), lat); for (let q = 0; q < D.allt.length; q++) pr.append(el('b', q < n ? 'har' : '')); r.append(pr, n === D.allt.length ? 'Du har hittat alla bilder!' : `${n} av ${D.allt.length} bilder`); h.append(f, el('p', 'ort', ORT[A.plats]), i, o, r);
+    const lat = el('i', '', A.latin); lat.lang = 'la'; o.append(el('h3', '', D.namn), lat); for (let q = 0; q < D.allt.length; q++) pr.append(el('b', q < n ? 'har' : '')); r.append(pr, n === D.allt.length ? 'Du har hittat alla bilder!' : `${n} av ${D.allt.length} bilder`); const po = el('div', 'portratt'), D0 = this.flik, fast = () => { po.querySelector('.marke')?.remove(); if (lasUte()[D0]) po.append(marke(D0, true)); }; po.append(i); fast(); h.append(f, el('p', 'ort', ORT[A.plats]), po, o, r);
     if (D.allt.length % 2) g.classList.add('sinne'); // djurets eget sinne får en bred bild överst
     for (const [k, namn, tips] of D.allt) {
       if (!this.har.has(k)) { const t = el('div', 'foto tomt'); t.append(el('b', '', '?'), el('span', '', tips)); g.append(t); continue; }
       const b = el('button', 'foto'), i = el('img'); i.src = `${bas}bok/${k}.webp`; i.alt = ''; i.width = 480; i.height = 360; b.append(i, el('span', '', namn)); if (this.nya.delete(k)) b.classList.add('ny'); b.onclick = () => this.upp(k, i.src, namn); g.append(b);
     }
-    sida.append(h, g); this.uppslag(sida, this.flik); this.spara();
+    sida.append(h, g, uppdrag(D0, f.src, () => { fast(); this.flikmarken(); })); this.uppslag(sida, this.flik); this.spara();
   }
   /** Något att prova på riktigt, och delen för vuxna. Den är stängd tills någon öppnar den, så att barnets sida förblir barnets. */
   private uppslag(sida: HTMLElement, d0: keyof typeof UPPSLAG) {
     const { prova, vuxen: V, plats } = UPPSLAG[d0], lank = (t: string, u: string) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
-    const p = el('section', 'prova'), pi = el('img'); pi.src = `${bas}kort-${d0}.webp`; pi.alt = ''; p.append(pi); const pt = el('div'); pt.append(el('h4', '', prova.namn), ...prova.text.map(t => el('p', '', t))); p.append(pt);
+    const p = el('section', 'prova'), pi = el('img'); pi.src = `${bas}kort-${d0}.webp`; pi.alt = ''; p.append(pi); const pt = el('div'); pt.append(el('p', 'overrad', 'Prova inne'), el('h4', '', prova.namn), ...prova.text.map(t => el('p', '', t))); p.append(pt);
     const d = el('details', 'vuxen'), f = el('ol'); for (const [q, s] of V.fragor) { const l = el('li'); l.append(el('b', '', q), el('p', '', s)); f.append(l); } const k = el('ul'); for (const [t, u] of V.kallor) { const l = el('li'); l.append(lank(t, u)); k.append(l); }
-    const sk = el('p', '', V.skola[0] + ' '); sk.append(lank(V.skola[1], V.skola[2])); d.append(el('summary', '', 'För dig som är vuxen'), el('p', '', `${V.kort} ${plats}`), el('h4', '', 'Prata om efteråt'), f, el('h4', '', 'Det här har vi förenklat'), el('p', '', V.enkelt), el('h4', '', 'I skolan'), sk, el('h4', '', 'Härifrån kommer fakta'), k);
+    const sk = el('p', '', V.skola[0] + ' '); sk.append(lank(V.skola[1], V.skola[2])); d.append(el('summary', '', 'För dig som är vuxen'), el('p', '', `${V.kort} ${plats}`), el('h4', '', 'Uppdraget ute'), el('p', '', 'Det går att göra nära hemma eller på skolgården, på vilken årstid som helst. Barnet trycker själv när det är klart. Märket sparas bara på den här enheten.'), el('h4', '', 'Prata om efteråt'), f, el('h4', '', 'Det här har vi förenklat'), el('p', '', V.enkelt), el('h4', '', 'I skolan'), sk, el('h4', '', 'Härifrån kommer fakta'), k);
     d.addEventListener('toggle', () => { if (d.open) d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); sida.append(p, d);
   }
   /** Så hänger djuren ihop: tre bilder och trådarna mellan dem. */
@@ -84,7 +87,9 @@ export class Bok {
     const v = el('div', 'vav'), alla = (Object.keys(DJUR) as Djur[]); v.innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true">${TRADAR.map(t => `<path class="${n.includes(t) ? 'hel' : ''}" pathLength="1" d="${t.mellan}"/>`).join('')}</svg>`;
     for (const d of alla) { const i = el('img', d); i.src = `${bas}kort-${d}.webp`; i.alt = DJUR[d].namn; v.append(i); }
     const l = el('div', 'tradar'); for (const t of TRADAR) { if (!n.includes(t)) { const p = el('div', 'trad tomt'); p.append(el('b', '', '?'), el('span', '', t.tips)); l.append(p); continue; } const b = el('button', 'trad'); b.append(el('b', '', t.vem), el('span', '', LINES[t.sager][1].map(x => x[1]).slice(t.sager === 'lammel' ? 1 : t.sager === 'r_mat' ? 2 : 1).join(' '))); for (const k of t.kraver) if (this.nya.delete(k)) b.classList.add('ny'); b.onclick = () => this.las(t.sager, b.lastElementChild as HTMLElement); l.append(b); }
-    sida.append(h, v, l); this.spara();
+    const u = lasUte(), m = UTEDJUR.filter(d => u[d]).length, s = el('section', 'samling'), sh = el('h4', '', 'Mina märken'), sg = el('div'); sh.append(el('span', 'raknat', m === UTEDJUR.length ? 'Du har alla märken!' : m ? `${m} av ${UTEDJUR.length} märken` : 'Gör ett uppdrag ute, så får du ditt första märke'));
+    for (const d of UTEDJUR) { const b = el('button'); b.append(marke(d, !!u[d]), el('span', '', SIDOR[d].namn)); b.setAttribute('aria-label', `${SIDOR[d].namn}: ${UTE[d].namn}. ${u[d] ? 'Du har märket' : 'Inte gjort än'}`); b.onclick = () => { this.flik = d; this.rita(); this.tillUte(); }; sg.append(b); }
+    s.append(sh, sg); sida.append(h, v, l, s); this.spara();
   }
   /** Bilden kommer närmare och djuret berättar igen. */
   private upp(k: Bild, src: string, namn: string) { const s = $('stort'), i = s.querySelector('img')!; i.src = src; i.alt = namn; s.hidden = false; s.querySelector('button')!.focus({ preventScroll: true }); this.las(k, s.querySelector('p')!, true); }

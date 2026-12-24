@@ -113,6 +113,17 @@ Ekorrens uppslag: samma ord som ekorren säger i spelet, källorna står under E
 
 Vetenskapliga namn i boken, alla enligt SLU Artdatabanken (artfakta.se): fjällämmel *Lemmus lemmus*, fjällräv *Vulpes lagopus*, kungsörn *Aquila chrysaetos*, ekorre *Sciurus vulgaris*, brunbjörn *Ursus arctos*, utter *Lutra lutra*, lax *Salmo salar*. Breddgraderna är avrundade till en decimal: Helags 62,9, Ljungdalen 62,9, Sonfjället 62,3, Skuleskogen 63,1 och Jockfall 66,7 grader nord.
 
+## Nu är det din tur (uppdragen ute)
+
+| I uppdraget | Fakta | Källa |
+|---|---|---|
+| Ekorren: ruffsiga kottar med bara toppen kvar, under gran eller tall | Ekorren börjar i kottens tjocka ände och släpper den när bara toppen är kvar, för längst upp finns inga frön. Den äter både gran- och tallfrö. Kotten blir ruffsig, medan skogsmusen gnager tills nästan bara en tunn pinne är kvar | [Nynäshamns naturskola](http://www.nynashamnsnaturskola.se/pdfHtm/tema_ekorre_forskolan.pdf), [utforska.se](https://utforska.se/utforska-spar-med-hjalp-av-kottar/) |
+| "Ta med en vuxen till vattnet" | Barn ska alltid ha en vuxen med sig vid vatten | [1177](https://www.1177.se/barn--gravid/att-ta-hand-om-barn/barnsakerhet/vattensakerhet-for-barn-och-vuxna/) |
+| "Nära vatten och is ska en vuxen vara med" | Barn ska alltid ha sällskap av en vuxen på isen, enligt Svenska Livräddningssällskapet i SVT | [SVT](https://www.svt.se/nyheter/inrikes/dalig-isar) |
+| Laxen simmar hem mot strömmen | Se Laxen nedan | |
+
+De andra uppdragen (lyssna, lukta, titta långt, ligga på mage, följa spår) är övningar i att använda sinnena och påstår inget nytt om djuren. Spåret i utterns uppdrag får vara vems som helst. Vi säger inte att barnet kommer att hitta utterspår. Märket på utterns uppdrag är en allmän tass, inte en utterfot.
+
 ## Platsen
 
 | I spelet | Fakta | Källa |

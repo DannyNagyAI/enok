@@ -4,6 +4,7 @@ import type { Sound } from './sound';
 import type { Djur } from './varld';
 import { Bok } from './bok';
 import { Karta } from './karta';
+import { utvag } from './ute';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const STYR = {
@@ -47,6 +48,7 @@ export class Menu {
   val(har?: Djur, nasta?: Djur, sedda?: Set<Djur>, valt?: (v: Djur | 'meny' | 'mer') => void) {
     document.body.classList.toggle('val', !!har); this.fragar = !!har; const r = $('val'); r.inert = !har; if (!har || !valt) return; const klar = !nasta; $('valt').textContent = klar ? 'Du har varit alla tre!' : 'Vem vill du vara nu?'; $('valdjur').hidden = klar; $('helafjallet').hidden = !klar;
     for (const b of r.querySelectorAll<HTMLButtonElement>('[data-till]')) { const d = b.dataset.till as Djur; b.hidden = d === har; b.classList.toggle('nasta', d === nasta); b.classList.toggle('sedd', sedda!.has(d)); b.onclick = () => valt(d); }
+    const ut = () => { r.querySelector('.utvag')?.remove(); const u = utvag(har, () => { this.bok.visa(har, true); $('bok').addEventListener('close', ut, { once: true }); }); if (u) $('valdjur').before(u); }; ut();
     $('helafjallet').onclick = () => valt('meny'); $('mer').onclick = () => { valt('mer'); $('fjall').focus(); }; (klar ? $('helafjallet') : r.querySelector<HTMLElement>('.nasta'))?.focus({ preventScroll: true });
   }
   private oppen = false;
