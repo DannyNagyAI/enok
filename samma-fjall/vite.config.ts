@@ -4,6 +4,6 @@ import { resolve } from 'node:path';
 // hur mycket fjällets data väger, så att laddningsbilden kan visa sann framdrift
 const dir = new URL('./public/data/', import.meta.url), byte = readdirSync(dir).reduce((s, f) => s + statSync(new URL(f, dir)).size, 0);
 let ut = 'dist';
-/* Tre sidor: kartan och fjället, ekorrens skog och björnens berg. Var och en hämtar bara sitt eget */
+/* Tre sidor: kartan och fjället, ekorrens skog och björnens berg. Var och en hämtar bara sitt eget. Uttern är en provbit och byggs för sig, se vite.utter.config.ts */
 export default defineConfig({ define: { __BYTE__: byte, __KARTA__: 'true' }, build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: ['index.html', 'ekorre.html', 'bjorn.html'] } },
   plugins: [{ name: 'wilda', /* loggan ligger direkt i sidan, så att den syns i första bilden */ transformIndexHtml: h => h.replaceAll('<!--logga-->', readFileSync('src/logga.svg', 'utf8')), configResolved(c) { ut = resolve(c.root, c.build.outDir); }, closeBundle() { cpSync('bjorn-data', ut + '/bjorn-data', { recursive: true }); } }] });

@@ -78,3 +78,15 @@ En höstdag som brunbjörn på det riktiga Sonfjället. Dra för att gå, släpp
 - `src/bjorn/bjorn.ts` form, päls och rörelser, `src/bjorn/skog.ts` gran och fjällbjörk, `src/bjorn/ris.ts` bärris, myrstack och ide, `src/bjorn/spel.ts` spelet, `src/bjorn/yr.ts` doft och snö
 - `src/bjorn/ord.ts` det björnen säger. Rösten är inte inläst än, så orden visas med ett brummande till. Lägg ljudfiler med samma namn i `bjorn-rost/`
 - `src/bjorn/ide.ts` idet inuti: gången, kammaren, bädden och ljuset. Byggs lite i taget efter första hinken
+
+## Uttern (provbit)
+
+`utter.html`: en snöig backe, en bäck genom en klyfta och ett hål i isen. Kana, dyk, känn fisken med morrhåren, ge syskonet den första och ta en själv. Koden ligger i `src/utter/`. Den är inte med i det vanliga bygget eller på kartan än.
+
+- `mark.ts` backen, bäcken, klyftan, havsisen och vaken, allt räknat fram. `trad.ts` granarna
+- `spel.ts` kanandet, hoppen, simningen, syskonet och kameran. `utter.ts` form, päls och rörelser
+- `under.ts` världen under isen och fiskarna. `sal.ts` gråsälen. `yr.ts` snörök, bubblor och spår
+- Hoppen kommer av sig själva när backen faller undan snabbare än uttern. Ett tryck i luften är en volt
+- Den som letar länge får hjälp: stimmen söker sig närmare vaken
+- Bygg för sig: `npx vite build -c vite.utter.config.ts --outDir <mapp>`
+- Granska: `utter.html?prov` ger `window.prov` i konsolen
