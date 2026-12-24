@@ -24,3 +24,7 @@ Lantmäteriets höjddata är finare men kräver ett konto. De kan ersätta Arcti
 ## Kartan över Sverige (`public/karta.webp`)
 
 Målad av `tools/baka_karta.py`. Höjder: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen/Tilezen Joerd), med källtext enligt [deras lista](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Kuster, gränser och sjöar: [Natural Earth](https://www.naturalearthdata.com/), public domain. Trädgräns, skog och slätt är ungefärliga och målade för känslans skull. Platserna för skog, hav, äng och natt är tills vidare bara ungefärliga.
+
+## Sonfjället (`data/sonfjallet/`, till björnens provbit)
+
+Samma källor som ovan, en ruta med mitten i 423400 E, 6906000 N (UTM 33N): ArcticDEM Mosaics v4.1 (10 m), Copernicus DEM GLO-30 (50 m) och Sentinel-2 L2A från 4 september 2021. ArcticDEM har några falska spetsar här; de är ersatta med Copernicus-höjder. Var det växer skog (`bjorn-data/skog.webp`) kommer ur satellitbilden, medan trädens exakta platser är slumpade. Solen står i 255 grader, 19 grader över horisonten. Källtexten som följer med bygget ligger i `bjorn-data/KALLOR.txt`.

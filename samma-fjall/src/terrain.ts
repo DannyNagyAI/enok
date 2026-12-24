@@ -26,7 +26,7 @@ export class Terrain {
     this.geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); this.geo.setIndex(ix);
     this.attr = new THREE.InstancedBufferAttribute(this.nodes, 4); this.attr.setUsage(THREE.DynamicDrawUsage);
     this.geo.setAttribute('iNode', this.attr);
-    this.uni = { ...shared, uRange: { value: 760 }, uBird: { value: new THREE.Vector4(0, 0, 0, 0) }, uBirdDir: { value: new THREE.Vector2(0, 1) } };
+    this.uni = { ...shared, uRange: { value: 760 }, uBird: { value: new THREE.Vector4(0, 0, 0, 0) }, uBirdDir: { value: new THREE.Vector2(0, 1) }, uDjur: { value: new THREE.Vector4(0, 0, 0, 1) }, uDjurS: { value: new THREE.Vector4(.6, .35, 1.05, 0) } };
     const mat = new THREE.ShaderMaterial({
       uniforms: this.uni,
       vertexShader: COMMON + /* glsl */ `
@@ -41,7 +41,7 @@ export class Terrain {
           gl_Position = projectionMatrix*viewMatrix*vec4(vP,1.);
         }`,
       fragmentShader: FRAG + COMMON + /* glsl */ `
-        varying vec3 vP; uniform vec4 uBird; uniform vec2 uBirdDir;
+        varying vec3 vP; uniform vec4 uBird; uniform vec2 uBirdDir; uniform float uVinter; uniform vec4 uDjur, uDjurS;
         vec2 n2(vec2 p){ return texture2D(tNoise,p).rb; }
         void main(){
           vec2 p = vP.xz; float nw = nearW(p); vec2 u = p/NEAR+.5, uf = p/FAR+.5;
@@ -52,7 +52,7 @@ export class Terrain {
             alb = mix(alb, texture2D(tMark,u+wob/NEAR).rgb, nw);
             mk = mix(mk, texture2D(tMask,u+wob*.6/NEAR).rgb, nw); sun = mix(sun, texture2D(tSun,u).r, nw);
           }
-          alb = earth(alb);
+          alb = earth(alb); if (uVinter > .001) mk.r = max(mk.r, uVinter*(.22+.62*texture2D(tNoise,p/23.).b)); /* första snön, bara hos björnen */
           float lum = dot(alb, vec3(.33)), sat = (max(alb.r,max(alb.g,alb.b))-min(alb.r,min(alb.g,alb.b)))/(lum+.02);
           float veg = smoothstep(.28,.85,sat);
 
@@ -66,7 +66,7 @@ export class Terrain {
           float snow = 1.-sm;
           float wat = smoothstep(.42,.58,mk.g+(b0.y-.5)*.12*fB);
           vec2 e = vec2(12.,0.); vec2 gr = vec2(height(p+e.xy)-height(p-e.xy), height(p+e.yx)-height(p-e.yx))/24.;
-          float steep = smoothstep(.34,.75,length(gr));
+          float steep = smoothstep(.34,.75,length(gr))*(1.-uSkogig*veg*.9);
           alb *= 1.+((a0.y-.5)*.5*fA+(b0.x-.5)*.34*fB+(b0.y-.5)*.30*fB);
           /* klipphyllor och rasbranter: skikt som följer höjden, rännor som följer lutningen */
           vec2 dn = normalize(gr+1e-4); float along = abs(dn.x) > abs(dn.y) ? p.y : p.x;
@@ -98,6 +98,9 @@ export class Terrain {
             float wing = length(vec2(l.x*.88, (l.y-.10*abs(l.x))*3.6)), body = length(vec2(l.x*5.5, l.y*1.9+.1));
             float sh = 1.-smoothstep(.65,1.2,min(wing,body)); lit *= 1.-sh*uBird.w;
           }
+          /* björnens skugga: en lång kropp på fyra ben, utdragen bort från solen, och mörkt under tassarna */
+          if (uDjurS.w > .01) { vec2 q = p-uDjur.xy; if (dot(q,q) < 90.) { vec2 f = uDjur.zw, d = -normalize(uSun.xz); float L = length(uSun.xz)/uSun.y, u = dot(q,d); vec2 g0 = q-d*clamp(u,uDjurS.y*L,uDjurS.z*L); float w = length(g0-f*clamp(dot(g0,f),-uDjurS.x,uDjurS.x)), l = 9.;
+            for (int i = 0; i < 2; i++) { vec2 b = q-f*(i == 0 ? .75 : -.75)*uDjurS.x; b -= d*clamp(dot(b,d),0.,uDjurS.z*L*.7); l = min(l,length(b)); } float sh = max(1.-smoothstep(.20,.46,w),1.-smoothstep(.07,.24,l)); lit *= 1.-sh*uDjurS.w*.9; float c = length(q-f*clamp(dot(q,f),-uDjurS.x*.8,uDjurS.x*.8)); alb *= 1.-.5*uDjurS.w*(1.-smoothstep(.1,.62,c)); } }
           /* vindvågor genom gräset */
           float gust = texture2D(tNoise,(p-uWind*uTime*1.5)/vec2(330.,230.)).g*.6+texture2D(tNoise,(p-uWind*uTime*2.1)/118.).b*.4;
           float wave = smoothstep(.52,.78,gust)*veg*exp(-dist/1500.)*(1.-snow);

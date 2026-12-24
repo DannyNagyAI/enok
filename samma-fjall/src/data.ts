@@ -3,7 +3,7 @@ import { count } from './start';
 
 const N = 1024;
 export const NEAR = 16384, FAR = 81920;
-const base = import.meta.env.BASE_URL + 'data/';
+const base = import.meta.env.BASE_URL;
 
 async function heights(name: string): Promise<Float32Array> {
   const r = count(await fetch(base + name));
@@ -19,7 +19,7 @@ async function heights(name: string): Promise<Float32Array> {
   return out;
 }
 
-async function image(name: string): Promise<HTMLImageElement | ImageBitmap> {
+export async function image(name: string): Promise<HTMLImageElement | ImageBitmap> {
   const r = count(await fetch(base + name));
   if (!r.ok) throw new Error(`Kunde inte läsa ${name}`);
   const b = await r.blob();
@@ -57,7 +57,7 @@ function pack(r: THREE.WebGLRenderer, img: HTMLImageElement | ImageBitmap, size:
 }
 
 /** Bara bruset, för skogen som inte behöver fjället. */
-export const brusbild = async (r: THREE.WebGLRenderer) => pack(r, await image('brus.webp'), 512, true);
+export const brusbild = async (r: THREE.WebGLRenderer) => pack(r, await image('data/brus.webp'), 512, true);
 
 export class Land {
   /** Allt som står ovanpå marken, till exempel klippan med boet. */
@@ -111,10 +111,10 @@ export class Land {
 
 export type Shared = Record<string, THREE.IUniform>;
 
-export async function load(r: THREE.WebGLRenderer, sun: THREE.Vector3, snow = false): Promise<{ land: Land; shared: Shared }> {
+export async function load(r: THREE.WebGLRenderer, sun: THREE.Vector3, snow = false, mapp = 'data/'): Promise<{ land: Land; shared: Shared }> {
   const [hn, hf, mark, markF, sol, solF, mask, maskF, brus] = await Promise.all([
-    heights('hojd.bin'), heights('hojd_fjarran.bin'), image('mark.webp'), image('mark_fjarran.webp'), image('sol.webp'),
-    image('sol_fjarran.webp'), image('mask.webp'), image('mask_fjarran.webp'), image('brus.webp'),
+    heights(mapp + 'hojd.bin'), heights(mapp + 'hojd_fjarran.bin'), image(mapp + 'mark.webp'), image(mapp + 'mark_fjarran.webp'), image(mapp + 'sol.webp'),
+    image(mapp + 'sol_fjarran.webp'), image(mapp + 'mask.webp'), image(mapp + 'mask_fjarran.webp'), image('data/brus.webp'),
   ]);
   const R = THREE.RedFormat, C = THREE.RGBAFormat;
   const shared: Shared = {
@@ -123,7 +123,7 @@ export async function load(r: THREE.WebGLRenderer, sun: THREE.Vector3, snow = fa
     tSun: { value: tex(sol, R, 4) }, tSunF: { value: tex(solF, R, 2) },
     tMask: { value: pack(r, mask, 1024, false) }, tMaskF: { value: pack(r, maskF, 1024, false) },
     tNoise: { value: pack(r, brus, 512, true) },
-    uSun: { value: sun }, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uWind: { value: new THREE.Vector2(8, 3) },
+    uVinter: { value: 0 }, uSkogig: { value: mapp === 'data/' ? 0 : 1 }, uSun: { value: sun }, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uWind: { value: new THREE.Vector2(8, 3) },
   };
   const land = new Land(hn, hf);
   try { // vattnet behövs även på processorn, så att örnen inte landar i sjön

@@ -55,6 +55,12 @@ export class Sound {
   tramp() { this.puff(1500 + Math.random() * 900, 700, .16, .07); }
   /** Ekorrens lilla tjatter, ett ljud för varje ord. */
   tjatter() { const c = this.live; if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime, f = 1050 + Math.random() * 420; o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .62, t + .055); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.055, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .075); o.connect(g).connect(this.master); o.start(t); o.stop(t + .09); this.puff(3000, 1700, .035, .03); }
+  /** Björnen brummar: ett mjukt, lågt ljud för varje ord. */
+  brumma(v = 1) { const c = this.live; if (!c) return; const o = c.createOscillator(), l = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime, f = 78 + Math.random() * 26, d = .15 + Math.random() * .05; o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.22, t + .05); o.frequency.exponentialRampToValueAtTime(f * .8, t + d); l.type = 'lowpass'; l.Q.value = 3; l.frequency.setValueAtTime(300, t); l.frequency.linearRampToValueAtTime(620, t + .06); l.frequency.linearRampToValueAtTime(240, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.20 * v, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(l).connect(g).connect(this.master); o.start(t); o.stop(t + d + .02); }
+  /** Ett tungt steg i riset, ett smask och ett sniff. */
+  lunk(v: number) { this.puff(190, 70, .22 + .22 * v, .12, 'lowpass'); this.puff(1300 + Math.random() * 600, 420, .05 + .05 * v, .10); }
+  smask() { this.puff(700 + Math.random() * 500, 260, .20, .07); this.puff(2100, 900, .07, .04); }
+  sniff() { this.puff(1500, 3300, .15, .13); }
   thud() { this.puff(260, 70, .9, .22, 'lowpass'); this.puff(1800, 600, .3, .16); }
   /** Ripor som smattrar upp ur ljungen. */
   burst() { for (let i = 0; i < 16; i++) setTimeout(() => this.puff(520 + Math.random() * 300, 260, .34 * (1 - i / 20), .05), i * 46 + Math.random() * 14); }

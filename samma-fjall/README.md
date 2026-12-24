@@ -37,6 +37,7 @@ Tryck på Spela för att börja (då får mobilen också spela ljud). Dra sedan 
 - `src/meny.ts` startmenyn, pausen (Esc eller P på dator) och ljud av/på. Bilderna på korten är tagna ur spelet
 - `src/start.ts` laddningsbilden, som väntar på första trycket. Linjen är Helags kam ur höjddatan, och örnen flyger så långt som datan har kommit
 - `src/quality.ts` sänker och höjer kvaliteten efter uppmätt bildtid
+- `src/prat.ts` det som ekorren och björnen säger: orden i takt, munnen, och rösten om filen finns
 - [`FAKTA.md`](FAKTA.md) kontrollerade djurfakta
 
 Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från konsolen), eller `?prov&spela` för att köra spelet med samma verktyg. `?prov&hela` ger hela dagen, med `resa` i konsolen.
@@ -61,3 +62,12 @@ Lägg till `?prov` i adressen för granskningsläge (stillbilder styrda från ko
 - Ge en fras röst: lägg `e_namn.mp3` i `skog-rost/` och skriv in längden och starttiderna i `rost.ts`. Rösten är ElevenLabs "Filip", upptonad 1,10 gånger. Med röst: e_hej, e_forst, e_snart. Saknas: e_latt, e_nott, e_svans, e_klart, e_upp, e_topp, e_orn, e_slut
 - Bygg för sig: `npx vite build -c vite.ekorre.config.ts --outDir <mapp>`. Det vanliga bygget tar inte med provbiten
 - Granska: `ekorre.html?prov` ger `window.prov` i konsolen
+
+## Provbiten med björnen (`bjorn.html`)
+
+En höstdag som brunbjörn på det riktiga Sonfjället. Dra för att gå, släpp i bärriset för att äta, tryck för att resa dig och vädra. Sex hinkar bär, sedan snöar det och björnen går i ide.
+
+- `npx vite build -c vite.bjorn.config.ts --outDir <mapp>` bygger den för sig
+- `python tools/hamta_data.py sonfjallet` och `python tools/baka.py sonfjallet` gör kartan i `bjorn-data/`
+- `src/bjorn/bjorn.ts` form, päls och rörelser, `src/bjorn/skog.ts` gran och fjällbjörk, `src/bjorn/ris.ts` bärris, myrstack och ide, `src/bjorn/spel.ts` spelet, `src/bjorn/yr.ts` doft och snö
+- `src/bjorn/ord.ts` det björnen säger. Rösten är inte inläst än, så orden visas med ett brummande till. Lägg ljudfiler med samma namn i `bjorn-rost/`

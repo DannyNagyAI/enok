@@ -31,6 +31,9 @@ export class Flora {
   private grass: THREE.Mesh; private fine: THREE.Mesh; private fN = 12000; private uLow = { value: 0 }; /** längs den här sträckan ligger inga block i vägen */ uPath = { value: new THREE.Vector4(9e5, 9e5, 9e5 + 1, 9e5) }; private bush: THREE.Mesh; private rock: THREE.Mesh; private shade: THREE.Mesh;
   private gN = 20000; private bN = 1700;
 
+  /** Bara gräs, för platser där buskar och block ritas på annat sätt. */
+  baraGras = false;
+
   constructor(shared: Shared) {
     // --- grästuvor
     const g = new THREE.InstancedBufferGeometry(), v: number[] = [];
@@ -145,7 +148,7 @@ export class Flora {
     this.uLow.value = low; this.fine.visible = low > .02; (this.fine.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.floor(this.fN * (.35 + .65 * this.density));
     const G = this.grass.geometry as THREE.InstancedBufferGeometry;
     this.grass.visible = agl < 75; G.instanceCount = Math.floor(this.gN * this.density);
-    this.bush.visible = this.rock.visible = this.shade.visible = agl < 700;
+    this.bush.visible = this.rock.visible = this.shade.visible = agl < 700 && !this.baraGras;
     const n = Math.floor(this.bN * Math.min(1, .4 + this.density * .6));
     for (const m of [this.bush, this.rock, this.shade]) (m.geometry as THREE.InstancedBufferGeometry).instanceCount = n;
   }

@@ -1,15 +1,17 @@
-"""Bakar rådata till spelets filer i public/data/. Solen står still, så ljus och skuggor förberäknas."""
-import numpy as np, gzip, rasterio
+"""Bakar rådata till spelets filer i public/data/. Solen står still, så ljus och skuggor förberäknas.
+Med argumentet sonfjallet bakas björnens berg till bjorn-data/ i stället."""
+import sys, numpy as np, gzip, rasterio
 from pathlib import Path
 from PIL import Image
 from scipy import ndimage as nd
-B = Path(__file__).parent.parent; R = B/'data'; O = B/'public/data'
+B = Path(__file__).parent.parent; SON = 'sonfjallet' in sys.argv
+R = B/'data'/('sonfjallet' if SON else ''); O = B/('bjorn-data' if SON else 'public/data'); O.mkdir(exist_ok=True)
 def load(n):
     f, k = {'arctic10': ('hojd_arcticdem_10m_dm', .1), 'cop50': ('hojd_copernicus_50m_dm', .1), 'nir': ('sentinel2_host_nir', 16)}.get(n, (f'sentinel2_{n}', 1))
     with rasterio.open(R/f'{f}.tif') as d: a = d.read()
     return (a if len(a) == 3 else a[0]).astype('f4')*k
 NEAR, FAR = 16384., 81920.
-SUN_AZ, SUN_EL = np.radians(287.), np.radians(11.5)      # sen augustikväll, VNV
+SUN_AZ, SUN_EL = np.radians(255. if SON else 287.), np.radians(19. if SON else 11.5)      # sen augustikväll, VNV. Sonfjället: septembereftermiddag
 rng = np.random.default_rng(7)
 ss = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 
@@ -23,6 +25,8 @@ arc, cop = load('arctic10').astype('f8'), load('cop50').astype('f8')
 arcd = nd.uniform_filter(arc, 5)[2::5, 2::5]             # 50 m
 c24 = cop[640:1120, 640:1120]
 arc -= np.median(arcd-c24)                               # ellipsoid -> havsnivå (Copernicus EGM2008)
+if SON:                                                  # mätfel i höjddatan (spikar) byts mot Copernicus
+    ref = nd.zoom(c24, 5, order=1); d = nd.median_filter(arc, 5); bad = nd.binary_dilation((abs(arc-ref) > 45) | (abs(arc-d) > 12), iterations=3); print('spikar', bad.mean()); arc = np.where(bad, ref, arc)
 arcd = nd.uniform_filter(arc, 5)[2::5, 2::5]
 yy, xx = np.mgrid[0:480, 0:480]; e = np.maximum(abs(xx-239.5), abs(yy-239.5))/240
 w = 1-ss(.8, .97, e); cop[640:1120, 640:1120] = c24*(1-w)+arcd*w
@@ -69,9 +73,11 @@ def light(z, res):
     return vis*wrap, sky_vis(z, res)
 
 # --- snöfläckar ur sommarbilden
-som = load('sommar').astype('f4'); snow = nd.gaussian_filter(ss(150, 235, som.min(0)), .8)
-snow = np.maximum(snow, nd.gaussian_filter(ss(170, 235, host.min(0)), .8)); 
-rik = load('snorik').astype('f4'); snow = np.maximum(snow, nd.gaussian_filter(ss(175, 240, rik.min(0)), 1.)*ss(1060, 1240, arc)*ss(.03, .10, slope))
+if SON: snow = np.zeros_like(arc)
+else:
+  som = load('sommar').astype('f4'); snow = nd.gaussian_filter(ss(150, 235, som.min(0)), .8)
+  snow = np.maximum(snow, nd.gaussian_filter(ss(170, 235, host.min(0)), .8)); 
+  rik = load('snorik').astype('f4'); snow = np.maximum(snow, nd.gaussian_filter(ss(175, 240, rik.min(0)), 1.)*ss(1060, 1240, arc)*ss(.03, .10, slope))
 snow *= 1-soft
 
 # --- målad markfärg: satellitens mönster styr en egen palett
@@ -102,6 +108,12 @@ def ramp(t, cs):
     return out
 col = ramp(rr*.92+.04, [moss*.85, moss, olive, ochre, rust, wine])
 col = col*(.62+.72*rl)
+if SON:                                                  # skog, hed och kvartsit
+    ls = nd.gaussian_filter(host.mean(0), 1.5); nv = nd.gaussian_filter(load('nir'), 1.5)
+    skog = ss(58, 40, ls)*ss(1140, 1040, arc)*(1-soft)*(1-ss(.9, 1.3, slope)); skog = nd.gaussian_filter(skog, 1.); rock = np.clip(ss(62, 92, ls)*ss(900, 1010, arc)+ss(.62, .95, slope), 0, 1)*(1-skog)
+    hed = ramp(rr*.75+.25*rl, [olive, ochre*.95, rust*.95, wine*1.05])*(.72+.5*rl); bark = ramp(rr, [P(.15,.22,.10), P(.20,.27,.11), P(.27,.27,.12)])*(.75+.5*rl)
+    myr = ss(.5, .85, rr)*ss(960, 900, arc)*(1-skog); hed = hed*(1-myr*.5)+ochre*myr*.5; col = hed*(1-skog)+bark*skog
+    print('skog', skog.mean(), 'berg', rock.mean())
 rk = ramp(rl, [P(.36,.34,.37), P(.50,.47,.47), P(.68,.62,.57)])
 col = col*(1-rock)+rk*rock
 col = col*(1-.25*(soft > .02))                             # blöt strandkant
@@ -110,6 +122,7 @@ def far_col(z, res):
     gy, gx = np.gradient(z, res); s = np.hypot(gx, gy)
     n1 = nd.gaussian_filter(rng.standard_normal(z.shape), 5); n1 /= n1.std(); n2 = nd.gaussian_filter(rng.standard_normal(z.shape), 1.5); n2 /= n2.std()
     t = np.clip(ss(420, 930, z)*.66+.10*n1+.07*n2, 0, 1)
+    if SON: t = np.clip(ss(560, 1250, z)*.75+.12*n1+.08*n2, 0, 1)
     c = ramp(t, [P(.16,.25,.13), P(.22,.32,.13), olive, ochre*.9, rust*.95])
     r = np.clip(ss(1080, 1400, z+60*n1)+ss(.4, .7, s), 0, 1); c = c*(1-r)+P(.50,.47,.48)*r
     flat = nd.uniform_filter((s < .0035).astype('f4'), 3) > .8
@@ -136,6 +149,7 @@ mix = lambda n, f: n*(1-w2)+f*w2
 c2 = np.stack([mix(near2k(col[c]), up(cf[c])) for c in range(3)])
 save(c2, 'mark.webp', 78); save(cf, 'mark_fjarran.webp', 80)
 save(mix(near2k(li), up(lf)), 'sol.webp', 80); save(lf, 'sol_fjarran.webp', 82)
+if SON: save(sample(skog, 12000, 10, NEAR, 512), 'skog.webp', 88)
 half = lambda a: nd.uniform_filter(a, 2)[1::2, 1::2]
 m = np.stack([mix(near2k(snow), up(sf)), mix(near2k(soft), up(wf)), mix(near2k(ao), up(af))])
 save(np.concatenate([half(x) for x in m], 0), 'mask.webp', 86)          # snö / vatten / himmelsljus staplade
@@ -150,6 +164,9 @@ def enc(z, name):
     (O/name).write_bytes(gzip.compress(b, 9, mtime=0)); print(name, (O/name).stat().st_size//1024, 'kB', z.min(), z.max())
 enc(zn, 'hojd.bin'); enc(zf, 'hojd_fjarran.bin')
 
+if SON:
+    i, j = np.unravel_index(zn.argmax(), zn.shape); print('topp', (j+.5)*16-8192, (i+.5)*16-8192, zn.max())
+    sys.exit()
 # --- brus (sömlöst): R fint, G moln/fbm, B fläckar
 def tile(n, beta, lo=1, seed=0):
     r = np.random.default_rng(seed); f = np.hypot(*np.meshgrid(np.fft.fftfreq(n)*n, np.fft.fftfreq(n)*n)); f[0, 0] = 1

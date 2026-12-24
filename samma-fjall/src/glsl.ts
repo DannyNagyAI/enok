@@ -50,10 +50,11 @@ vec3 haze(vec3 c, vec3 wp){
   vec3 tr = pow(vec3(T), vec3(.82,1.,1.22));       /* blått försvinner först ur motivet */
   return c*tr + hazeCol(v)*(1.-tr);
 }
+uniform float uSkogig; /* 1 = Sonfjället: tunnare molnskuggor och skog i stället för branter */
 float cloudShadow(vec2 p){
   vec2 q = p-uWind*uTime*2.2;
   float n = texture2D(tNoise, q/11000.).g*.78+texture2D(tNoise, q/3100.+.37).g*.22;
-  return mix(1., .16, smoothstep(.50,.70,n)*smoothstep(260.,620.,distance(p,vec2(${NEST_AT[0]}.,${NEST_AT[1]}.)))*smoothstep(260.,620.,distance(p,vec2(${(DEN_AT[0] + SNOW_AT[0]) / 2}.,${Math.round((DEN_AT[1] + SNOW_AT[1]) / 2)}.))));
+  return mix(mix(1., .16, smoothstep(.50,.70,n)*smoothstep(260.,620.,distance(p,vec2(${NEST_AT[0]}.,${NEST_AT[1]}.)))*smoothstep(260.,620.,distance(p,vec2(${(DEN_AT[0] + SNOW_AT[0]) / 2}.,${Math.round((DEN_AT[1] + SNOW_AT[1]) / 2)}.)))), 1., uSkogig*.75);
 }
 /* satellitens färger, dämpade till jordpigment */
 vec3 earth(vec3 a){ a = a*a*(.35+.65*a)/(.47+.58*a); float l = dot(a,vec3(.35,.5,.15)); a = mix(vec3(l), a, .74); return a*vec3(1.02,.90,.98); }

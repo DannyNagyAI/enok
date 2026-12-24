@@ -160,3 +160,20 @@ Mården, som jagar ekorren efter att boet är klart:
 Förenklingar: ett bo byggs av sex saker på ett par minuter, grenarna som visas som förslag leder alltid mot nästa sak eller hem, ekorren landar nästan alltid, hoppen är långsammare än i verkligheten, och ett fall i mossan gör aldrig ont. Gläntan är påhittad. Språnget från granens topp är längre än ett riktigt ekorrhopp, det är ett lekfullt slut.
 
 Utsikten från toppen är räknad ur samma höjddata som fjällspelet, från en punkt knappt en mil öster om Helags. Höjden är förstärkt 1,8 gånger för att fjället ska synas på en liten skärm, och skogen runt om är målad.
+
+
+## Björnen (provbiten `bjorn.html`)
+
+Källor: [N] [Naturhistoriska riksmuseet, brunbjörn](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/rovdjur/brunbjorn), [L] [Länsstyrelsen Jämtland, foldern "Sonfjället – björnens hemvist"](https://www.lansstyrelsen.se/download/18.2e0f9f621636c8440271a859/1527766651086/Sonfjallet-folder-SE.pdf), [S] [Skansen, brunbjörn](https://www.skansen.se/se-och-gora/djurpark/djuren/brunbjorn/), [D] [De 5 stora, björnens biologi](https://www.de5stora.com/om-rovdjuren/artfakta/brunbjorn/bjornens-biologi/).
+
+| I spelet | Källa |
+|---|---|
+| Sex stora hinkar bär på en dag | [L]: en björn på 100 kg kan på en dag äta lika mycket bär som ryms i sex stora hinkar |
+| Den äter mest bär, och myror är en favorit | [N] |
+| Den reser sig för att se bättre och känna vittring | [S], [D]: för att få en bättre bild av vad som finns framför den, inte för att hota |
+| Den är skygg, man ser oftare spår och rivmärken på träd | [L] |
+| Idet är grävt under en gammal myrstack | [N]: ofta så, eller under en rotvälta, ibland bara under en stor gran |
+| Den sover från oktober till våren och varken äter eller dricker | [N], [L] |
+| Skogen: fjällbjörk överst, gran på fuktig mark, kala kvartsittoppar | [L] |
+
+Förenklingar: en hel höst ryms i några minuter, björnen blir rund efter en dag, bären är större än i verkligheten och första snön kommer fort. Tall och lavmark finns på Sonfjället men inte i provbiten än. Toppen är 1 275 m i spelet, mot 1 278 m i verkligheten.
