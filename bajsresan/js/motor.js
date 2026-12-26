@@ -2,13 +2,14 @@
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c),cv=$('c'),TID={value:0};
 const lugn=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rend=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
-rend.shadowMap.enabled=true;rend.shadowMap.type=THREE.PCFSoftShadowMap;
+/* felkontrollen tvingar telefonen att vänta på varje shader: av */rend.debug.checkShaderErrors=false;rend.shadowMap.enabled=true;rend.shadowMap.type=THREE.PCFSoftShadowMap;
 const kam=new THREE.PerspectiveCamera(32,1,.1,400);
 
 /* ---------- material och former ---------- */
-const mats={};
+/* alla material delar samma kantljus-kod, färgen är en uniform. En egen kod per färg gav 96 grafikprogram och en laddning som aldrig tog slut på telefoner. */
+const mats={},KANTKOD=s=>s.replace('#include <common>','#include <common>\nuniform vec3 kant;').replace('#include <opaque_fragment>','outgoingLight+=kant*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);\n#include <opaque_fragment>');
 function mat(c,o={}){const k=c+JSON.stringify(o);if(mats[k])return mats[k];const{blank,kant,...p}=o,m=blank?new THREE.MeshPhysicalMaterial({color:c,roughness:.32,clearcoat:1,clearcoatRoughness:.12,...p}):new THREE.MeshStandardMaterial({color:c,roughness:.5,...p});
-  if(kant){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight+=vec3(${C(kant).toArray().map(v=>v.toFixed(3))})*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);\n#include <opaque_fragment>`)};m.customProgramCacheKey=()=>'k'+kant}
+  const kf={value:C(kant||'#000')};m.onBeforeCompile=s=>{s.uniforms.kant=kf;s.fragmentShader=KANTKOD(s.fragmentShader)};m.customProgramCacheKey=()=>'kant';
   return mats[k]=m}
 function mesh(g,m,par,p=[0,0,0],s,r){const o=new THREE.Mesh(g,typeof m==='string'?mat(m):m);o.position.set(...p);if(s)typeof s==='number'?o.scale.setScalar(s):o.scale.set(...s);if(r)o.rotation.set(...r);o.castShadow=o.receiveShadow=true;par?.add(o);return o}
 const grp=(par,p=[0,0,0],s=1)=>{const g=new THREE.Group;g.position.set(...p);g.scale.setScalar(s);par?.add(g);return g};
@@ -37,7 +38,7 @@ const miljo=(()=>{const s=new THREE.Scene,b=(c,i,p,q)=>{const m=new THREE.Mesh(n
   s.add(new THREE.Mesh(new THREE.SphereGeometry(30,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){vec3 a=vec3(.42,.72,.95),b=vec3(.95,.93,.88),c=vec3(.42,.3,.26);gl_FragColor=vec4(p.y>0.?mix(b,a,pow(p.y,.6)):mix(b*.7,c,pow(-p.y,.4)),1.);}'})));
   b('#fff',9,[-9,14,10],[9,7,.1]);b('#fff4dd',6,[14,9,4],[3,12,.1]);b('#d8f4ff',5,[0,18,-6],[14,5,.1]);b('#fff',4,[-16,4,2],[2,9,.1]);
   const P=new THREE.PMREMGenerator(rend),t=P.fromScene(s,.03).texture;P.dispose();return t})();
-function scen(bg,{sol=[4,9,7],yta=7,styrka=2.4,himmel='#dff4ff',mark='#c9a58a',fyll=.75,env=.5}={}){const s=new THREE.Scene;s.background=C(bg);s.environment=miljo;s.userData.env=env;
+function scen(bg,{sol=[4,9,7],yta=7,styrka=2.4,himmel='#dff4ff',mark='#c9a58a',fyll=.75,env=.5}={}){const s=new THREE.Scene;s.background=C(bg);s.fog=new THREE.Fog(bg,1e5,2e5);/* dimma överallt, annars dubbla shaders */s.environment=miljo;s.userData.env=env;
   s.add(new THREE.HemisphereLight(himmel,mark,fyll));const l=new THREE.DirectionalLight('#fff1da',styrka);l.position.set(...sol);l.castShadow=true;l.shadow.mapSize.set(1536,1536);l.shadow.radius=5;l.shadow.bias=-.0004;l.shadow.normalBias=.03;const k=l.shadow.camera;k.left=k.bottom=-yta;k.right=k.top=yta;k.far=60;s.add(l,l.target);s.sol=l;s.solAv=V(...sol);return s}
 /* three r160 har ingen scene.environmentIntensity: sätt den på materialen */
 const envNiva=s=>s.traverse(o=>{if(o.material?.isMeshStandardMaterial&&!o.material.userData.e){o.material.userData.e=1;o.material.envMapIntensity=s.userData.env}});
@@ -82,7 +83,7 @@ const post=(()=>{const cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),s=new THR
   c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c+(fract(sin(dot(u,vec2(12.98,78.2)))*43758.5)-.5)/255.,1.);}`);
   const kor=(m,t)=>{q.material=m;rend.setRenderTarget(t);rend.render(s,cam)};
   return{slut,storlek(w,h){A.setSize(w,h);B.forEach(b=>b.setSize(Math.max(2,w>>2),Math.max(2,h>>2)));ljus.uniforms.px.value.set(1/w,1/h);slut.uniforms.as.value=w/h},
-    /* rita allt en gång i förväg: då är shaders, former och bilder redan på plats i grafikkortet */varm(sc,k){const L=[];sc.traverse(o=>{L.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});rend.setRenderTarget(A);rend.render(sc,k);for(const[o,v,f]of L){o.visible=v;o.frustumCulled=f}},
+    /* rita allt en gång i förväg: då är shaders, former och bilder redan på plats i grafikkortet */forbered(sc,k){rend.setRenderTarget(A);return rend.compileAsync(sc,k)},varm(sc,k){const L=[];sc.traverse(o=>{L.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});rend.setRenderTarget(A);rend.render(sc,k);for(const[o,v,f]of L){o.visible=v;o.frustumCulled=f}},
     rita(sc,k){if(slut.uniforms.w.value>=1&&!lugn){kor(slut,null);return}rend.setRenderTarget(A);rend.render(sc,k);kor(ljus,B[0]);const[x,y]=[1.6/B[0].width,1.6/B[0].height];for(const g of[1,2.2]){sudd.uniforms.a.value=B[0].texture;sudd.uniforms.d.value.set(x*g,0);kor(sudd,B[1]);sudd.uniforms.a.value=B[1].texture;sudd.uniforms.d.value.set(0,y*g);kor(sudd,B[0])}slut.uniforms.b.value=B[0].texture;kor(slut,null)}}})();
 
 /* ---------- storlek och kamera ---------- */

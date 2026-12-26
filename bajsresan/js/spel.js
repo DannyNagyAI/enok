@@ -164,14 +164,21 @@ addEventListener('keydown',e=>{keys[e.key]=1;if(!$('info').hidden){if(e.key==='E
 addEventListener('hashchange',()=>{const s=NAMES[location.hash.slice(1)];if(s&&s!==scene&&namn(scene)!==location.hash.slice(1)&&!overg)till(s)});
 
 /* porträtt till pratrutan ritas av samma figurer */
-function portratt(){const s=scen('#17b0b2',{yta:3,env:.8}),c=new THREE.PerspectiveCamera(24,1,.1,50);rend.setPixelRatio(1);rend.setSize(160,160,false);const ta=(k,o,l,d,bg)=>{s.background=C(bg);s.add(o.g);o.g.position.set(0,0,0);o.g.scale.setScalar(1);envNiva(s);c.position.set(d*.18,l+d*.1,d);c.lookAt(0,l,0);rend.setRenderTarget(null);rend.render(s,c);const q=document.createElement('canvas');q.width=q.height=160;q.getContext('2d').drawImage(cv,0,0);BILD[k]=q.toDataURL();s.remove(o.g)};
+function portratt(){const s=scen('#17b0b2',{yta:3,env:.8}),c=new THREE.PerspectiveCamera(24,1,.1,50);rend.setPixelRatio(1);rend.setSize(160,160,false);post.storlek(160,160);const ta=(k,o,l,d,bg)=>{s.background=C(bg);s.add(o.g);const syns=o.g.visible;o.g.visible=true;o.g.rotation.set(0,0,0);o.g.position.set(0,0,0);o.g.scale.setScalar(1);envNiva(s);c.position.set(d*.18,l+d*.1,d);c.lookAt(0,l,0);post.rita(s,c);const q=document.createElement('canvas');q.width=q.height=160;q.getContext('2d').drawImage(cv,0,0);BILD[k]=q.toDataURL();s.remove(o.g);o.g.visible=syns};
   bosse.upd(.016);rut.upd(.016);ta('r',rut,2.33,3.6,'#5fd6d3');ta('b',bosse,.92,5.2,'#ffd76a');ta('s',nySak('servett'),.05,3.7,'#ff9f84');ta('t',nySak('tops'),.5,2,'#c7b3ff');storlek()}
 /* bygg och värm alla platser medan laddningsbilden syns, så att övergångarna flyter */
-async function varmUpp(){const vila=()=>new Promise(r=>setTimeout(r,16)),L=[[Swirl,0],[Slide,0],[Clog,0],[Clog,'dra'],[Plant,0],[End,0],[Pick,0],[Minns,0],[Title,0]];
+const vila=t=>new Promise(r=>setTimeout(r,t));
+async function varmUpp(){const t0=performance.now(),L=[[Title,0],[Swirl,0],[Slide,0],[Clog,0],[Clog,'dra'],[Pick,0],[Minns,0],[Plant,0],[End,0]];
   try{const o=new(window.OfflineAudioContext||webkitOfflineAudioContext)(1,1,44100);for(const k in RAW)RAW[k].then(b=>b&&o.decodeAudioData(b.slice(0))).then(b=>{if(b)BUF[k]=b}).catch(()=>{})}catch{}
-  for(const[i,[s,a]]of L.entries()){$('laddI').style.transform=`scaleX(${(i+.5)/L.length})`;await vila();klocka=[];scene=s;s.enter(a);for(const o of[bosse,rut,buss])if(o)rum.add(o.g);envNiva(rum);s.update(.016);kamera(.016);post.varm(rum,kam);post.rita(rum,kam)}klocka=[];scene=null;bild.fri=null;tyst();uppgift();document.querySelectorAll('.pop').forEach(e=>e.remove())}
+  /* högst sju sekunder: hinner telefonen inte allt byggs resten under spolövergångarna i stället */
+  for(const[i,[s,a]]of L.entries()){if(i&&performance.now()-t0>7000)break;$('laddI').style.transform=`scaleX(${(i+1)/(L.length+1)})`;await vila(30);
+    try{klocka=[];scene=s;s.enter(a);for(const o of[bosse,rut,buss])if(o)rum.add(o.g);envNiva(rum);s.update(.016);kamera(.016);await Promise.race([post.forbered(rum,kam),vila(4000)]);post.varm(rum,kam);post.rita(rum,kam)}catch(e){console.error('Uppvärmning',i,e)}
+    if(!i){await vila(30);try{portratt()}catch(e){console.error('Porträtt',e)}}}
+  klocka=[];scene=null;bild.fri=null;tyst();uppgift();document.querySelectorAll('.pop').forEach(e=>e.remove())}
+/* tappar telefonen grafiken (minne, bakgrund): ladda om, platsen ligger i adressen */
+cv.addEventListener('webglcontextlost',()=>setTimeout(()=>{if(rend.getContext().isContextLost())stopp('grafiken avbröts')},4000));cv.addEventListener('webglcontextrestored',()=>location.reload());
 /* sänk upplösningen om enheten inte hinner med */
 let forra=0,seg=0,nn=0;function loop(n){const dt=Math.min(.05,(n-forra)/1000||0),ra=n-forra;forra=n;if(!document.hidden){if(ra<400&&!overg){seg+=ra;if(++nn===40){if(seg/40>22&&kval>.5&&!window.bajs.last){kval*=.82;storlek()}seg=nn=0}}step(dt);post.rita(rum,kam)}requestAnimationFrame(loop)}
 window.bajs={get s(){return scene},get T(){return T},step,rita:()=>post.rita(rum,kam),start,Title,Swirl,Slide,Clog,Pick,Plant,Plant2,Minns,End,BUF,rend};
 (async()=>{$('kundN').textContent=KUND.namn;$('kundN').style.color=KUND.farg;await Promise.race([Promise.all(['400 40px "Titan One"','800 40px "Baloo 2"','600 20px "Baloo 2"'].map(f=>document.fonts.load(f,'Åäö'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
-  portratt();await varmUpp();const hot=window.claude?.hot,boot=d=>{start(NAMES[d?.s]||NAMES[location.hash.slice(1)]||Title);$('ladda').remove();requestAnimationFrame(loop)};hot?.snapshot?.(()=>({s:namn(scene)}));hot?.ready?hot.ready(boot):boot(hot?.data)})();
+  await varmUpp();const hot=window.claude?.hot,boot=d=>{start(NAMES[d?.s]||NAMES[location.hash.slice(1)]||Title);$('ladda').remove();requestAnimationFrame(loop)};hot?.snapshot?.(()=>({s:namn(scene)}));hot?.ready?hot.ready(boot):boot(hot?.data)})().catch(e=>{console.error(e);stopp(e?.message||e)});

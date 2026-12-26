@@ -28,7 +28,7 @@ h1{position:fixed;top:calc(var(--t) + 3vh);left:0;right:0;margin:0;text-align:ce
 .pop{position:fixed;font:400 46px/1 "Titan One","Baloo 2",sans-serif;-webkit-text-stroke:.2em #4a1f0c;paint-order:stroke fill;white-space:nowrap;pointer-events:none;translate:-50% -50%;animation:pop 1.1s both}
 @keyframes pop{0%{transform:scale(0) rotate(calc(var(--r)*-2))}22%{transform:scale(1.25) rotate(var(--r))}36%{transform:scale(.95) rotate(var(--r))}75%{transform:scale(1) translateY(-10px) rotate(var(--r));opacity:1}100%{transform:scale(1.05) translateY(-46px) rotate(var(--r));opacity:0}}
 @media(max-height:480px){#say{right:auto;left:14px;max-width:36vw;font-size:18px;border-radius:20px}#sayR{width:48px;height:48px;border-radius:14px}#two{width:calc(100% - 28px);justify-content:space-between}#two button{flex:0 1 210px}#kund{left:14px!important;transform:none!important;bottom:var(--b)!important}#end{right:80px!important;padding-block:12px 14px}#end p{font-size:16px}}
-#ladda{position:fixed;inset:0;display:grid;place-items:center;background:#19b5b8;color:#fff;font:400 34px/1.2 "Titan One","Baloo 2",sans-serif;text-align:center;padding:24px;align-content:center;gap:14px;z-index:5}#ladda p{margin:0}#ladda div{width:min(260px,70vw);height:16px;border-radius:8px;background:#0b6f7c;overflow:hidden}#ladda i{display:block;height:100%;background:var(--sun);border-radius:8px;transform:scaleX(.05);transform-origin:0 50%;transition:transform .2s}
+#ladda{position:fixed;inset:0;display:grid;place-items:center;background:#19b5b8;color:#fff;font:400 34px/1.2 "Titan One","Baloo 2",sans-serif;text-align:center;padding:24px;align-content:center;gap:14px;z-index:5}#ladda p{margin:0}#ladda small{font:600 15px/1.3 "Baloo 2",sans-serif}#ladda button{font-size:22px}#ladda p{animation:gung 1.2s infinite ease-in-out}#ladda div{width:min(260px,70vw);height:16px;border-radius:8px;background:#0b6f7c;overflow:hidden}#ladda i{display:block;height:100%;background:var(--sun);border-radius:8px;transform:scaleX(.05);transform-origin:0 50%;transition:transform .2s}
 #top{position:fixed;top:var(--t);left:14px;right:14px;display:flex;gap:12px;align-items:center;justify-content:flex-end;pointer-events:none}
 #snd{pointer-events:auto;flex:none;width:48px;height:48px;min-height:0;padding:11px;border-radius:50%}#snd svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #snd[aria-pressed=false] .yes,#snd[aria-pressed=true] .no{display:none}
@@ -64,7 +64,11 @@ h1{position:fixed;top:calc(var(--t) + 3vh);left:0;right:0;margin:0;text-align:ce
 <h3>Tryggt för barn</h3><p>Ingen reklam, inga köp, ingen inloggning och inga namn. Det enda som sparas är om ljudet är på, och det stannar i den här enheten. Rösterna är AI-röster.</p>
 <p><small>Källorna har inte granskat eller godkänt spelet. ”Ert vattenbolag” är en plats för kundens namn.</small></p><button id="infoX" class="go">Tillbaka</button></section>
 <noscript>Spelet behöver JavaScript.</noscript>
-<script>addEventListener('error',()=>{const l=document.getElementById('ladda');if(l)l.textContent='Spelet kunde inte starta. Prova en nyare webbläsare.'})</script>
+<script>
+/* laddningen får aldrig stanna tyst: visa en knapp och vad som hände */
+function stopp(t){let l=document.getElementById('ladda');if(!l){l=document.createElement('div');l.id='ladda';document.body.append(l)}l.innerHTML='<p>Spelet kom inte igång.</p><button>Försök igen</button><small></small>';l.querySelector('button').onclick=()=>location.reload();l.querySelector('small').textContent=t||''}
+addEventListener('error',e=>{if(document.getElementById('ladda'))stopp(e.message)});setTimeout(()=>{if(document.getElementById('laddI'))stopp('laddningen tog för lång tid')},30000);
+</script>
 <script src="lib/three.min.js"></script>
 <script src="js/ljud.js"></script>
 <script src="js/motor.js"></script>

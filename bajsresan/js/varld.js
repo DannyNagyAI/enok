@@ -20,7 +20,7 @@ function byggBadrum(){const s=scen('#ffb59a',{sol:[-5,9,8],yta:5.5,styrka:2.6,hi
   return Object.assign(s,{va,ko,pr,TOA:V(0,.95,0),KORG:V(1.75,.95,.35)})}
 
 /* rutschbanan: en sluten kurva med egna ramar så att "upp" alltid är upp */
-function byggBana(){const s=scen('#2a1650',{sol:[3,12,4],yta:6,styrka:2.1,himmel:'#d8f2ff',mark:'#8a5ab8',fyll:1.3});s.fog=new THREE.FogExp2('#2a1650',.012);
+function byggBana(){const s=scen('#2a1650',{sol:[3,12,4],yta:6,styrka:2.1,himmel:'#d8f2ff',mark:'#8a5ab8',fyll:1.3});s.fog=new THREE.Fog('#2a1650',15,125);
   const pt=[];for(let i=0;i<26;i++){const a=i/26*TAU,r=105+sin(a*3)*24+sin(a*5+1)*11;pt.push(V(cos(a)*r,sin(a*2)*13+sin(a*7+1)*4.5,sin(a)*r))}const K=new THREE.CatmullRomCurve3(pt,true),L=K.getLength(),N=1500,ram=[],P=K.getSpacedPoints(N);
   for(let i=0;i<=N;i++){const t=P[(i+1)%N].clone().sub(P[(i-1+N)%N]).normalize(),h=V().crossVectors(t,UPP).normalize();ram.push({p:P[i%N],t,h,u:V().crossVectors(h,t)})}
   const vid=(d,o={})=>{const f=((d/L)%1+1)%1*N,i=f|0,k=f-i,a=ram[i],b=ram[i+1];return{p:a.p.clone().lerp(b.p,k),t:a.t.clone().lerp(b.t,k).normalize(),h:a.h.clone().lerp(b.h,k).normalize(),u:a.u.clone().lerp(b.u,k).normalize()}};
