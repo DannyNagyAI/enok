@@ -47,7 +47,7 @@ const RAD={
 let ac,out,mus,dst,noiseB,on=true;const RAW={},BUF={};let vo=null,talkT=0,talker='';for(const k in RAD)RAW[k]=fetch('v/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 try{on=localStorage.bajsljud!=='av'}catch{}
 function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)}catch{return}
-  out=ac.createGain();out.gain.value=on?.8:0;const c=ac.createDynamicsCompressor();out.connect(c);c.connect(ac.destination);mus=ac.createGain();mus.connect(out);dst=out;for(const k in RAW)RAW[k].then(b=>b&&ac.decodeAudioData(b)).then(b=>{if(b)BUF[k]=b}).catch(()=>{});
+  out=ac.createGain();out.gain.value=on?.8:0;const c=ac.createDynamicsCompressor();out.connect(c);c.connect(ac.destination);mus=ac.createGain();mus.connect(out);dst=out;for(const k in RAW)if(!BUF[k])RAW[k].then(b=>b&&!BUF[k]&&ac.decodeAudioData(b.slice(0))).then(b=>{if(b)BUF[k]=b}).catch(()=>{});
   noiseB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}
   if(ac.state!=='running')ac.resume()}
 function tone(f1,f2,dur,type='sine',vol=.3,at=0){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(dst);o.start(t);o.stop(t+dur+.02)}

@@ -82,11 +82,12 @@ const post=(()=>{const cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),s=new THR
   c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c+(fract(sin(dot(u,vec2(12.98,78.2)))*43758.5)-.5)/255.,1.);}`);
   const kor=(m,t)=>{q.material=m;rend.setRenderTarget(t);rend.render(s,cam)};
   return{slut,storlek(w,h){A.setSize(w,h);B.forEach(b=>b.setSize(Math.max(2,w>>2),Math.max(2,h>>2)));ljus.uniforms.px.value.set(1/w,1/h);slut.uniforms.as.value=w/h},
-    rita(sc,k){rend.setRenderTarget(A);rend.render(sc,k);kor(ljus,B[0]);const[x,y]=[1.6/B[0].width,1.6/B[0].height];for(const g of[1,2.2]){sudd.uniforms.a.value=B[0].texture;sudd.uniforms.d.value.set(x*g,0);kor(sudd,B[1]);sudd.uniforms.a.value=B[1].texture;sudd.uniforms.d.value.set(0,y*g);kor(sudd,B[0])}slut.uniforms.b.value=B[0].texture;kor(slut,null)}}})();
+    /* rita allt en gång i förväg: då är shaders, former och bilder redan på plats i grafikkortet */varm(sc,k){const L=[];sc.traverse(o=>{L.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});rend.setRenderTarget(A);rend.render(sc,k);for(const[o,v,f]of L){o.visible=v;o.frustumCulled=f}},
+    rita(sc,k){if(slut.uniforms.w.value>=1&&!lugn){kor(slut,null);return}rend.setRenderTarget(A);rend.render(sc,k);kor(ljus,B[0]);const[x,y]=[1.6/B[0].width,1.6/B[0].height];for(const g of[1,2.2]){sudd.uniforms.a.value=B[0].texture;sudd.uniforms.d.value.set(x*g,0);kor(sudd,B[1]);sudd.uniforms.a.value=B[1].texture;sudd.uniforms.d.value.set(0,y*g);kor(sudd,B[0])}slut.uniforms.b.value=B[0].texture;kor(slut,null)}}})();
 
 /* ---------- storlek och kamera ---------- */
 let W=1,H=1,kval=1;
-function storlek(){W=innerWidth;H=innerHeight;let d=Math.min(devicePixelRatio||1,2)*kval;d=Math.min(d,Math.sqrt(2.6e6/(W*H)));rend.setPixelRatio(d);rend.setSize(W,H,false);post.storlek(Math.max(2,W*d|0),Math.max(2,H*d|0));kam.aspect=W/H}
+function storlek(){W=innerWidth;H=innerHeight;let d=Math.min(devicePixelRatio||1,2)*kval;d=Math.min(d,Math.sqrt(2.1e6/(W*H)));rend.setPixelRatio(d);rend.setSize(W,H,false);post.storlek(Math.max(2,W*d|0),Math.max(2,H*d|0));kam.aspect=W/H}
 storlek();addEventListener('resize',storlek);
 /* bild: titta på en punkt från ett håll så att w × h alltid får plats */
 const bild={mal:V(),hall:V(0,.2,1),w:6,h:6,oy:0,ox:0,fov:32,k:3,_p:V(),_l:V(),_oy:0,_ox:0,skak:0};
