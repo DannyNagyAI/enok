@@ -36,7 +36,7 @@ const RAD={
   b_fast:'Nu sitter alla fast! Vem är det som spolar?',
   b_fri:'Jag är fri!',
   b_kittlas:'Hihi, det kittlas!',
-  b_buss:'Jag är en buss! Tut, tut!',
+  b_buss:'Nu hjälper jag bussen att köra! Tut, tut!',
   s_hej:'Hej. Jag är en våtservett.',
   s_nej:'Nej.',
   s_naha:'Nähä. Jag sitter bra här.',

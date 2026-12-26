@@ -7,7 +7,7 @@
 3. **Proppen** – våtservetten sitter fast, och sedan sitter alla fast.
 4. **Bytet** – vad får spolas? Därefter drar Rut loss proppen.
 5. **Reningsverket** – galler, sand, bakterier som får luft, rent vatten ut.
-6. **Biogasen** – värmer ett hus och driver en buss. Bosse är bussen.
+6. **Biogasen** – värmer ett hus och driver en buss. Bosse åker med på taket och hjälper bussen att köra.
 
 En karta högst upp visar de sex delarna, uppgiften står kvar längst ner och en hand visar rörelsen. Händer inget på en stund upprepas uppmaningen med röst. Man kan inte förlora. Alla repliker har både röst och text.
 
