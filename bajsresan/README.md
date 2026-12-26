@@ -9,7 +9,7 @@
 5. **Reningsverket** – galler, sand, bakterier som får luft, rent vatten ut.
 6. **Biogasen** – värmer ett hus och driver en buss. Bosse är bussen.
 
-Man kan inte förlora. Alla repliker har både röst och text.
+En karta högst upp visar de sex delarna, uppgiften står kvar längst ner och en hand visar rörelsen. Händer inget på en stund upprepas uppmaningen med röst. Man kan inte förlora. Alla repliker har både röst och text.
 
 ## Starta
 
